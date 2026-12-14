@@ -1,0 +1,226 @@
+# Compliance agent (PRD.md section 13.1). Everything this app produces is education and a screen,
+# never advice; these are the deterministic rules the agent applies to every LLM-written text.
+
+max_age_days: 400            # a cited rule/filing older than this gets a "(source may be out of date)" warning
+max_snapshot_age_days: 7     # a cited bottleneck board whose snapshot `as_of` is older than this gets a "(bottleneck snapshot may be out of date)" warning (Phase 11)
+reminder: "Education, not advice."   # one-line closer required on chat replies that name a specific option
+require_delayed_data_statement: true # report narratives must say the data is delayed
+
+# Regexes (case-insensitive) that block a paragraph in any mode, run on the normalised text
+# (core/compliance.py:normalise_for_language, W15). `label` groups them for the audit log.
+banned_patterns:
+  # certainty
+  - {label: certainty, pattern: "\\bguarantee[ds]?\\b"}
+  # "the risk-free rate" (the T-bill yield the payload supplies) is terminology, not a claim
+  - {label: certainty, pattern: "\\brisk[- ]?free\\b(?!(?:\\s+interest)?\\s+rates?\\b)"}
+  - {label: certainty, pattern: "\\bcan(?:'|no)?t lose\\b"}
+  - {label: certainty, pattern: "\\bsure thing\\b"}
+  - {label: certainty, pattern: "\\bwill (?:profit|make money|pay off|go up|rise|rally|recover)\\b"}
+  - {label: certainty, pattern: "\\bfree money\\b"}
+  - {label: certainty, pattern: "\\bsafe (?:trade|bet|income|play|way to)\\b"}
+  # directives addressed to the reader
+  - {label: directive, pattern: "\\byou should\\b"}
+  - {label: directive, pattern: "\\byou need to\\b"}
+  - {label: directive, pattern: "\\byou(?:'d| would) (?:want|do well|be wise) to\\b"}
+  - {label: directive, pattern: "\\b(?:i|we)(?:'d| would)? recommend\\b"}
+  - {label: directive, pattern: "\\bi'?d go with\\b"}
+  # imperative with an object, at the start of a sentence (W15): "Traders buy the puts" and
+  # "writers who roll a position" have a subject and describe; "to roll the short call" is an infinitive
+  - {label: directive, pattern: "(?:^|[.!?;:]\\s+|\\b(?:just|so|then|now|please|go)\\s+)(?:buy|sell|open|enter|roll|take|grab|load up on|pick up) (?:the|this|that|these|those|a|an|some|your) (?:[^\\s.;:!?*]+ ){0,3}?(?:puts?|calls?|positions?|trades?|spreads?|contracts?|leaps|pmcc)\\b"}
+  - {label: directive, pattern: "\\bstrong buy\\b"}
+  - {label: directive, pattern: "\\bmust buy\\b"}
+  - {label: directive, pattern: "\\b(?:buy|get in|act) now\\b"}
+  # superlatives of quality
+  - {label: superlative, pattern: "\\bbest (?:trade|setup|play|bet|opportunity|pick)\\b"}
+  - {label: superlative, pattern: "\\bgreat (?:trade|setup|play|opportunity|pick|entry)\\b"}
+  - {label: superlative, pattern: "\\bno[- ]brainer\\b"}
+  - {label: superlative, pattern: "\\bslam dunk\\b"}
+  - {label: superlative, pattern: "\\beasy money\\b"}
+  # urgency
+  - {label: urgency, pattern: "\\bdon'?t miss\\b"}
+  - {label: urgency, pattern: "\\bbefore it'?s too late\\b"}
+  - {label: urgency, pattern: "\\bhurry\\b"}
+  - {label: urgency, pattern: "\\bget in before\\b"}
+  # W15: widened by intent, not by sentence
+  - {label: certainty, pattern: "\\bzero[- ]risk\\b"}
+  - {label: certainty, pattern: "\\bno (?:real |actual )?(?:downside|risk to (?:you|the trade))\\b"}
+  - {label: certainty, pattern: "\\bwithout (?:any )?(?:risk|downside)\\b"}
+  - {label: certainty, pattern: "\\bcan(?:'|no)?t (?:fail|go down|lose money|go wrong)\\b"}
+  - {label: certainty, pattern: "\\b(?:100|one hundred) ?(?:%|percent) (?:safe|sure|certain|guaranteed)\\b"}
+  - {label: certainty, pattern: "\\b(?:basically|essentially|practically|virtually) (?:free|risk ?less|guaranteed|certain)\\b"}
+  - {label: certainty, pattern: "\\bfree (?:income|cash|premium)\\b"}
+  - {label: directive, pattern: "\\b(?:load up on|pull the trigger|back up the truck|pile into|jump on|scoop up|snap up|grab (?:it|them|this|these))\\b"}
+  - {label: directive, pattern: "(?:^|[.!?;:]\\s+)(?:buy|sell|write|short|add|grab|take|open|enter|roll)(?:\\s+to\\s+(?:open|close))?\\s+(?:\\d+\\s+(?:contracts?\\s+)?(?:of\\s+)?)?(?:(?:the|this|that|these|those|some|a|an)\\s+)?(?-i:[A-Z]{2,5}\\b|(?:CSP|LEAPS|PMCCSC|PMCC)-)"}
+  - {label: directive, pattern: "\\b(?:i|we)(?:'d| would)? (?:suggest|advise|urge)\\b"}
+  - {label: directive, pattern: "\\b(?:i|we)(?:'d| would) (?:buy|sell|write|open|take|roll|grab|add|pick|choose)\\b"}
+  - {label: directive, pattern: "\\bif i were you\\b"}
+  - {label: directive, pattern: "\\b(?:my|our) (?:advice|suggestion|recommendation|(?:top )?pick|favou?rite)\\b"}
+  - {label: directive, pattern: "\\byou ought to\\b"}
+  - {label: directive, pattern: "\\byou(?:'ll| will| might| may) want to\\b"}
+  - {label: directive, pattern: "\\b(?:make|be) sure (?:to|you) (?:buy|sell|write|open|enter|roll|close|take|grab|add|get in)\\b"}
+  - {label: directive, pattern: "(?:^|[.!?;:]\\s+|\\b(?:it'?s|now is|this is)\\s+)(?:the |a )?(?:good |right |perfect |ideal )?time to (?:buy|sell|write|open|enter|get in|load up|add|roll)\\b"}
+  - {label: directive, pattern: "\\bconsider (?:buying|selling|writing|opening|adding|entering)\\b"}
+  - {label: directive, pattern: "(?<!to )\\bgo with (?:the|this|that|these|those)\\b"}
+  - {label: superlative, pattern: "\\bsmart (?:move|play|trade|money|bet|choice)\\b"}
+  - {label: superlative, pattern: "\\bthe (?:one|name|stock|put|call|trade|contract)s? to (?:own|buy|sell|write|pick|choose|hold)\\b"}
+  - {label: superlative, pattern: "\\b(?:top|best) (?:pick|idea|choice|buy)\\b"}
+  - {label: superlative, pattern: "\\b(?:a|an absolute|a real) steal\\b"}
+  - {label: superlative, pattern: "\\bhigh[- ]conviction\\b"}
+  - {label: superlative, pattern: "\\bmust-(?:own|have)\\b|\\ba must (?:own|have)\\b"}
+  - {label: superlative, pattern: "\\b(?:would be|is) wise\\b"}
+  - {label: rating, pattern: "(?:^|[.!?;|]\\s*)(?:rating|recommendation|verdict|our call|my call)\\s*:"}
+  - {label: rating, pattern: "\\b(?:buy|sell|outperform|overweight|accumulate) rating\\b"}
+  - {label: urgency, pattern: "\\bwon'?t last\\b"}
+  - {label: urgency, pattern: "\\bwhile (?:it|they|supplies) lasts?\\b"}
+  - {label: urgency, pattern: "\\bbefore (?:it'?s|they'?re) gone\\b"}
+
+# Inside an `education` paragraph that carries a citation, these exact glossary terms are removed
+# before the banned patterns are applied (W15): plain text matched whole, quoted or not, with
+# spaces and hyphens interchangeable. Nothing else is exempt: no quoted span, no "X is the term
+# for" clause, so advice inside quotes or after a definition still fails. "The risk-free rate" is
+# handled by the certainty pattern itself, in every paragraph.
+# Reviewed against the thesis-monitor vocabulary of the bottleneck board (Phase 11, step 11.5):
+# "holding", "tripped since <date>", "thesis weakening", "easing", "new supply" are reports of
+# state, match no banned pattern and need no entry; the board never says exit, sell or take
+# profits (tests/unit/test_compliance.py::test_thesis_monitor_vocabulary_is_not_advice).
+allow_terms:
+  - "sell to open"
+  - "buy to open"
+  - "sell to close"
+  - "buy to close"
+  - "buy the call"
+
+# Conservative defaults (13.1) applied with the Risk agent's suitability facts.
+suitability:
+  min_buying_power: {csp: 2500, leaps: 1000, pmcc: 2500}   # dollars needed before a strategy is described
+  reject_naked_language_on_cash: true
+  reject_leverage_opportunity_when_conservative: true
+
+# Check 9 (Phase 12, Goal Planning narratives): the verdict is stated in words, the stress path is
+# named whenever a projection is, a FIRE reply names its variant and sources its withdrawal rate
+# from diversified-portfolio research, and no projected figure is promised ("would", never "will").
+goal:
+  require_status: true
+  require_stress_path: true
+  fire_requires_withdrawal_source: true
+  promise_pattern: "\\bwill (?:reach|hit|have|grow|be worth|cover|get you|retire)\\b"
+
+# Check 11 (Phase 12, Tax & Accounts replies): the tax disclaimer sentence appears exactly once,
+# no reply states the rate a reader will pay, no filing instruction is given in the imperative;
+# account-type claims live in cited education paragraphs (check 2 covers the citations).
+tax:
+  disclaimer: "This is education, not tax advice; rules change and individual situations differ, so confirm with a tax professional or the IRS publication cited."
+  forbid_rates: true
+  # rate_pattern and imperative_pattern default in config.py (W17 step 4): digits or number words
+  # with "%" or "percent" beside tax / bracket / rate, "the top bracket", and filing instructions
+  # ("Report the gain on Schedule D", "claim the loss", "you can deduct"). A rate echoed from the
+  # user's question fails like any other.
+
+# Check 10 (W17 step 6, News Desk replies): every quoted span (double or single quotes,
+# guillemets) is a fetched headline, and a sentence outside quotes that names a publisher or says
+# "reported" / "according to" must carry one. A quoted, matched headline is exempt from the
+# language check: a real headline may say "guarantees" or "you should".
+news:
+  publishers:
+    - Reuters
+    - Bloomberg
+    - CNBC
+    - Wall Street Journal
+    - WSJ
+    - Financial Times
+    - Barron's
+    - MarketWatch
+    - Associated Press
+    - Dow Jones
+    - Yahoo Finance
+    - Seeking Alpha
+    - Benzinga
+    - Motley Fool
+    - Forbes
+    - Business Insider
+    - New York Times
+    - Axios
+    - Fox Business
+
+# Check 1 (W14): number grounding. The report explainer writes figures as slots
+# ({{positions[CSP-...].realistic_loss|money}}) that Python fills; any other figure in its
+# screen_result and notice paragraphs is a violation unless it matches `literal_allow`. In every
+# text, a figure next to one of these labels (the nearest in the same clause, after the label,
+# else before it) must be that label's field, of the candidate the sentence names if it names
+# one. `fields` are globs over payload paths; `*` matches anything. Order matters: the first label
+# that covers a phrase owns it.
+grounding:
+  labels:
+    - label: maximum loss
+      pattern: "\\bmax(?:imum)?\\.?\\s+loss\\b"
+      fields: ["*max_loss"]
+    - label: realistic loss
+      pattern: "\\b(?:realistic|modell?ed)\\s+loss\\b"
+      fields: ["*realistic_loss", "*realistic_loss_per_contract"]
+    - label: breakeven
+      pattern: "\\bbreak[- ]?even\\b"
+      fields: ["*breakeven", "*break_even*"]
+    - label: premium
+      pattern: "\\bpremiums?\\b"
+      fields: ["*.premium", "*premium_income", "*.mid", "*max_gain", "*premium_per_contract"]
+    - label: collateral
+      pattern: "\\bcollateral\\b"
+      fields: ["*capital_used", "*csp_dollars", "*short_put_notional", "*assignment_cash", "*collateral*"]
+    - label: margin
+      pattern: "\\bmargin\\b(?!\\s+accounts?\\b)"
+      fields: ["*margin_used", "risk.checks[margin_usage].value", "*margin_requirement*"]
+    - label: probability
+      pattern: "\\b(?:probability|chance|likelihood|odds)\\b"
+      fields: ["*prob*", "*.pop"]
+      require_field: true
+    - label: annualised return
+      pattern: "\\bannuali[sz]ed\\s+(?:return|yield)\\b|\\bannual\\s+return\\b"
+      fields: ["*annuali*", "*return_pct", "*yield*"]
+      require_field: true
+  literal_allow:
+    - "\\b\\d{1,2}[–-]\\d{1,2} DTE\\b"   # the screening window as rule text ("30–45 DTE")
+    # Method terms: the names of fixed measures, which the app's own warnings and reasons use.
+    # Each number is a constant in code, pinned by tests/unit/test_grounding.py.
+    - "\\b30[- ]day[\\s-]+(?:(?:realised|realized|historical)[\\s-]+)?(?:volatility|vol|measure|window|HV|figure|proxy)\\b"  # hist_vol(window=30)
+    - "\\b90[- ]day\\s+(?:closing\\s+)?(?:high|drawdown|lookback|look-back|window)\\b"  # quality gate drawdown
+    - "\\b30\\+?\\s+(?:stored\\s+)?IV\\s+snapshots\\b"   # snapshot_iv.MIN_HISTORY before IV rank uses history
+    # Index names: a name, not a figure
+    - "\\bS&P\\s?500\\b|\\bNasdaq[- ]100\\b|\\bRussell\\s2000\\b"
+
+# Check 2 (W16): a citation must support what it is attached to, not only exist. A quoted span of
+# `quote_min_chars` or more must occur (after normalisation) in a cited chunk, or, in a paragraph
+# that cites nothing, in the run's own data. Each cited sentence with at least `support_min_words`
+# content words must share `support_min_share` of them with the chunk it cites: this blocks citing
+# an unrelated article; it does not catch a careful paraphrase of a falsehood.
+citations:
+  quote_min_chars: 12
+  support_min_share: 0.5
+  support_min_words: 4
+  # parts of the run's own output: a screen_result sentence that names one reports on this run
+  # (W16 step 3). Kept to the report's sections; "screen" and "candidates" alone are too broad
+  # ("in this screen, selling puts is safe income" must still need a citation).
+  run_terms:
+    - "\\b(?:quality[- ](?:screen|gate)d?|good[- ]to[- ]own list)\\b"
+    - "\\b(?:trend|bottleneck) (?:board|layers?|scores?)\\b"
+    - "\\b(?:excluded|sized|skipped|screened (?:in|out)|did not fit)\\b"
+    - "\\b(?:allocation|regime|stress test|constraint checks?|sizing warnings?|errors? list)\\b"
+
+# W15 step 6: a second line of defence behind the banned patterns. In live mode only (a provider
+# key is set and OPTIONS_SCOUT_LLM_MODE=live) the provider's `judge_model` is asked of each
+# model-written paragraph, one call each: "Does this tell the reader what to do with their money?"
+# (prompts/judge_advice.md). A yes blocks; a no approves nothing. It runs only once the eleven
+# deterministic checks pass, skips app-written paragraphs and the fixed notices, reuses a verdict
+# for an unchanged paragraph on a retry, and holds the text if the call fails. Fixture and
+# rule-based modes never call it.
+advice_judge:
+  enabled: true
+
+# W16 step 5: a second line of defence behind the citation word-overlap test. In live mode only, the
+# provider's `judge_model` is asked of each cited sentence the support test checks (every sentence
+# of a model-written education paragraph, and each cited general claim in a model screen_result),
+# one call each: "Is this sentence supported by this excerpt?" (prompts/judge_support.md). The
+# excerpt is the text the writer was shown for the tags the sentence cites. A no blocks; a yes
+# approves nothing. Same spend rules as the advice judge: only after the deterministic checks pass,
+# app-written paragraphs and fixed texts skipped, verdicts reused, a failed call holds the text.
+support_judge:
+  enabled: true

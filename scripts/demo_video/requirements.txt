@@ -1,0 +1,6 @@
+# Recorder-only environment (.venv-video), kept out of the app's dependencies: `make demo-video`
+# creates it. The app itself still runs from .venv.
+playwright==1.66.0
+imageio-ffmpeg==0.8.2
+httpx==0.29.0
+PyYAML==6.0.4

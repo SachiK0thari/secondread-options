@@ -1,0 +1,38 @@
+{
+ "task": "classify_news",
+ "model": "deepseek/deepseek-v4.1-flash",
+ "output": {
+  "items": [
+   {
+    "id": "tn-8da0d26f84",
+    "category": "earnings",
+    "relevance": "high",
+    "summary": "Apple reports record services revenue while iPhone sales hold steady."
+   },
+   {
+    "id": "tn-d6e80b4516",
+    "category": "guidance",
+    "relevance": "high",
+    "summary": "Apple raises its holiday-quarter outlook due to strong wearables demand."
+   },
+   {
+    "id": "tn-da10911de9",
+    "category": "product",
+    "relevance": "medium",
+    "summary": "Apple unveils a new MacBook lineup with a refreshed in-house silicon chip."
+   },
+   {
+    "id": "tn-3b0329086d",
+    "category": "legal_regulatory",
+    "relevance": "high",
+    "summary": "The EU regulator opens a new investigation into Apple's App Store fees."
+   },
+   {
+    "id": "tn-4800c0dec4",
+    "category": "product",
+    "relevance": "medium",
+    "summary": "Apple expands its retail footprint with three new stores in India."
+   }
+  ]
+ }
+}

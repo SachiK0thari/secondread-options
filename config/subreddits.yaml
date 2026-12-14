@@ -1,0 +1,41 @@
+# Consumer subs feed the consumer-trend signal; stock subs only feed the hype penalty.
+consumer:
+  - BuyItForLife
+  - sneakers
+  - SkincareAddiction
+  - fastfood
+  - gadgets
+  - Costco
+  - gaming
+  - MakeupAddiction
+  - Frugal
+  - running
+  - Coffee
+  - HydroHomies
+  - femalefashionadvice
+  - malefashionadvice
+  - EDC
+  - CrossFit
+  - headphones
+  - Fitness
+  - energydrinks
+stock:
+  - wallstreetbets
+  - stocks
+  - investing
+  - options
+  - pennystocks
+  - thetagang
+# Industry and enthusiast subs the bottleneck engine (Phase 11, PRD 4A.5) reads for everyday
+# observation: prices paid, availability, complaints. Same provider chain, filters and privacy
+# rules as the consumer subs; they never feed the consumer-trend signal.
+industry:
+  - datacenter
+  - hardware
+  - buildapcsales
+  - electricians
+  - solar
+fetch:
+  posts_per_subreddit: 100
+  listing: new            # new | hot | top
+  comments: false

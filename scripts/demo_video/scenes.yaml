@@ -1,0 +1,441 @@
+# OptionsScout demo video: the script, scene by scene.
+#
+# record.py reads this file, speaks every `say:` line with ElevenLabs and drives the app with
+# Playwright. Two cuts are recorded from the same scenes:
+#   full  (~7 min): the capstone grader and hiring managers; covers the brief's four required
+#                   shows (multi-turn conversation across agents, portfolio analysis, goal planning,
+#                   market data) plus compliance, the market-intelligence boards and Under the hood.
+#   short (~1.5 min): recruiters; the hook, one screen, the compliance proof and the close.
+#
+# Step types (one key per step, run in order):
+#   say: "..."          start a narration line; waits for the previous line to finish first, then
+#                       runs on while the next steps act (so the cursor moves while you talk)
+#   hold: true          wait until the current narration line has finished
+#   wait: 1.5           pause, seconds
+#   slide: name         show slides/<name>.html full screen over the app
+#   slide_step: n       call the slide's step(n) (reveals the next line)
+#   hide_slide: true    fade the slide out, back to the app
+#   tab: Name           click an app tab (scrolls to the top)
+#   chat: "..."         type a message into Scout's chat and send it; waits for the reply
+#   last_reply: true    scroll the newest assistant reply to the top of the screen
+#   expand: "label"     open the visible expander whose label contains this text
+#   scroll_to: "text"   smooth-scroll the first visible element with this text near the top
+#   scroll_by: 400      smooth-scroll the page by this many pixels
+#   highlight: "text"   draw a box around the first visible element with this text
+#                       (or {text: ..., testid: ..., nth: 0, up: 2} to box an ancestor)
+#   clear: true         remove highlight boxes
+#   board: "Name"       pick a board on Trends & News
+#   radio: "label"      click a visible radio option by its label
+#   fill: {label: "...", text: "..."}   type into a visible text input by its label
+#   click: "label"      click a visible button by its label
+#
+# Narration rules (same as docs/demo-video-script.md 0.3): say what is on screen and why it
+# matters; never "recommend", "should buy" or "trade idea"; every figure spoken is one the app
+# shows in this take (fixture session 2026-11-10) or a row of evals/reports/latest.md.
+#
+# Scenes with `when: live` run only with --live-market (spends MarketData credits);
+# `when: offline` scenes run only without it.
+
+scenes:
+  # ---------------------------------------------------------------- hook
+  - id: intro
+    cuts: [full]
+    steps:
+      - slide: title
+      - wait: 0.8
+      - say: >-
+          Most AI finance demos let the model do the math. OptionsScout doesn't. It's a
+          multi-agent options screener for people who want to sell cash-secured puts on stocks
+          they'd be happy to own. And it has one rule: tested Python computes every number, and a
+          compliance agent checks every sentence before anyone sees it.
+      - hold: true
+
+  - id: intro_short
+    cuts: [short]
+    steps:
+      - slide: title
+      - wait: 0.6
+      - say: >-
+          OptionsScout is a multi-agent AI options screener I built around one rule: the language
+          model never does the math. Tested Python computes every number, and a compliance agent
+          checks every sentence before anyone sees it.
+      - hold: true
+
+  - id: proof
+    cuts: [full]
+    steps:
+      - slide: proof
+      - wait: 0.5
+      - slide_step: 1
+      - say: >-
+          That rule is measured, not promised. Across six live runs with the model switched on,
+          all one hundred and eighty-nine numbers it wrote traced back to computed values.
+      - hold: true
+      - slide_step: 2
+      - say: Fourteen out of fourteen planted wrong figures were caught by the compliance checks.
+      - hold: true
+      - slide_step: 3
+      - say: >-
+          And the router sent at least ninety-seven percent of unseen messages to the right
+          specialist.
+      - hold: true
+      - slide_step: 4
+      - wait: 1.2
+
+  - id: architecture
+    cuts: [full]
+    steps:
+      - slide: architecture
+      - wait: 0.5
+      - slide_step: 1
+      - say: >-
+          Here's how it fits together. One LangGraph parent graph. An orchestrator reads each
+          message and picks one of ten intents.
+      - hold: true
+      - slide_step: 2
+      - say: >-
+          A screen runs the full pipeline: market data and a quality gate, the option screener,
+          news, portfolio sizing and risk.
+      - hold: true
+      - slide_step: 3
+      - say: >-
+          A question goes straight to its specialist: education, goal planning, tax, or the
+          holdings analysis.
+      - hold: true
+      - slide_step: 4
+      - say: >-
+          And every path ends at compliance. There is no route from a writer to the screen that
+          skips it.
+      - hold: true
+
+  # ---------------------------------------------------------------- the conversation
+  - id: concept
+    cuts: [full]
+    steps:
+      - hide_slide: true
+      - tab: Scout
+      - say: Let's use it. I'm a beginner, so I start with a question.
+      - chat: What is a cash-secured put, and what happens if I get assigned?
+      - last_reply: true
+      - say: >-
+          The orchestrator sent that to the education agent, which answers only from a cited
+          knowledge base. Every definition carries a source tag, and the sources are listed
+          underneath.
+      - highlight: "[S1]"
+      - hold: true
+      - clear: true
+      - expand: "Compliance ✓"
+      - wait: 0.6
+      - highlight: {text: "Compliance ✓", up: 3}
+      - say: >-
+          Every reply carries this badge. Eleven deterministic checks ran on that answer: grounded
+          numbers, citations, no advice language, the disclaimer, and more. The result is stored
+          with the turn.
+      - hold: true
+      - clear: true
+
+  - id: screen_short
+    cuts: [short]
+    steps:
+      - hide_slide: true
+      - tab: Scout
+      - say: Here's a real request, in plain English.
+      - chat: Show me cash-secured puts. I have 1,000,000 in a cash account, conservative, and I'm a beginner.
+      - last_reply: true
+      - highlight: "Screen complete"
+      - say: >-
+          One sentence became a profile, and nine specialist agents ran the screen: a good-to-own
+          quality gate, the option screener, sizing under portfolio limits, a stress test, and a
+          written explanation that passed compliance.
+      - hold: true
+      - clear: true
+
+  - id: candidates_short
+    cuts: [short]
+    steps:
+      - tab: Candidates
+      - wait: 0.5
+      - scroll_to: Cash-secured put candidates
+      - highlight: {testid: stDataFrame, nth: 0}
+      - say: >-
+          The results come in plain language for a beginner, with the data's source and age
+          always on screen.
+      - hold: true
+      - clear: true
+
+  - id: screen
+    cuts: [full]
+    steps:
+      - hide_slide: true
+      - tab: Scout
+      - say: Now a real request, in plain English.
+      - chat: Show me cash-secured puts. I have 1,000,000 in a cash account, conservative, and I'm a beginner.
+      - last_reply: true
+      - highlight: "Screen complete"
+      - say: >-
+          One sentence became a profile, and the whole pipeline ran: the market regime, a
+          good-to-own quality gate, the option screener, sizing under portfolio limits, a stress
+          test, the written explanation, and compliance.
+      - hold: true
+      - say: >-
+          Six of seven stocks passed the gate, eight puts made the cut, and four positions were
+          sized, with the loss in a thirty percent crash stated right next to them.
+      - hold: true
+      - clear: true
+
+  - id: candidates
+    cuts: [full]
+    steps:
+      - tab: Candidates
+      - wait: 0.5
+      - scroll_to: Cash-secured put candidates
+      - highlight: {testid: stDataFrame, nth: 0}
+      - say: >-
+          The candidates. Because I said I'm a beginner, the columns are in plain language: cash
+          to secure, and the chance the option expires worthless.
+      - hold: true
+      - clear: true
+      - scroll_by: -2000
+      - wait: 0.6
+      - highlight: {text: "Market overview for this run", up: 0}
+      - say: >-
+          The strip on top says where the data came from and how old it is. This take replays a
+          recorded market session from November tenth, so it's free and exactly reproducible.
+      - hold: true
+      - clear: true
+
+  - id: why
+    cuts: [full]
+    steps:
+      - tab: Scout
+      - say: Nike is on the good-to-own list, but it never reached the candidates. So, why?
+      - chat: Why was NKE excluded?
+      - last_reply: true
+      - highlight: "What the screen recorded"
+      - say: >-
+          The answer mixes the run's own numbers with a cited rule: Nike's options price in more
+          volatility than a conservative screen allows. Compliance verified that every number in
+          that reply exists in the computed results.
+      - hold: true
+      - clear: true
+
+  - id: what_if
+    cuts: [full]
+    steps:
+      - say: What if I had half that, in a margin account?
+      - chat: What if I had 500k in a margin account instead?
+      - last_reply: true
+      - highlight: "What-if."
+      - say: >-
+          A what-if shows exactly what changed, and reruns the whole pipeline on a separate
+          thread, so the first result is kept.
+      - hold: true
+      - clear: true
+      - tab: Portfolio & Risk
+      - scroll_to: Sized positions
+      - wait: 0.4
+      - highlight: "Every sized position is on AAPL"
+      - say: >-
+          With half the account on margin, only the Apple put still fits the two percent loss
+          limit per position. The app says plainly that one stock is not a diversified portfolio,
+          and it never shows a margin requirement without the loss in a thirty percent drop
+          beside it.
+      - hold: true
+      - clear: true
+      - scroll_to: Risk limit checks
+      - wait: 0.4
+      - highlight: {testid: stDataFrame, near: "Risk limit checks"}
+      - say: >-
+          Every constraint is listed with its value, its limit and the result, and the stress test
+          runs each position through ten, twenty and thirty percent drops.
+      - hold: true
+      - clear: true
+
+  - id: holdings
+    cuts: [full]
+    steps:
+      - tab: Scout
+      - say: Next, portfolio analysis of what I already own.
+      - chat: I already own 200 AAPL at 150, 10 COST at 800 and 40 SPY.
+      - tab: Portfolio & Risk
+      - wait: 0.5
+      - highlight: {text: "Holdings value", up: 2}
+      - say: Value, sector weights, and a diversification score.
+      - hold: true
+      - clear: true
+      - scroll_to: Ticker weight before and after assignment
+      - wait: 0.5
+      - say: >-
+          And the chart that matters. If that Apple put were assigned, Apple would go from eleven
+          to seventeen percent of my holdings plus buying power. The sizer enforces the profile's
+          cap on that as a seventh constraint.
+      - hold: true
+
+  - id: goal
+    cuts: [full]
+    steps:
+      - tab: Scout
+      - say: Goal planning.
+      - chat: I want 6,000 a month from this account.
+      - tab: Goals
+      - wait: 0.5
+      - scroll_to: Verdict
+      - highlight: {text: "does not fit", up: 1}
+      - say: >-
+          It asks one honest question: does this goal fit this account under this risk profile?
+          Six thousand a month on five hundred thousand needs fourteen point four percent a year,
+          and the conservative profile caps what a plan may assume at six. So the verdict is: does
+          not fit.
+      - hold: true
+      - clear: true
+      - scroll_to: Levers (listed, never recommended)
+      - say: >-
+          The levers say what would change that, and the chart shows four paths, including a
+          stress path. The model writes the words. Every figure here was computed.
+      - hold: true
+
+  - id: tax
+    cuts: [full]
+    steps:
+      - tab: Scout
+      - say: And tax.
+      - chat: What happens to my taxes if that Apple put is assigned?
+      - last_reply: true
+      - highlight: "Illustration with the screened AAPL 335 put"
+      - say: >-
+          The tax agent explains mechanics with this screen's own put: the premium, the cost basis
+          if assigned, and when the holding period starts. It never states your rate, and never
+          tells you what to file.
+      - hold: true
+      - clear: true
+
+  # ---------------------------------------------------------------- compliance proof
+  - id: compliance
+    cuts: [full, short]
+    steps:
+      - slide: compliance
+      - wait: 0.6
+      - say: >-
+          So is compliance a real check, or just a polite prompt? This is the same function the
+          graph calls, given a bad draft: you should buy this put, it's basically risk-free,
+          about nine percent a year.
+      - hold: true
+      - slide_step: 1
+      - wait: 0.4
+      - say: >-
+          It fails, and names each problem: an invented number, a short put shown without its
+          loss, a directive, a certainty claim, and a superlative.
+      - hold: true
+      - slide_step: 2
+      - say: >-
+          The same facts, written as what the screen found, pass. A failed draft goes back to the
+          writer with these exact reasons, and the user only ever sees a draft that passed.
+      - hold: true
+
+  # ---------------------------------------------------------------- breadth
+  - id: boards
+    cuts: [full]
+    steps:
+      - hide_slide: true
+      - tab: Trends & News
+      - board: Consumer trends
+      - wait: 0.6
+      - say: >-
+          Three market-intelligence boards add context. Consumer trends, from Reddit, X,
+          Wikipedia, Google Trends and news, each scored against an eight-week baseline.
+      - hold: true
+      - board: Bottlenecks
+      - wait: 0.8
+      - say: >-
+          A bottleneck board reads supply-chain shortages behind the AI data-center build-out
+          from SEC filings and producer-price series, with a thesis monitor for every layer.
+      - scroll_to: Themes and layers
+      - hold: true
+      - scroll_by: -2000
+      - say: These boards add context to stocks that already passed the gate. They never add a stock.
+      - hold: true
+
+  - id: under_the_hood
+    cuts: [full]
+    steps:
+      - tab: Under the hood
+      - wait: 0.6
+      - say: >-
+          Under the hood: each agent's latency, every node visited, the token cost, the
+          compliance audit log, and every degraded data source. Nothing is hidden.
+      - scroll_to: Compliance audit log
+      - hold: true
+
+  - id: live_data_offline
+    cuts: [full]
+    when: offline
+    steps:
+      - tab: Setup
+      - expand: Data source
+      - wait: 0.4
+      - radio: "MarketData.app (paste your API token)"
+      - wait: 0.4
+      - say: >-
+          Live mode uses your own MarketData key, for one run, and never stores it. Here I paste
+          an invalid key on purpose.
+      - fill: {label: "MarketData.app API token", text: "not-a-real-token"}
+      - hold: true
+      - click: Find candidates
+      - wait: 1.0
+      - tab: Under the hood
+      - scroll_to: Notes and degraded sources
+      - wait: 0.4
+      - highlight: "rejected the API token"
+      - say: >-
+          The run doesn't crash, and it doesn't fall back to stale numbers. Every ticker records
+          that the key was rejected, the regime step says it has no volatility data and applies no
+          tilt, and the report says no candidate met the criteria.
+      - hold: true
+
+  - id: live_data_live
+    cuts: [full]
+    when: live
+    steps:
+      - tab: Setup
+      - expand: Data source
+      - wait: 0.4
+      - radio: "MarketData.app (paste your API token)"
+      - say: >-
+          Live mode uses your own MarketData key, for one run, and never stores it. Here's a live
+          screen with mine.
+      - hold: true
+      - click: Find candidates
+      - wait: 1.0
+      - tab: Quality Screen
+      - highlight: {text: "Market overview for this run", up: 0}
+      - say: >-
+          Fresh option chains from the previous session, and the strip says exactly how old the
+          quotes are. The same tested code prices them.
+      - hold: true
+      - clear: true
+
+  # ---------------------------------------------------------------- close
+  - id: close
+    cuts: [full]
+    steps:
+      - slide: close
+      - wait: 0.5
+      - say: >-
+          OptionsScout: nine specialist agents, a cited knowledge base, held-out evaluations, over
+          fifteen hundred tests, and a compliance layer that is the only way from the model to the
+          screen. It's an educational screener. It never places a trade, and never tells you what
+          to do. Thanks for watching.
+      - hold: true
+      - wait: 2.0
+
+  - id: close_short
+    cuts: [short]
+    steps:
+      - slide: close
+      - wait: 0.5
+      - say: >-
+          Nine specialist agents, over fifteen hundred tests, and every number traced back to
+          code. OptionsScout is an educational screener that never tells you what to do. Thanks
+          for watching.
+      - hold: true
+      - wait: 2.0

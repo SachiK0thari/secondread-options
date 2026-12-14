@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>{{BASE_CSS}}
+.row { display: grid; grid-template-columns: 430px 1fr; align-items: baseline; gap: 40px; padding: 26px 0; border-top: 1px solid var(--line); }
+.big { white-space: nowrap; font-size: 80px; font-weight: 800; letter-spacing: -.02em; color: var(--ok); }
+.what { font-size: 32px; line-height: 1.3; }
+.what small { display: block; color: var(--muted); font-size: 21px; margin-top: 8px; }
+</style></head>
+<body>
+  <div class="kicker">Measured, not promised</div>
+  <h2>Every claim below is a row in the eval report</h2>
+  <div class="row reveal" id="r1"><div class="big">189 / 189</div>
+    <div class="what">numbers the model wrote traced back to computed values<small>six live runs with the model switched on · numeric grounding check</small></div></div>
+  <div class="row reveal" id="r2"><div class="big">14 / 14</div>
+    <div class="what">planted wrong figures caught by compliance<small>none of the correct figures rejected</small></div></div>
+  <div class="row reveal" id="r3"><div class="big">≥ 97%</div>
+    <div class="what">unseen messages routed to the right specialist<small>held-out set written by isolated subagents that never saw the prompts · worst of five runs</small></div></div>
+  <div class="foot reveal" id="r4"><span>1,576 automated tests</span><span>evals/reports/latest.md · 2026-11-17</span></div>
+<script>window.step = n => { for (let i = 1; i <= n; i++) { const e = document.getElementById('r' + i); if (e) e.classList.add('on'); } };</script>
+</body></html>

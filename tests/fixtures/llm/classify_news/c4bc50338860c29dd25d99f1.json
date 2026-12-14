@@ -1,0 +1,44 @@
+{
+ "task": "classify_news",
+ "model": "deepseek/deepseek-v4.1-flash",
+ "output": {
+  "items": [
+   {
+    "id": "tn-996e0df82c",
+    "category": "macro",
+    "relevance": "low",
+    "summary": "S&P 500 closed at a record high as earnings season exceeded expectations."
+   },
+   {
+    "id": "tn-08f448fb98",
+    "category": "guidance",
+    "relevance": "high",
+    "summary": "Strategists raised their year-end targets for the S&P 500."
+   },
+   {
+    "id": "tn-cf053b31b6",
+    "category": "other",
+    "relevance": "low",
+    "summary": "State Street reduced the fee on its flagship S&P 500 ETF."
+   },
+   {
+    "id": "tn-cf03222358",
+    "category": "legal_regulatory",
+    "relevance": "high",
+    "summary": "The SEC proposed new disclosure rules for index funds."
+   },
+   {
+    "id": "tn-25ef3ba122",
+    "category": "macro",
+    "relevance": "low",
+    "summary": "The Fed kept interest rates steady and indicated patience on future cuts."
+   },
+   {
+    "id": "tn-a75e789211",
+    "category": "macro",
+    "relevance": "low",
+    "summary": "Treasury yields increased following a strong jobs report."
+   }
+  ]
+ }
+}

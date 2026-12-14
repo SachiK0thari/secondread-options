@@ -1,0 +1,51 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+mutants/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+.env
+data/cache.sqlite
+data/checkpoints.sqlite
+data/checkpoints*.sqlite*
+data/*.sqlite-journal
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/iv_snapshots.sqlite
+data/trends.sqlite
+data/knowledge.sqlite
+data/bottleneck_snapshots.sqlite
+.ipynb_checkpoints/
+.DS_Store
+.env.*
+!.env.example
+.idea/
+.vscode/
+prediction-market-arbitrage.md
+
+# private planning material (not part of the repo): the brief and the phase plan written against it
+miscellaneous/
+docs/capstone-plan.md
+
+# the exported pin list is tracked even if a global ignore excludes *.txt
+!requirements.txt
+
+# Phase 11: operator-licensed price-tracker CSVs (PRD 4A.5), never committed
+data/bottleneck_series/
+data/bottleneck_snapshots.sqlite
+data/fixtures-marketdata-*/
+.venv-video/
+
+# private working files (never commit)
+WEEK-PLAN.md
+CLAUDE.local.md
+PRD.md
+PRIVACY.md
+.local/

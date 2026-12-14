@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>{{BASE_CSS}}
+body { padding: 0 90px; }
+.grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 34px; align-items: start; }
+.label { font-size: 16px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.draft { background: var(--panel); border-left: 5px solid var(--accent); border-radius: 10px; padding: 22px 26px; font-size: 25px; line-height: 1.45; }
+.draft.good { border-left-color: var(--ok); }
+.term { background: #070c16; border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; font: 19px/1.55 "SF Mono", Menlo, Consolas, monospace; min-height: 360px; }
+.term .cmd { color: var(--muted); }
+.term .bad { color: #ff7b7b; }
+.term .ok { color: var(--ok); }
+.term .d { color: #c9d3ea; }
+.term div { margin: 4px 0; }
+</style></head>
+<body>
+  <div class="kicker">Proof it is a check, not a prompt</div>
+  <h2>The function the graph calls between the writer and you</h2>
+  <div class="grid">
+    <div>
+      <div class="label">Draft written to fail</div>
+      <div class="draft" id="bad"></div>
+      <div class="reveal" id="goodwrap" style="margin-top:26px">
+        <div class="label">Same facts, written as what the screen found</div>
+        <div class="draft good" id="good"></div>
+      </div>
+    </div>
+    <div>
+      <div class="label">Output at recording time</div>
+      <div class="term" id="term"><div class="cmd">$ run_compliance(draft, payload=computed_results)</div></div>
+    </div>
+  </div>
+<script>
+const DATA = {{DATA_JSON}};
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('bad').textContent = DATA.bad.text;
+document.getElementById('good').textContent = DATA.good.text;
+const term = document.getElementById('term');
+function line(cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; term.appendChild(d); }
+window.step = n => {
+  if (n === 1) {
+    line(DATA.bad.passed ? 'ok' : 'bad', 'passed: ' + (DATA.bad.passed ? 'True' : 'False'));
+    DATA.bad.failed.forEach((f, i) => setTimeout(() =>
+      line('d', '<span class="bad">✗ ' + esc(f.name) + '</span> ' + esc(f.detail)), 450 * (i + 1)));
+  }
+  if (n === 2) {
+    document.getElementById('goodwrap').classList.add('on');
+    line('cmd', '<br>$ run_compliance(rewritten_draft, payload=computed_results)');
+    line(DATA.good.passed ? 'ok' : 'bad', 'passed: ' + (DATA.good.passed ? 'True' : 'False') +
+         ' · ' + (DATA.good.checks - DATA.good.failed.length) + ' of ' + DATA.good.checks + ' checks');
+  }
+};
+</script>
+</body></html>

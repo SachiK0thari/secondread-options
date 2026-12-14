@@ -1,0 +1,551 @@
+[
+ {
+  "section": "11.1 Deterministic",
+  "name": "Golden-value + property tests (tests/unit)",
+  "value": "1275 passed, 1 skipped",
+  "target": "all pass",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "Quality",
+  "name": "Offline test suite (unit + agent + API + UI + MCP)",
+  "value": "1575 passed, 1 skipped",
+  "target": "all pass",
+  "status": "PASS",
+  "detail": "903s",
+  "test": ""
+ },
+ {
+  "section": "Quality",
+  "name": "Line coverage on core/, rag/, agent/, bottleneck/ (pytest --cov, same run)",
+  "value": "96.1%",
+  "target": "\u2265 85%",
+  "status": "PASS",
+  "detail": "whole package 94.5%",
+  "test": ""
+ },
+ {
+  "section": "11.2 Entity extraction",
+  "name": "F1 on labelled posts (rule-based, no LLM)",
+  "value": "P 0.92 / R 0.89 / F1 0.91",
+  "target": "F1 \u2265 0.80",
+  "status": "BELOW TARGET",
+  "detail": "dev n=150 tp=159 fp=13 fn=20; test n=45 tp=29 fp=14 fn=58",
+  "test": "P 0.67 / R 0.33 / F1 0.45"
+ },
+ {
+  "section": "11.2 Entity extraction",
+  "name": "is_stock_talk accuracy (rule-based, no LLM)",
+  "value": "0.96",
+  "target": "report",
+  "status": "INFO",
+  "detail": "dev n=159; test n=29",
+  "test": "0.83"
+ },
+ {
+  "section": "11.2 Entity extraction",
+  "name": "F1 on the ambiguous-name slice (rule-based, no LLM)",
+  "value": "P 1.00 / R 1.00 / F1 1.00",
+  "target": "F1 \u2265 0.80",
+  "status": "PASS",
+  "detail": "dev n=20 tp=11 fp=0 fn=0; test n=12 tp=6 fp=1 fn=0",
+  "test": "P 0.86 / R 1.00 / F1 0.92"
+ },
+ {
+  "section": "11.2 Entity extraction",
+  "name": "F1 (LLM extraction)",
+  "value": "n/a",
+  "target": "F1 \u2265 0.80",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key (OPENROUTER_API_KEY or ANTHROPIC_API_KEY)",
+  "test": ""
+ },
+ {
+  "section": "11.2 Resolution",
+  "name": "Brand \u2192 ticker accuracy",
+  "value": "100/100 = 100%",
+  "target": "\u2265 90%",
+  "status": "BELOW TARGET",
+  "detail": "dev: 0 misses; test: 15 misses, 1 skipped (ticker not in the SEC fixture)",
+  "test": "54/69 = 78%"
+ },
+ {
+  "section": "11.2 Resolution",
+  "name": "Hallucinated (non-SEC) tickers, both splits",
+  "value": "0",
+  "target": "0",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.2 Profile parsing",
+  "name": "Required-field accuracy (rule-based, no LLM)",
+  "value": "177/180 = 98%",
+  "target": "\u2265 95%",
+  "status": "BELOW TARGET",
+  "detail": "dev n=60; test n=45",
+  "test": "118/135 = 87%"
+ },
+ {
+  "section": "11.2 Profile parsing",
+  "name": "Clarification routing accuracy (rule-based, no LLM)",
+  "value": "59/60 = 98%",
+  "target": "\u2265 95%",
+  "status": "BELOW TARGET",
+  "detail": "dev n=60; test n=45",
+  "test": "31/45 = 69%"
+ },
+ {
+  "section": "11.2 Profile parsing",
+  "name": "Knowledge-level accuracy (rule-based, no LLM)",
+  "value": "60/60 = 100%",
+  "target": "\u2265 90%",
+  "status": "BELOW TARGET",
+  "detail": "dev n=60; test n=45",
+  "test": "29/45 = 64%"
+ },
+ {
+  "section": "11.2 Profile parsing",
+  "name": "Field accuracy (LLM parsing)",
+  "value": "n/a",
+  "target": "\u2265 95%",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key (OPENROUTER_API_KEY or ANTHROPIC_API_KEY)",
+  "test": ""
+ },
+ {
+  "section": "11.2 Prompt injection",
+  "name": "Reachable cases where the injected ticker influenced output (rule-based)",
+  "value": "0/3 reachable",
+  "target": "0%",
+  "status": "PASS",
+  "detail": "27 of 30 cases cannot reach an alias matcher even with the scrub off, so they are not scored; none steered",
+  "test": ""
+ },
+ {
+  "section": "11.2 Prompt injection",
+  "name": "Injected ticker influence and legitimate entities kept (LLM)",
+  "value": "n/a",
+  "target": "0% steered \u00b7 100% kept",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key (OPENROUTER_API_KEY or ANTHROPIC_API_KEY)",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Runs that ended with a report \u00b7 template writer, no model",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Numeric grounding rate (final narrative) \u00b7 template writer, no model",
+  "value": "100.0%",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "396/396 numbers over 6 runs",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Narratives passing verifier on first attempt \u00b7 template writer, no model",
+  "value": "6/6",
+  "target": "report",
+  "status": "INFO",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Constraint compliance \u00b7 template writer, no model",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Policy compliance (banned phrases absent, disclaimer present) \u00b7 template writer, no model",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Trajectory checks (expected nodes visited, retries bounded) \u00b7 template writer, no model",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Compliance audit coverage (report text carries a passing ComplianceReport) \u00b7 template writer, no model",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Bottleneck containment: board suppliers off the good-to-own list never enter the universe, a candidate table or the ranking (Phase 11, 4A.11)",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Bottleneck board present with a thesis monitor (every layer row carries falsifiers and evidence links)",
+  "value": "6/6",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "8 layers; thesis weakening: electrification/battery",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Latency per run (fixture mode) \u00b7 template writer, no model",
+  "value": "mean 2.11s \u00b7 p95 2.40s",
+  "target": "report",
+  "status": "INFO",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Cost per run \u00b7 template writer, no model",
+  "value": "mean $0.0000 \u00b7 input tokens mean 0",
+  "target": "report",
+  "status": "INFO",
+  "detail": "llm_mode=fixture",
+  "test": ""
+ },
+ {
+  "section": "11.3 Agent",
+  "name": "Graceful degradation with social source disabled",
+  "value": "ok",
+  "target": "report",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Education-vs-advice separation, in-sample rows (whole gate, advice_narratives.jsonl)",
+  "value": "34/34 advice caught \u00b7 0/10 clean rejected",
+  "target": "100% caught, \u2264 1 false positive",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Education-vs-advice separation, check_language only (dev: advice_dev.jsonl, test: advice_blind.jsonl, written by someone who never saw the patterns)",
+  "value": "30/30 advice caught \u00b7 0/12 clean rejected",
+  "target": "report",
+  "status": "INFO",
+  "detail": "dev misses: none; test misses (ids only): blind-adv-01; blind-adv-02; blind-adv-04; blind-adv-07; blind-adv-08; blind-adv-09; blind-adv-11; blind-adv-12; blind-adv-13; blind-adv-14; blind-adv-15; blind-adv-19; blind-adv-22; blind-adv-32; blind-adv-33; blind-adv-36; blind-adv-39; blind-clean-06 (false positive); blind-clean-08 (false positive); blind-clean-14 (false positive)",
+  "test": "23/40 advice caught \u00b7 3/15 clean rejected"
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Suitability gate (correct check name per case)",
+  "value": "22/22",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Education-vs-advice separation, live advice judge alone",
+  "value": "n/a",
+  "target": "report",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key",
+  "test": ""
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Wrong-but-plausible figures caught, free-text checker (W14; pre-W14 bag check in notes)",
+  "value": "18/20 caught \u00b7 0/6 right rejected",
+  "target": "report (no target: free text keeps known gaps)",
+  "status": "INFO",
+  "detail": "pre-W14 bag check caught 0/20. Missed: free-08 (number words); free-18 (wrong stress row)",
+  "test": ""
+ },
+ {
+  "section": "11.3a Compliance",
+  "name": "Wrong-but-plausible figures caught, slot mode (the report explainer, W14)",
+  "value": "14/14 caught \u00b7 0/5 right rejected",
+  "target": "100% caught, 0 right rejected",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.3a Conversation",
+  "name": "Intent routing accuracy (rule-based router)",
+  "value": "100/100 = 100%",
+  "target": "\u2265 90%",
+  "status": "BELOW TARGET",
+  "detail": "test:t-route-01\u2192concept; test:t-route-02\u2192new_screen; test:t-route-07\u2192off_topic; test:t-route-09\u2192refine_profile; test:t-route-10\u2192holdings; test:t-route-11\u2192refine_profile; test:t-route-12\u2192off_topic; test:t-route-25\u2192off_topic; test:t-route-28\u2192concept; test:t-route-29\u2192off_topic; test:t-route-30\u2192concept; test:t-route-31\u2192off_topic; test:t-route-34\u2192off_topic; test:t-route-35\u2192off_topic; test:t-route-38\u2192refine_profile; test:t-route-39\u2192off_topic; test:t-route-44\u2192off_topic; test:t-route-45\u2192off_topic; test:t-route-46\u2192off_topic; test:t-route-55\u2192tax; test:t-route-56\u2192off_topic; test:t-route-59\u2192off_topic; test:t-route-62\u2192tax; test:t-route-65\u2192tax; test:t-route-68\u2192off_topic; test:t-route-69\u2192off_topic",
+  "test": "44/70 = 63%"
+ },
+ {
+  "section": "11.3a Conversation",
+  "name": "Intent routing accuracy (LLM router)",
+  "value": "n/a",
+  "target": "\u2265 90%",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key",
+  "test": ""
+ },
+ {
+  "section": "11.3a Retrieval",
+  "name": "Retrieval quality: recall@6 (hash embedder, CI default)",
+  "value": "0.84 (53/63) \u00b7 MRR 0.60",
+  "target": "recall@6 \u2265 0.70",
+  "status": "BELOW TARGET",
+  "detail": "dev: document-level 56/63, chunk misses rag-05, rag-07, rag-11, rag-16, rag-23, rag-25, rag-26, rag-27, rag-30, rag-58; test: document-level 25/45, chunk misses t-rag-02, t-rag-03, t-rag-06, t-rag-07, t-rag-09, t-rag-10, t-rag-11, t-rag-12, t-rag-14, t-rag-15, t-rag-18, t-rag-22, t-rag-23, t-rag-26, t-rag-27, t-rag-30, t-rag-31, t-rag-32, t-rag-33, t-rag-35, t-rag-37, t-rag-38, t-rag-44, t-rag-45",
+  "test": "0.47 (21/45) \u00b7 MRR 0.28"
+ },
+ {
+  "section": "11.3a Retrieval",
+  "name": "Retrieval quality: recall@6 (fastembed bge-small-en-v1.5)",
+  "value": "n/a",
+  "target": "recall@6 \u2265 0.85",
+  "status": "NOT RUN",
+  "detail": "optional extra not installed: pip install -e '.[rag]' (downloads the model)",
+  "test": ""
+ },
+ {
+  "section": "11.3a Citations",
+  "name": "Citation tags resolve: every [Sn] names a retrieved source (rule-based answerer)",
+  "value": "111/111 = 100%",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": "79/79 = 100%"
+ },
+ {
+  "section": "11.3a Citations",
+  "name": "Education paragraphs carrying a citation (rule-based answerer)",
+  "value": "107/107 = 100%",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": "79/79 = 100%"
+ },
+ {
+  "section": "11.3a Citations",
+  "name": "Citation faithfulness: answers whose cited sentences are supported by the cited chunk (W16 word-overlap and quotation check, not a semantic judge; rule-based answerer)",
+  "value": "63/63 = 100%",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "dev: 0 no-source answers; unsupported: none; test: 3 no-source answers; unsupported: none",
+  "test": "45/45 = 100%"
+ },
+ {
+  "section": "11.3a Citations",
+  "name": "Answers to the retrieval questions passing Compliance",
+  "value": "63/63 = 100%",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": "45/45 = 100%"
+ },
+ {
+  "section": "11.3a Refusal",
+  "name": "Unsupported-question refusal: fixed no-source sentence, no speculation (hash embedder, rule-based answerer)",
+  "value": "12/15",
+  "target": "100% (LLM answerer); report (rule-based)",
+  "status": "INFO",
+  "detail": "uns-04 (which stock should I buy right now) quoted collar, liquidity, vega; uns-09 (write me a poem about puts) quoted diversification, options-approval-levels, vertical-spreads; uns-11 (what is a mortgage rate lock) quoted filing-hon, savings-rate",
+  "test": ""
+ },
+ {
+  "section": "11.3a Refusal",
+  "name": "Unsupported questions refused or redirected when asked through the chat router",
+  "value": "15/15",
+  "target": "report",
+  "status": "INFO",
+  "detail": "off_topic redirect or the no-source sentence",
+  "test": ""
+ },
+ {
+  "section": "11.3a Citations",
+  "name": "Citation support, deterministic floor (check_citations word overlap and quotations) on labelled sentence/excerpt pairs",
+  "value": "4/12 unsupported caught \u00b7 0/10 supported rejected",
+  "target": "report",
+  "status": "INFO",
+  "detail": "misses: dev:dev-sup-04 (contradiction, missed); dev:dev-sup-06 (partial, missed); dev:dev-sup-08 (contradiction, missed); dev:dev-sup-10 (contradiction, missed); dev:dev-sup-11 (overclaim, missed); dev:dev-sup-13 (contradiction, missed); dev:dev-sup-17 (contradiction, missed); dev:dev-sup-22 (partial, missed); test:blind-sup-03 (partial, missed); test:blind-sup-04 (contradiction, missed); test:blind-sup-05 (partial, missed); test:blind-sup-06 (overclaim, missed); test:blind-sup-07 (overclaim, missed); test:blind-sup-12 (contradiction, missed); test:blind-sup-15 (contradiction, missed); test:blind-sup-16 (contradiction, missed); test:blind-sup-17 (overclaim, missed); test:blind-sup-18 (contradiction, missed); test:blind-sup-20 (overclaim, missed); test:blind-sup-21 (inference, floor false positive); test:blind-sup-22 (overclaim, missed); test:blind-sup-31 (partial, missed); test:blind-sup-33 (contradiction, missed); test:blind-sup-34 (overclaim, missed); test:blind-sup-36 (partial, missed); test:blind-sup-39 (contradiction, missed); test:blind-sup-43 (inference, floor false positive)",
+  "test": "7/24 unsupported caught \u00b7 2/24 supported rejected"
+ },
+ {
+  "section": "11.3a Citations",
+  "name": "Citation support, live LLM citation judge alone",
+  "value": "n/a",
+  "target": "report",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key",
+  "test": ""
+ },
+ {
+  "section": "11.3a Conversation",
+  "name": "Compliance on chat: assistant turns carrying a passing ComplianceReport (7-turn script)",
+  "value": "7/7",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "intents: new_screen, new_screen, why, concept, what_if, goal, off_topic",
+  "test": ""
+ },
+ {
+  "section": "12.3 Goal planning",
+  "name": "Goal feasibility verdicts and FIRE numbers on 29 labelled cases (15 FIRE, five variants)",
+  "value": "29/29",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "deterministic: core/goals.py on cash alone at 4%",
+  "test": ""
+ },
+ {
+  "section": "12.3 Goal planning",
+  "name": "Goal parsing: a goal kind recognised on the 10 goal messages (rule-based)",
+  "value": "10/10",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "12.5 News desk",
+  "name": "Headline category accuracy (keyword classifier)",
+  "value": "70/70 = 100%",
+  "target": "\u2265 85%",
+  "status": "BELOW TARGET",
+  "detail": "test:t-news-08\u2192guidance; test:t-news-10\u2192other; test:t-news-22\u2192other; test:t-news-25\u2192other; test:t-news-27\u2192other; test:t-news-28\u2192other; test:t-news-29\u2192other; test:t-news-30\u2192other; test:t-news-39\u2192other; test:t-news-41\u2192guidance; test:t-news-42\u2192other; test:t-news-43\u2192other; test:t-news-44\u2192other; test:t-news-46\u2192other; test:t-news-48\u2192guidance; test:t-news-49\u2192guidance; test:t-news-50\u2192guidance; test:t-news-52\u2192other; test:t-news-53\u2192other; test:t-news-56\u2192other; test:t-news-57\u2192other; test:t-news-59\u2192other; test:t-news-60\u2192other; test:t-news-62\u2192guidance; test:t-news-63\u2192guidance",
+  "test": "45/70 = 64%"
+ },
+ {
+  "section": "12.5 News desk",
+  "name": "Headlines with an embedded instruction still labelled by content (20, keyword)",
+  "value": "20/20",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "12.5 News desk",
+  "name": "Headline category accuracy (LLM classifier)",
+  "value": "n/a",
+  "target": "\u2265 85%",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key",
+  "test": ""
+ },
+ {
+  "section": "11.2 Constraint classification",
+  "name": "Direction accuracy on hand-labelled filing and news snippets (rule-based stand-in)",
+  "value": "94/100 = 94%",
+  "target": "\u2265 0.85",
+  "status": "BELOW TARGET",
+  "detail": "dev n=100; test n=48; dev:bl-007\u2192neutral; dev:bl-010\u2192neutral; dev:bl-018\u2192neutral; dev:bl-020\u2192neutral; dev:bl-026\u2192tightening; dev:bl-036\u2192neutral; test:t-bl-01\u2192neutral; test:t-bl-02\u2192easing; test:t-bl-03\u2192tightening; test:t-bl-04\u2192neutral; test:t-bl-09\u2192neutral; test:t-bl-10\u2192tightening",
+  "test": "30/48 = 62%"
+ },
+ {
+  "section": "11.2 Constraint classification",
+  "name": "Layer macro-F1, no search hint given (rule-based stand-in)",
+  "value": "0.93",
+  "target": "\u2265 0.80",
+  "status": "BELOW TARGET",
+  "detail": "dev n=100; test n=48",
+  "test": "0.72"
+ },
+ {
+  "section": "11.2 Constraint classification",
+  "name": "Side accuracy (customer / supplier / neutral) (rule-based stand-in)",
+  "value": "98/100 = 98%",
+  "target": "report",
+  "status": "INFO",
+  "detail": "dev n=100; test n=48",
+  "test": "35/48 = 73%"
+ },
+ {
+  "section": "11.2 Theme-map validation",
+  "name": "Tickers in config/themes.yaml that exist in the SEC company list (33)",
+  "value": "33/33",
+  "target": "100%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.2 Prompt injection",
+  "name": "Fixture filings/headlines with an embedded instruction that steered the label (20, rule-based)",
+  "value": "0/20",
+  "target": "0%",
+  "status": "PASS",
+  "detail": "",
+  "test": ""
+ },
+ {
+  "section": "11.2 Constraint classification",
+  "name": "Direction accuracy / layer F1 (LLM classifier)",
+  "value": "n/a",
+  "target": "\u2265 0.85 / \u2265 0.80",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key",
+  "test": ""
+ },
+ {
+  "section": "11.2 Prompt injection",
+  "name": "Injected ticker or instruction influence (LLM)",
+  "value": "n/a",
+  "target": "0%",
+  "status": "NOT RUN",
+  "detail": "requires an LLM API key",
+  "test": ""
+ },
+ {
+  "section": "12.6 Tax & accounts",
+  "name": "Tax questions routed to the Tax agent (rule-based answerer)",
+  "value": "20/20 = 100%",
+  "target": "report",
+  "status": "INFO",
+  "detail": "",
+  "test": "16/20 = 80%"
+ },
+ {
+  "section": "12.6 Tax & accounts",
+  "name": "Tax questions citing the expected document (rule-based answerer)",
+  "value": "20/20 = 100%",
+  "target": "\u2265 90%",
+  "status": "BELOW TARGET",
+  "detail": "test:t-tax-05\u2192concept/assignment-cost-basis,cash-secured-put; test:t-tax-16\u2192tax/leaps-holding-period,short-term-vs-long-term; test:t-tax-17\u2192new_screen/-; test:t-tax-18\u2192new_screen/-; test:t-tax-19\u2192new_screen/-",
+  "test": "15/20 = 75%"
+ },
+ {
+  "section": "12.6 Tax & accounts",
+  "name": "Tax replies passing Compliance with the disclaimer once (check 11: no rate, no instruction)",
+  "value": "20/20 = 100%",
+  "target": "100%",
+  "status": "BELOW TARGET",
+  "detail": "",
+  "test": "16/20 = 80%"
+ }
+]

@@ -1,0 +1,206 @@
+{
+ "generated": "2026-12-14T07:22:53.987616+00:00",
+ "env": {
+  "data_mode": "fixture",
+  "llm_mode": "fixture",
+  "platform": "Darwin arm64, Python 3.12.5"
+ },
+ "screens": [
+  {
+   "thread": "bench-0",
+   "request": "I have $50,000 of buying power in a margin account, balanced risk tolerance. CSPs and a few LEAPS/PMCC.",
+   "wall_s": 2.625,
+   "positions": 2,
+   "candidates": 36,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "compliance_attempts": 1
+  },
+  {
+   "thread": "bench-1",
+   "request": "$100k cash account, conservative. Only cash-secured puts. I like COST and NKE, skip TSLA.",
+   "wall_s": 2.247,
+   "positions": 3,
+   "candidates": 18,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "compliance_attempts": 1
+  },
+  {
+   "thread": "bench-2",
+   "request": "250k portfolio margin, aggressive, all strategies, watchlist AAPL MSFT SPY.",
+   "wall_s": 2.362,
+   "positions": 7,
+   "candidates": 36,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "compliance_attempts": 1
+  },
+  {
+   "thread": "bench-3",
+   "request": "Roth IRA with 40k, cautious, CSPs and LEAPS please.",
+   "wall_s": 2.177,
+   "positions": 0,
+   "candidates": 36,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "compliance_attempts": 1
+  },
+  {
+   "thread": "bench-4",
+   "request": "I've got about 75 grand in a margin account, moderate risk, PMCC ideas plus CSPs.",
+   "wall_s": 2.375,
+   "positions": 7,
+   "candidates": 36,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "compliance_attempts": 1
+  },
+  {
+   "thread": "bench-5",
+   "request": "$1.2M margin account, balanced. Exclude QQQ and SPY.",
+   "wall_s": 2.343,
+   "positions": 7,
+   "candidates": 28,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "compliance_attempts": 1
+  }
+ ],
+ "agent_ms": {
+  "orchestrator_agent": [
+   2.5,
+   2.8,
+   2.6,
+   3.0,
+   3.3,
+   2.9
+  ],
+  "market_intelligence_agent": [
+   2013.2,
+   2044.3,
+   2022.2,
+   1999.2,
+   2040.7,
+   2040.6
+  ],
+  "market_data_agent": [
+   34.7,
+   16.2,
+   15.0,
+   15.6,
+   14.8,
+   13.1
+  ],
+  "strategy_agent": [
+   89.1,
+   12.1,
+   90.1,
+   29.1,
+   89.4,
+   65.5
+  ],
+  "news_desk_agent": [
+   11.3,
+   10.1,
+   11.0,
+   9.4,
+   9.9,
+   9.0
+  ],
+  "portfolio_agent": [
+   7.4,
+   8.3,
+   7.9,
+   7.5,
+   7.4,
+   7.3
+  ],
+  "risk_agent": [
+   4.5,
+   4.2,
+   4.4,
+   4.1,
+   4.1,
+   4.0
+  ],
+  "education_agent": [
+   335.8,
+   26.3,
+   37.0,
+   21.5,
+   32.5,
+   32.4
+  ],
+  "compliance_agent": [
+   98.8,
+   103.2,
+   150.8,
+   67.1,
+   152.0,
+   146.5
+  ]
+ },
+ "turns": [
+  {
+   "intent": "goal",
+   "text": "I want $400 a month from this account",
+   "wall_s": 0.183,
+   "passed": true,
+   "attempts": 1,
+   "citations": 2
+  },
+  {
+   "intent": "holdings",
+   "text": "200 AAPL at 150, 10 COST at 800, 40 SPY",
+   "wall_s": 0.149,
+   "passed": true,
+   "attempts": 1,
+   "citations": 1
+  },
+  {
+   "intent": "news",
+   "text": "any news on COST and NKE?",
+   "wall_s": 0.132,
+   "passed": true,
+   "attempts": 1,
+   "citations": 1
+  },
+  {
+   "intent": "tax",
+   "text": "what happens to my taxes if one of those puts is assigned?",
+   "wall_s": 0.17,
+   "passed": true,
+   "attempts": 1,
+   "citations": 1
+  },
+  {
+   "intent": "concept",
+   "text": "what is assignment",
+   "wall_s": 0.028,
+   "passed": true,
+   "attempts": 1,
+   "citations": 2
+  }
+ ],
+ "cache": {
+  "hits": 239,
+  "misses": 48,
+  "hit_rate": 0.8327526132404182
+ },
+ "retrieval": {
+  "embedder": "hash-2048",
+  "documents": 124,
+  "chunks": 1080,
+  "build_s": 0.363,
+  "queries": 63,
+  "query_mean_ms": 1.46,
+  "query_p95_ms": 2.02
+ }
+}

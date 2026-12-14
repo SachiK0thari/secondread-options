@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>{{BASE_CSS}}
+body { padding: 0 90px; }
+.flow { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.line { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: nowrap; }
+.box { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 20px; font-size: 22px; white-space: nowrap; transition: all .5s ease; }
+.box b { display: block; font-size: 24px; }
+.box span { color: var(--muted); font-size: 17px; }
+.arrow { color: var(--muted); font-size: 26px; }
+.down { color: var(--muted); font-size: 28px; line-height: 1; }
+.lane { border: 2px dashed var(--line); border-radius: 18px; padding: 16px 22px 18px; transition: all .5s ease; }
+.lane .tag { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.hot { border-color: var(--accent) !important; box-shadow: 0 0 0 4px rgba(255,75,75,.18); }
+.hot .tag { color: var(--accent); }
+.note { margin-top: 26px; text-align: center; color: var(--muted); font-size: 19px; }
+</style></head>
+<body>
+  <div class="kicker" style="text-align:center">Architecture</div>
+  <h2 style="text-align:center;margin-bottom:22px">One LangGraph parent graph, one subgraph per specialist</h2>
+  <div class="flow">
+    <div class="line" id="s1">
+      <div class="box"><b>Your message</b><span>chat, form, API or MCP</span></div>
+      <div class="arrow">→</div>
+      <div class="box" id="orch"><b>Orchestrator</b><span>classifies into 10 intents</span></div>
+    </div>
+    <div class="down">↓</div>
+    <div class="lane" id="screen"><div class="tag">A screen</div>
+      <div class="line">
+        <div class="box">Market Intelligence</div><div class="arrow">→</div>
+        <div class="box">Market Data<span><br>quality gate</span></div><div class="arrow">→</div>
+        <div class="box">Strategy</div><div class="arrow">→</div>
+        <div class="box">News Desk</div><div class="arrow">→</div>
+        <div class="box">Portfolio ⇄ Risk</div><div class="arrow">→</div>
+        <div class="box">Education</div>
+      </div></div>
+    <div class="lane" id="questions"><div class="tag">A question</div>
+      <div class="line">
+        <div class="box">Education</div><div class="box">Goal Planning</div><div class="box">Tax &amp; Accounts</div>
+        <div class="box">Holdings analysis</div><div class="box">News Desk</div>
+      </div></div>
+    <div class="down">↓</div>
+    <div class="line">
+      <div class="box" id="comp"><b>Compliance</b><span>11 deterministic checks · retries the writer</span></div>
+      <div class="arrow">→</div>
+      <div class="box"><b>What you see</b><span>reply or report</span></div>
+    </div>
+  </div>
+  <div class="note">Tested Python computes every number · the model only writes sentences · SQLite checkpointing keeps the conversation</div>
+<script>
+window.step = n => {
+  const ids = {1: ['orch'], 2: ['screen'], 3: ['questions'], 4: ['comp']}[n] || [];
+  document.querySelectorAll('.hot').forEach(e => e.classList.remove('hot'));
+  ids.forEach(id => document.getElementById(id).classList.add('hot'));
+};
+</script>
+</body></html>
