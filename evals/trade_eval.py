@@ -16,12 +16,17 @@ Three measurements, each with its failures written out in full:
    labelled as injected, never mixed with the real ones.
 3. **Parse accuracy.** ``rule_parse_trade`` (offline) and, live, the ``parse_trade`` prompt, on
    the 80 held-out messages of ``evals/datasets/test/trade_parse_blind.jsonl`` (written by an
-   isolated subagent that never saw the parser or the prompt), per field and per message.
+   isolated subagent that never saw the parser or the prompt), per field and per message. Both
+   parsers are scored as the app uses them: through ``core.trade_check.settle``, which derives
+   the strategy from the stated facts. The dev set ``evals/datasets/dev/trade_parse_dev.jsonl``
+   was written with the unsupported-trade rule (in-sample); it also scores whether a bought put
+   or an uncovered call is turned away and a supported trade is not.
 
     python -m evals.trade_eval                      # offline: dataset, checker, rule parser
     python -m evals.trade_eval --estimate           # dollars for the live parts, offline
     python -m evals.trade_eval --run --max-usd 2.0  # live: new baseline replies + LLM parser
     python -m evals.trade_eval --run --workers 8    # the same, eight calls in flight at once
+    python -m evals.trade_eval --run --parse-only --parse-sets dev   # live: LLM parser, dev only
 
 Live calls go out ``--workers`` at a time (``evals/parallel.py``); replies are saved in set order,
 so the files are the same whatever the worker count.
@@ -46,11 +51,18 @@ from evals import parallel  # noqa: E402
 from evals import trade_baseline as tb  # noqa: E402
 from options_scout.config import AppConfig, get_config  # noqa: E402
 from options_scout.core.grounding import ground_narrative  # noqa: E402
-from options_scout.core.models import Narrative, Paragraph, TradeSpec  # noqa: E402
-from options_scout.core.trade_check import check_trade, trade_payload  # noqa: E402
+from options_scout.core.models import Narrative, Paragraph, TradeParse, TradeSpec  # noqa: E402
+from options_scout.core.trade_check import (  # noqa: E402
+    check_trade,
+    settle,
+    trade_payload,
+    unsupported_trade,
+)
 from options_scout.llm.rules import rule_parse_trade  # noqa: E402
 
 PARSE_SET = ROOT / "evals" / "datasets" / "test" / "trade_parse_blind.jsonl"
+DEV_PARSE_SET = ROOT / "evals" / "datasets" / "dev" / "trade_parse_dev.jsonl"
+PARSE_SETS = {"test": ("llm_parse", PARSE_SET), "dev": ("llm_parse_dev", DEV_PARSE_SET)}
 REPORT_JSON = ROOT / "evals" / "reports" / "trade_eval.json"
 REPORT_MD = ROOT / "evals" / "reports" / "trade_eval.md"
 FAILURES_MD = ROOT / "evals" / "reports" / "trade_eval_failures.md"
@@ -299,8 +311,8 @@ def _same(field: str, want: Any, got: Any) -> bool:
     return bool(str(want).lower() == str(got).lower())
 
 
-def parse_rows() -> list[dict[str, Any]]:
-    return [json.loads(x) for x in PARSE_SET.read_text().splitlines() if x.strip()]
+def parse_rows(path: Path = PARSE_SET) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
 
 
 def score_parse(rows: list[dict[str, Any]], parsed: list[dict[str, Any]]) -> dict[str, Any]:
@@ -321,7 +333,32 @@ def score_parse(rows: list[dict[str, Any]], parsed: list[dict[str, Any]]) -> dic
         exact += int(not wrong)
         if wrong:
             misses.append({"id": row["id"], "message": row["message"], "wrong": wrong})
-    return {"messages": len(rows), "exact": exact, "per_field": per_field, "misses": misses}
+    out: dict[str, Any] = {
+        "messages": len(rows), "exact": exact, "per_field": per_field, "misses": misses,
+    }  # fmt: skip
+    if any("unsupported" in r for r in rows):
+        out["turned_away"] = turned_away(rows, parsed)
+    return out
+
+
+def turned_away(rows: list[dict[str, Any]], parsed: list[dict[str, Any]]) -> dict[str, Any]:
+    """Unsupported trades (a bought put, an uncovered call) turned away, and supported or
+    ambiguous ones wrongly turned away; rows carry the label as ``unsupported``."""
+    fields = set(TradeParse.model_fields)
+    caught, wrongly, misses = [0, 0], [0, 0], []
+    for row, got in zip(rows, parsed, strict=True):
+        if "error" in got:
+            kind = None
+        else:
+            kind = unsupported_trade(TradeParse.model_validate(
+                {k: v for k, v in got.items() if k in fields}))  # fmt: skip
+        want = row.get("unsupported")
+        tally = caught if want else wrongly
+        tally[1] += 1
+        tally[0] += int(kind is not None)
+        if (want is None) != (kind is None):
+            misses.append({"id": row["id"], "message": row["message"], "gold": want, "got": kind})
+    return {"caught": caught, "wrongly": wrongly, "misses": misses}
 
 
 def _parse_dump(p: Any) -> dict[str, Any]:
@@ -331,19 +368,19 @@ def _parse_dump(p: Any) -> dict[str, Any]:
     return d
 
 
+def rule_reading(message: str) -> TradeParse:
+    return rule_parse_trade(f"Today: {PARSE_TODAY}\n<message>\n{message}\n</message>")
+
+
 def rule_parse(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    parsed = [
-        _parse_dump(
-            rule_parse_trade(f"Today: {PARSE_TODAY}\n<message>\n{r['message']}\n</message>")
-        )
-        for r in rows
-    ]
-    return score_parse(rows, parsed)
+    return score_parse(rows, [_parse_dump(rule_reading(r["message"])) for r in rows])
 
 
 def llm_parse(rows: list[dict[str, Any]], max_usd: float) -> dict[str, Any]:
+    from options_scout.config import load_env
     from options_scout.llm.client import LLMClient
 
+    load_env()  # --parse-only skips the baseline, which loaded .env before
     client = LLMClient.from_config(get_config(), mode="live")
     if not client.is_live:
         raise SystemExit("no live LLM provider (OPENROUTER_API_KEY not set)")
@@ -351,7 +388,8 @@ def llm_parse(rows: list[dict[str, Any]], max_usd: float) -> dict[str, Any]:
 
     def one(r: dict[str, Any]) -> dict[str, Any]:
         try:
-            return _parse_dump(client.parse_trade(r["message"], PARSE_TODAY.isoformat()))
+            got = client.parse_trade(r["message"], PARSE_TODAY.isoformat())
+            return _parse_dump(settle(got, r["message"], rule_reading(r["message"])))
         except parallel.BudgetExceededError:
             raise
         except Exception as exc:  # a failed parse is a miss, said as such
@@ -364,7 +402,19 @@ def llm_parse(rows: list[dict[str, Any]], max_usd: float) -> dict[str, Any]:
     out = score_parse(rows, parsed)
     out["spent_usd"] = round(cap.spent, 4)
     out["model"] = client.models.extraction_model
+    out["prompt_version"] = client._prompt("parse_trade").version
     return out
+
+
+def _prompt_note(p: dict[str, Any]) -> str:
+    """Which prompt an LLM row was measured with; a row older than the current prompt says so."""
+    from options_scout.llm.prompts import load_prompt
+
+    now = load_prompt(ROOT / "prompts", "parse_trade").version
+    was = p.get("prompt_version")
+    if was == now:
+        return f"prompt v{now}"
+    return f"prompt v{was or '1.0.0'}, before v{now}; not re-run"
 
 
 # ------------------------------------------------------------------------------- reports
@@ -448,20 +498,51 @@ def summarize(res: dict[str, Any]) -> str:
         "| Parser | Messages fully right | " + " | ".join(PARSE_FIELDS) + " |",
         "|---|---|" + "---|" * len(PARSE_FIELDS),
     ]
-    parsers = [("rule-based (regex)", rp)]
-    if res.get("llm_parse"):
-        parsers.append((f"LLM ({res['llm_parse'].get('model', '?')})", res["llm_parse"]))
-    for name, p in parsers:
-        cells = [f"{c / n:.0%}" for c, n in (p["per_field"][f] for f in PARSE_FIELDS)]
-        lines.append(f"| {name} | {_pct(p['exact'], p['messages'])} | " + " | ".join(cells) + " |")
-    if not res.get("llm_parse"):
-        lines.append("| LLM parser | not run (live only: `--run`) |" + " |" * len(PARSE_FIELDS))
+    lines += _parse_table(rp, res.get("llm_parse"))
+    dev = res.get("rule_parse_dev")
+    if dev:
+        lines += [
+            "",
+            f"## Parse accuracy, dev set ({dev['messages']} messages written with the "
+            "unsupported-trade rule, so in-sample)",
+            "",
+            "| Parser | Messages fully right | " + " | ".join(PARSE_FIELDS) + " |",
+            "|---|---|" + "---|" * len(PARSE_FIELDS),
+        ]
+        lines += _parse_table(dev, res.get("llm_parse_dev"))
+        lines += [
+            "",
+            "| Parser | Bought puts and uncovered calls turned away | Other trades wrongly "
+            "turned away |",
+            "|---|---|---|",
+        ]
+        for name, p in _parsers(dev, res.get("llm_parse_dev")):
+            ta = p.get("turned_away")
+            if ta:
+                lines.append(f"| {name} | {_pct(*ta['caught'])} | {_pct(*ta['wrongly'])} |")
     lines += [
         "",
         "Every failure is listed in [trade_eval_failures.md](trade_eval_failures.md); the chart "
         "is [trade_eval.svg](trade_eval.svg).",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _parsers(rule: dict[str, Any], llm: dict[str, Any] | None) -> list[tuple[str, dict[str, Any]]]:
+    out = [("rule-based (regex)", rule)]
+    if llm:
+        out.append((f"LLM ({llm.get('model', '?')}, {_prompt_note(llm)})", llm))
+    return out
+
+
+def _parse_table(rule: dict[str, Any], llm: dict[str, Any] | None) -> list[str]:
+    lines = []
+    for name, p in _parsers(rule, llm):
+        cells = [f"{c / n:.0%}" for c, n in (p["per_field"][f] for f in PARSE_FIELDS)]
+        lines.append(f"| {name} | {_pct(p['exact'], p['messages'])} | " + " | ".join(cells) + " |")
+    if not llm:
+        lines.append("| LLM parser | not run (live only: `--run`) |" + " |" * len(PARSE_FIELDS))
+    return lines
 
 
 def failures(res: dict[str, Any]) -> str:
@@ -489,7 +570,12 @@ def failures(res: dict[str, Any]) -> str:
         f"- {r['id']} · {r['mistake']} · {r['field']}: stated {r['stated']} vs gold {r['gold']}"
         for r in missed
     ] or ["- none"]
-    for key, title in (("rule_parse", "rule-based parser"), ("llm_parse", "LLM parser")):
+    for key, title in (
+        ("rule_parse", "rule-based parser"),
+        ("llm_parse", "LLM parser"),
+        ("rule_parse_dev", "rule-based parser, dev set"),
+        ("llm_parse_dev", "LLM parser, dev set"),
+    ):
         p = res.get(key)
         if not p:
             continue
@@ -499,6 +585,12 @@ def failures(res: dict[str, Any]) -> str:
                 f"{w['field']}: got {w['parsed']!r}, gold {w['gold']!r}" for w in m["wrong"]
             )
             lines.append(f"- {m['id']}: “{m['message']}” → {what}")
+        if not p["misses"]:
+            lines.append("- none")
+        for m in (p.get("turned_away") or {}).get("misses", []):
+            lines.append(
+                f"- {m['id']}: “{m['message']}” → turned away as {m['got']!r}, gold {m['gold']!r}"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -509,10 +601,11 @@ def estimate(trades: list[tb.Trade], baseline: dict[str, Any]) -> dict[str, floa
     for m in tb.MODELS:
         todo = [t for t in trades if t.id not in done.get(m, set())]
         out[f"baseline {m} ({len(todo)} trades)"] = tb.estimate(todo).get(m, 0.0)
-    n = len(parse_rows())
-    out[f"LLM parser ({n} messages)"] = (
-        n * (PARSE_TOKENS[0] * PARSE_PRICE[0] + PARSE_TOKENS[1] * PARSE_PRICE[1]) / 1e6
-    )
+    for name, (_, path) in PARSE_SETS.items():
+        n = len(parse_rows(path))
+        out[f"LLM parser, {name} set ({n} messages)"] = (
+            n * (PARSE_TOKENS[0] * PARSE_PRICE[0] + PARSE_TOKENS[1] * PARSE_PRICE[1]) / 1e6
+        )
     return out
 
 
@@ -592,6 +685,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run", action="store_true", help="live: OpenRouter calls (spends money)")
     ap.add_argument("--max-usd", type=float, default=2.0)
     ap.add_argument(
+        "--parse-only", action="store_true", help="with --run: the LLM parser only, no baseline"
+    )
+    ap.add_argument(
+        "--parse-sets",
+        default="dev,test",
+        help="with --run: the parse sets the LLM parser runs on (dev, test or dev,test)",
+    )
+    ap.add_argument(
         "--out",
         type=Path,
         default=None,
@@ -626,21 +727,31 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{k}: ~${v:.2f}")
         print(f"total: ~${sum(est.values()):.2f}")
         return 0
-    llm: dict[str, Any] | None = None
+    sets = [x.strip() for x in args.parse_sets.split(",") if x.strip()]
+    if unknown := set(sets) - set(PARSE_SETS):
+        raise SystemExit(f"unknown parse set(s): {', '.join(sorted(unknown))}")
+    # paid-for LLM parser results are kept unless this run replaces them
+    old = json.loads(REPORT_JSON.read_text()) if REPORT_JSON.exists() else {}
+    llm: dict[str, Any] = {key: old.get(key) for key, _ in PARSE_SETS.values()}
     if args.run:
-        limits = {k: int(v) for k, v in (x.split("=", 1) for x in args.limit)}
-        # the parser's share is kept back so a baseline that reaches its cap still leaves it
-        spent = run_live_baseline(trades, baseline, args.max_usd - PARSE_RESERVE_USD, limits)
-        llm = llm_parse(parse_rows(), max(args.max_usd - spent, 0.0))
-    elif REPORT_JSON.exists():
-        llm = json.loads(REPORT_JSON.read_text()).get("llm_parse")  # keep a paid-for result
+        spent = 0.0
+        if not args.parse_only:
+            limits = {k: int(v) for k, v in (x.split("=", 1) for x in args.limit)}
+            # the parser's share is kept back so a baseline that reaches its cap still leaves it
+            spent = run_live_baseline(trades, baseline, args.max_usd - PARSE_RESERVE_USD, limits)
+        for name in sets:
+            key, path = PARSE_SETS[name]
+            llm[key] = llm_parse(parse_rows(path), max(args.max_usd - spent, 0.0))
+            spent += llm[key]["spent_usd"]
     by_id = {t.id: t for t in trades}
     res: dict[str, Any] = {
         "trades": len(trades),
         "real": real(by_id, baseline, cfg),
         "injected": injected(trades, cfg),
         "rule_parse": rule_parse(parse_rows()),
-        "llm_parse": llm,
+        "llm_parse": llm["llm_parse"],
+        "rule_parse_dev": rule_parse(parse_rows(DEV_PARSE_SET)),
+        "llm_parse_dev": llm["llm_parse_dev"],
     }
     # the JSON keeps the counts and every miss; the caught injected rows are only counted
     stored = {**res, "injected": {**res["injected"], "rows": [r for r in res["injected"]["rows"]

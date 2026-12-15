@@ -34,7 +34,7 @@ An ETF is not immune to loss: if the S&P 500 falls 30%, SPY falls about 30%. Div
 
 ## Where this shows up in SecondRead-Options
 
-SPY and QQQ appear in the Quality Screen tab with sector `ETF` and pass the same deterministic quality gate as every stock. In the Candidates tab they often show the tightest bid-ask spreads relative to the screener's cap of 10% of mid, and the Portfolio & Risk tab treats a short put on either as broad-market exposure when it totals dollar delta. The Learn tab's beta document uses SPY as the benchmark against which every other holding is measured.
+SPY and QQQ appear in the quality screen on the Candidates tab with sector `ETF` and pass the same deterministic quality gate as every stock. In the Candidates tab they often show the tightest bid-ask spreads relative to the screener's cap of 10% of mid, and the Portfolio & Goals tab treats a short put on either as broad-market exposure when it totals dollar delta. The Learn tab's beta document uses SPY as the benchmark against which every other holding is measured.
 
 ## Sources
 

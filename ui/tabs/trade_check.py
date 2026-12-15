@@ -84,8 +84,10 @@ def _review_form(intr: dict[str, Any], today: date) -> None:
         strategy = c2.selectbox(
             "Trade",
             keys,
-            index=keys.index(p["strategy"]) if p.get("strategy") in keys else 0,
+            # no trade preselected when none was read: a default would check a different trade
+            index=keys.index(p["strategy"]) if p.get("strategy") in keys else None,
             format_func=STRATEGIES.__getitem__,
+            placeholder="Choose the trade",
             key="tc_strategy",
         )
         contracts = c3.number_input(

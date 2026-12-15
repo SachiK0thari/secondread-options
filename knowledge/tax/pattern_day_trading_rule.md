@@ -39,7 +39,7 @@ At a broker still on the old rule, closing a put the same day it was written, se
 
 ## Where this shows up in SecondRead-Options
 
-The app's CSP screener only produces 30-45 DTE candidates and never places trades, so nothing in the Candidates tab is a day trade. The Setup tab asks for the account type, and the Portfolio & Risk tab applies a margin-usage constraint only to margin accounts; the app does not track day trades or intraday margin, so a user who also trades actively elsewhere has to watch that at the broker.
+The app's CSP screener only produces 30-45 DTE candidates and never places trades, so nothing in the Candidates tab is a day trade. The setup form on the Scout tab asks for the account type, and the Portfolio & Goals tab applies a margin-usage constraint only to margin accounts; the app does not track day trades or intraday margin, so a user who also trades actively elsewhere has to watch that at the broker.
 
 ## Sources
 

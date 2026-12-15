@@ -65,6 +65,55 @@ def test_incomplete_trade_gets_a_clarification_not_figures(session: ChatSession)
     assert "premium" in r.turn.text and "$5,880" not in r.turn.text
 
 
+@pytest.mark.parametrize(
+    ("thread", "message", "reads_as"),
+    [
+        ("t-trade-longput", "BTO 3 KO 62P 1/22 @ 0.85", "buying a put"),
+        ("t-trade-uncovered", "STO 1 AAPL 270C 2/19 @ 4.10 with no shares",
+         "selling a call without owning the shares"),
+    ],
+)  # fmt: skip
+def test_an_unsupported_trade_is_turned_away_with_no_figures(
+    session: ChatSession, thread: str, message: str, reads_as: str
+) -> None:
+    r = session.send(thread, message)
+    assert r.turn.intent == "trade_check" and r.turn.compliance and r.turn.compliance.passed
+    assert reads_as in r.turn.text and "no figures are shown" in r.turn.text
+    values = session.graph.get_state(thread_config(thread)).values
+    assert values["trade_check"] is None and values["trade_spec"] is None
+
+
+def test_a_sold_call_with_no_shares_stated_asks_about_them(session: ChatSession) -> None:
+    r = session.send("t-trade-call-shares", "sell 1 KO 70 call jan 15 for .80")
+    assert r.turn.compliance and r.turn.compliance.passed
+    assert "own the shares" in r.turn.text and "$" not in r.turn.text.split("Education")[0]
+
+
+def test_review_never_offers_a_form_for_an_unsupported_trade(deps: Deps) -> None:
+    """The form would preselect a trade the user is not making; the reply turns it away."""
+    graph = build_graph(deps)
+    state = initial_state()
+    state["trade_text"] = "BTO 3 KO 62P 1/22 @ 0.85"
+    state["trade_review"] = True
+    list(stream_run(graph, state, "t-trade-review-longput"))
+    assert pending_interrupt(graph, "t-trade-review-longput") is None
+    values = graph.get_state(thread_config("t-trade-review-longput")).values
+    assert values["trade_check"] is None and "buying a put" in values["trade_clarification"]
+
+
+def test_review_choice_of_trade_replaces_the_facts_read(deps: Deps) -> None:
+    graph = build_graph(deps)
+    state = initial_state()
+    state["trade_text"] = "sell 1 KO 70 call jan 15 for .80, KO at 68"
+    state["trade_review"] = True
+    list(stream_run(graph, state, "t-trade-review-cc"))
+    intr = pending_interrupt(graph, "t-trade-review-cc")
+    assert intr is not None and intr["parsed"]["strategy"] is None
+    list(stream_resume(graph, "t-trade-review-cc", {"strategy": "covered_call"}))
+    check: TradeCheck = graph.get_state(thread_config("t-trade-review-cc")).values["trade_check"]
+    assert check.spec.strategy == "covered_call" and check.spec.contracts == 1
+
+
 def test_unknown_ticker_without_a_price_asks_for_it(session: ChatSession) -> None:
     r = session.send("t-trade-noprice", "sell 1 ZZZZ 50 put Jan 15 for 1.00")
     assert r.turn.intent == "trade_check" and "no stock price" in r.turn.text.lower()

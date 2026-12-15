@@ -34,7 +34,7 @@ The VIX can rise much further after it is already "high": in March 2020 it went 
 
 ## Where this shows up in SecondRead-Options
 
-The regime node fetches the VIX from the delayed MarketData.app or Tradier feed, computes the one-year percentile, and writes the tilt into the allocation before any sizing runs. The Portfolio & Risk tab shows the allocation after the tilt and which direction it moved. If the VIX feed is unavailable the engine falls back to the untilted profile allocation and says so, because the app never invents a market value.
+The regime node fetches the VIX from the delayed MarketData.app or Tradier feed, computes the one-year percentile, and writes the tilt into the allocation before any sizing runs. The Portfolio & Goals tab shows the allocation after the tilt and which direction it moved. If the VIX feed is unavailable the engine falls back to the untilted profile allocation and says so, because the app never invents a market value.
 
 ## Sources
 

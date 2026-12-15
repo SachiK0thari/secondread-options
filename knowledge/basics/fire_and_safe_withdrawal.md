@@ -38,7 +38,7 @@ The 4% rule is a U.S. historical result over 30-year horizons. A 50-year retirem
 
 ## Where this shows up in SecondRead-Options
 
-The Goals tab's **FIRE card** takes annual expenses, current balance, monthly contribution, a withdrawal rate that defaults to 4% with its source tag, and a variant selector. The Goal Planning agent shows two views side by side and never blends them: the projection to the FIRE number at the profile's assumed diversified return, and an **income-coverage** ratio, the share of the expense target the current screen's expected premium yield (premium less the expected cost of assignment) would cover. The Compliance agent requires the narrative to name the variant, say that the withdrawal rate comes from diversified-portfolio research and not from options income, and give no date without "would" and the assumed return beside it.
+The Portfolio & Goals tab's **FIRE card** takes annual expenses, current balance, monthly contribution, a withdrawal rate that defaults to 4% with its source tag, and a variant selector. The Goal Planning agent shows two views side by side and never blends them: the projection to the FIRE number at the profile's assumed diversified return, and an **income-coverage** ratio, the share of the expense target the current screen's expected premium yield (premium less the expected cost of assignment) would cover. The Compliance agent requires the narrative to name the variant, say that the withdrawal rate comes from diversified-portfolio research and not from options income, and give no date without "would" and the assumed return beside it.
 
 ## Sources
 

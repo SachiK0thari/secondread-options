@@ -867,6 +867,7 @@ class ComplianceReport(Model):
 # ----------------------------------------------------------------- trade check (W1, W2)
 TradeStrategy = Literal["short_put", "covered_call", "long_call"]
 TradeAccount = Literal["cash", "margin", "ira", "portfolio_margin"]
+TradeSide = Literal["sell", "buy"]
 TRADE_STRATEGIES: tuple[str, ...] = ("short_put", "covered_call", "long_call")
 MAX_STRIKE = 1e6
 MAX_CONTRACTS = 10_000
@@ -915,10 +916,18 @@ class TradeSpec(Model):
 class TradeParse(Model):
     """Structured output of ``prompts/parse_trade.md`` (W2): every field optional so the parser
     can say 'not stated'. ``trade_intake_node`` turns it into a ``TradeSpec`` or asks for what is
-    missing; it never invents a figure."""
+    missing; it never invents a figure.
+
+    ``option_type``, ``side`` and ``owns_shares`` are the trade's stated facts (a put or a call,
+    sold or bought, shares held or not). ``core.trade_check.settle`` derives ``strategy`` from
+    them, so a bought put or a call sold without shares is turned away whatever label the parser
+    gave it."""
 
     ticker: str | None = None
     strategy: TradeStrategy | None = None
+    option_type: OptionKind | None = None
+    side: TradeSide | None = None
+    owns_shares: bool | None = None
     strike: float | None = Field(default=None, gt=0, le=MAX_STRIKE)
     premium: float | None = Field(default=None, ge=0, le=MAX_STRIKE)
     contracts: int | None = Field(default=None, ge=1, le=MAX_CONTRACTS)
@@ -936,7 +945,9 @@ class TradeParse(Model):
     def _ticker(cls, v: object) -> object:
         return _trade_ticker(v)
 
-    @field_validator("account_type", "risk_profile", "strategy", mode="before")
+    @field_validator(
+        "account_type", "risk_profile", "strategy", "option_type", "side", mode="before"
+    )
     @classmethod
     def _lower(cls, v: object) -> object:
         return _lower_text(v)

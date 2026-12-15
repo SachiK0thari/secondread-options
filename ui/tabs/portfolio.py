@@ -1,4 +1,5 @@
-"""Portfolio & Risk tab: allocation, sized positions, constraint checks, stress and payoff."""
+"""Portfolio & Risk section of the Portfolio & Goals tab: allocation, sized positions, constraint
+checks, stress and payoff."""
 
 from __future__ import annotations
 

@@ -6,7 +6,7 @@
 # claim, so an article cannot promise a feature the code does not have.
 claims:
   - doc: pe-and-earnings
-    contains: "The Trends & News tab flags an earnings date"
+    contains: "The Candidates tab flags an earnings date"
     implemented_by: options_scout.core.news:event_flags
   - doc: bottleneck-arbitrage
     contains: "The app states the flag"

@@ -188,7 +188,7 @@ def progress_value(agent: str) -> float:
 
 
 def run_screen(graph: Any, profile: dict[str, Any], tid: str, on_update: ProgressFn) -> None:
-    """Run the full graph from a form profile (Setup tab); consumes the stream synchronously."""
+    """Run the full graph from a form profile (the setup form on the Scout tab); consumes the stream synchronously."""
     interrupted = False
     for update in stream_run(graph, initial_state("", profile), tid):
         for node, payload in update.items():

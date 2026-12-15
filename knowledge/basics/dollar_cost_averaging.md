@@ -34,7 +34,7 @@ The chief risk is treating DCA as a promise of a good average price. In a market
 
 ## Where this shows up in SecondRead-Options
 
-The Goals tab takes an optional **monthly contribution**, and the Goal Planning agent's `project_balance` function adds it to the account at the end of each month before applying the assumed return, so the projection chart shows a balance that rises from both growth and savings. The feasibility verdict's levers include "more contribution" alongside more time and a smaller target, and the lever table shows how many extra dollars a month would close the gap at the stated return. The projection assumes a constant return; it is an illustration of compounding with contributions, not a forecast of the path.
+The Portfolio & Goals tab takes an optional **monthly contribution**, and the Goal Planning agent's `project_balance` function adds it to the account at the end of each month before applying the assumed return, so the projection chart shows a balance that rises from both growth and savings. The feasibility verdict's levers include "more contribution" alongside more time and a smaller target, and the lever table shows how many extra dollars a month would close the gap at the stated return. The projection assumes a constant return; it is an illustration of compounding with contributions, not a forecast of the path.
 
 ## Sources
 

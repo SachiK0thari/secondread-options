@@ -1,7 +1,7 @@
-"""Trends tab: the consumer-trend board, the bottleneck board and the news
-desk (PRD 4, 4A, 3.9).
+"""Trends and news, on the Candidates tab: the consumer-trend board, the bottleneck board and the
+news desk (PRD 4, 4A, 3.9).
 
-Four boards behind one segmented control so the app keeps nine tabs. Each board's caption states
+The boards sit behind one segmented control. Each board's caption states
 its ranking weight and the "re-orders, never adds" rule; the bottleneck board (Phase 11, step 11.6)
 reads the run's board when a screen exists and the latest journalled snapshot otherwise, so it
 opens offline straight after ``make demo`` or ``make bottlenecks``.

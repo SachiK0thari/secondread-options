@@ -6,12 +6,16 @@ from datetime import date
 
 import pytest
 
+from options_scout.core.models import TradeParse
+from options_scout.core.trade_check import settle, strategy_of, unsupported_trade
 from options_scout.llm.rules import is_trade_message, rule_parse_trade, rule_route
 
 
 def _parse(message: str) -> dict[str, object]:
     p = rule_parse_trade(f"Today: 2026-12-11\n<message>\n{message}\n</message>")
-    return p.model_dump(exclude_none=True, exclude={"needs_clarification"})
+    return p.model_dump(
+        exclude_none=True, exclude={"needs_clarification", "option_type", "side", "owns_shares"}
+    )
 
 
 @pytest.mark.parametrize(
@@ -103,3 +107,99 @@ def test_route_sends_one_specific_contract_to_the_trade_check(message: str, inte
     assert is_trade_message(message) is (intent == "trade_check")
     d = rule_route(f"<message>\n{message}\n</message>\nContext: a report does not exist yet")
     assert d.intent == intent
+
+
+# ------------------------------------------------- the stated facts decide the strategy
+def _rule(message: str) -> TradeParse:
+    return rule_parse_trade(f"Today: 2026-12-11\n<message>\n{message}\n</message>")
+
+
+@pytest.mark.parametrize(
+    ("facts", "label", "want"),
+    [
+        (("put", "sell", None), None, "short_put"),
+        (("put", "buy", None), "long_call", None),  # a bought put labelled a long call
+        (("put", "buy", None), "short_put", None),
+        (("call", "buy", None), None, "long_call"),
+        (("call", "sell", True), None, "covered_call"),
+        (("call", "sell", False), "covered_call", None),  # "no shares" labelled covered
+        (("call", "sell", None), "covered_call", None),  # shares never mentioned
+        ((None, None, None), "short_put", "short_put"),  # no facts: the label stands
+        (("call", None, None), "short_put", None),  # a call is not a short put
+        ((None, "buy", None), "covered_call", None),
+        ((None, None, False), "covered_call", None),
+    ],
+)
+def test_strategy_follows_the_stated_facts(
+    facts: tuple[str | None, str | None, bool | None], label: str | None, want: str | None
+) -> None:
+    kind, side, owns = facts
+    p = TradeParse(strategy=label, option_type=kind, side=side, owns_shares=owns)
+    assert strategy_of(p) == want
+
+
+def test_a_bought_put_and_an_uncovered_call_are_turned_away() -> None:
+    long_put = TradeParse(strategy="long_call", option_type="put", side="buy")
+    uncovered = TradeParse(strategy="covered_call", option_type="call", side="sell",
+                           owns_shares=False)  # fmt: skip
+    assert unsupported_trade(long_put) == "long_put"
+    assert unsupported_trade(uncovered) == "uncovered_call"
+    assert unsupported_trade(TradeParse(option_type="call", side="sell")) is None  # ask instead
+    assert unsupported_trade(TradeParse(option_type="put", side="sell")) is None
+
+
+def test_settle_fills_missing_facts_from_the_rule_reading() -> None:
+    """The model labelled the trade but stated no facts: the regex reading of the same message
+    supplies them, and they overrule the label."""
+    msg = "STO 1 AAPL 270C 2/19 @ 4.10 with no shares, margin acct 80k"
+    llm = TradeParse(ticker="AAPL", strategy="covered_call", strike=270, premium=4.1, contracts=1)
+    got = settle(llm, msg, _rule(msg))
+    assert got.strategy is None and unsupported_trade(got) == "uncovered_call"
+    assert "strategy" in got.needs_clarification
+    msg = "BTO 3 KO 62P 1/22 @ 0.85"
+    got = settle(TradeParse(ticker="KO", strategy="long_call", strike=62), msg, _rule(msg))
+    assert got.strategy is None and unsupported_trade(got) == "long_put"
+    # a fact the model stated is kept over the regex reading
+    got = settle(
+        TradeParse(option_type="put", side="sell"), "buy 1 KO 60 put", _rule("buy 1 KO 60 put")
+    )
+    assert got.strategy == "short_put"
+
+
+@pytest.mark.parametrize(
+    ("message", "want"),
+    [
+        ("sell a put on NKE at the 60 strike expiring jan 15 for 1.10", 1),
+        ("Should I buy a call on SPY at the 610 strike for 4.20, 20 days", 1),
+        ("Thinking of a CSP on Cisco, 61 strike, Dec 18, 0.70", 1),
+        ("selling puts on KO, 65 strike, jan 15, .90", None),  # plural, no count: not invented
+        ("covered call on my 300 MRK shares, 95 strike, 30 days, 1.10", 3),  # from the shares
+        ("sell the KO 70 call against 200 shares, jan 15, .80", 2),
+        ("sell 3x NKE 58p jan 15 @ 0.90", 3),
+    ],
+)
+def test_contracts_default_to_one_only_for_a_single_option(message: str, want: int | None) -> None:
+    assert settle(TradeParse(), message, _rule(message)).contracts == want
+    assert _rule(message).contracts == want
+
+
+@pytest.mark.parametrize(
+    ("message", "facts"),
+    [
+        ("STO 1 AAPL 270C 2/19 @ 4.10 with no shares", ("call", "sell", False)),
+        ("sell 1 ELF 90 call jan 22 for 1.10, I don't own the stock", ("call", "sell", False)),
+        ("selling a naked call on AAPL 260 strike, 30 days, 3.10", ("call", "sell", False)),
+        ("BTO 3 KO 62P 1/22 @ 0.85", ("put", "buy", None)),
+        ("thinking of buying a QQQ 500 put for Feb 19 at $7.10 as a hedge", ("put", "buy", None)),
+        ("STO 3 MRK Jan 22 95 Call @ .60, I own 300 shares", ("call", "sell", True)),
+        ("buy 100 CSCO at 62 and sell the 65 call against it, 30 days, .70",
+         ("call", "sell", True)),
+        ("sell 1 KO 70 call jan 15 for .80", ("call", "sell", None)),
+        ("bto 1 COST 950c Feb 12 2027 @ 21.40", ("call", "buy", None)),
+    ],
+)  # fmt: skip
+def test_rule_parser_reads_the_facts(message: str, facts: tuple[str, str, bool | None]) -> None:
+    p = _rule(message)
+    assert (p.option_type, p.side, p.owns_shares) == facts
+    if facts[:2] == ("put", "buy") or facts[2] is False:
+        assert p.strategy is None and unsupported_trade(p) is not None

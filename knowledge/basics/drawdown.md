@@ -34,7 +34,7 @@ Historical drawdowns understate future ones whenever the future is worse than th
 
 ## Where this shows up in SecondRead-Options
 
-The Quality Screen tab lists each name's distance from its 90-day high and marks the ones that fail the 20% rule with the reason. The Portfolio & Risk tab shows the -10/-20/-30% stress table and each position's realistic loss against the profile's cap. The Goal Planning agent must show the stress path whenever it shows a base projection, a rule enforced by the Compliance agent.
+The quality screen on the Candidates tab lists each name's distance from its 90-day high and marks the ones that fail the 20% rule with the reason. The Portfolio & Goals tab shows the -10/-20/-30% stress table and each position's realistic loss against the profile's cap. The Goal Planning agent must show the stress path whenever it shows a base projection, a rule enforced by the Compliance agent.
 
 ## Sources
 

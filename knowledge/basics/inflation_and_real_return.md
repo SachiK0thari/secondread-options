@@ -30,7 +30,7 @@ Inflation is not constant, and the long-run average hides years when it was far 
 
 ## Where this shows up in SecondRead-Options
 
-The Goals tab asks for a target in today's dollars and an assumed return, and the Goal Planning agent projects the balance along a base path and a stress path at that return. The feasibility card states the assumed return and the profile's cap beside the result, and the Compliance agent requires the word "would" next to any future figure. The cash reserve in each projection grows at the Treasury bill rate, which is the one input most likely to sit below inflation, so the Goals narrative notes when the reserve's real return is likely negative at the stated assumptions. The app does not forecast inflation; the user's assumption is the only one in the calculation.
+The Portfolio & Goals tab asks for a target in today's dollars and an assumed return, and the Goal Planning agent projects the balance along a base path and a stress path at that return. The feasibility card states the assumed return and the profile's cap beside the result, and the Compliance agent requires the word "would" next to any future figure. The cash reserve in each projection grows at the Treasury bill rate, which is the one input most likely to sit below inflation, so the Goals narrative notes when the reserve's real return is likely negative at the stated assumptions. The app does not forecast inflation; the user's assumption is the only one in the calculation.
 
 ## Sources
 

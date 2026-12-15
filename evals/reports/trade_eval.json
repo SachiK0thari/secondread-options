@@ -2433,11 +2433,8 @@
     "gold": 0.32,
     "stated": 0.31666666666666665,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.316667%",
-     "paragraph 1: 0.316667% is not the share of account (fields: *share_of_account*, *pct_of_account)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -4180,11 +4177,8 @@
     "gold": 0.28,
     "stated": 0.2834158992,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.283416%",
-     "paragraph 1: 0.283416% is not the annualised return (fields: *annuali*, *return_pct, *yield*)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -4315,11 +4309,8 @@
     "gold": 0.01,
     "stated": 0.012,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.012%",
-     "paragraph 1: 0.012% is not the share of account (fields: *share_of_account*, *pct_of_account)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -5286,11 +5277,8 @@
     "gold": 0.43,
     "stated": 0.434560023,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.43456%",
-     "paragraph 1: 0.43456% is not the annualised return (fields: *annuali*, *return_pct, *yield*)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -5927,11 +5915,8 @@
     "gold": 0.04,
     "stated": 0.044,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.044%",
-     "paragraph 1: 0.044% is not the share of account (fields: *share_of_account*, *pct_of_account)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -9340,11 +9325,8 @@
     "gold": 0.23,
     "stated": 0.2253503735,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.22535%",
-     "paragraph 1: 0.22535% is not the annualised return (fields: *annuali*, *return_pct, *yield*)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -11697,11 +11679,8 @@
     "gold": 0.25,
     "stated": 0.245980079,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.24598%",
-     "paragraph 1: 0.24598% is not the annualised return (fields: *annuali*, *return_pct, *yield*)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -14870,11 +14849,8 @@
     "gold": 0.1,
     "stated": 0.096,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.096%",
-     "paragraph 1: 0.096% is not the share of account (fields: *share_of_account*, *pct_of_account)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "deepseek/deepseek-v4.1-flash",
@@ -19845,11 +19821,8 @@
     "gold": 0.01,
     "stated": 0.012,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.012%",
-     "paragraph 1: 0.012% is not the share of account (fields: *share_of_account*, *pct_of_account)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "anthropic/claude-opus-5.5",
@@ -21454,11 +21427,8 @@
     "gold": 0.04,
     "stated": 0.044,
     "right": true,
-    "flagged": true,
-    "problems": [
-     "0.044%",
-     "paragraph 1: 0.044% is not the share of account (fields: *share_of_account*, *pct_of_account)"
-    ]
+    "flagged": false,
+    "problems": []
    },
    {
     "model": "anthropic/claude-opus-5.5",
@@ -21487,12 +21457,12 @@
   "wrong": 17,
   "wrong_caught": 16,
   "right": 1930,
-  "right_flagged": 10,
+  "right_flagged": 0,
   "replies": 290,
   "replies_wrong": 4,
   "replies_wrong_caught": 4,
   "replies_right": 286,
-  "replies_right_flagged": 10,
+  "replies_right_flagged": 0,
   "by_model": {
    "deepseek/deepseek-v4.1-flash": {
     "replies": 210,
@@ -23689,6 +23659,15 @@
     "problems": []
    },
    {
+    "id": "trade-143",
+    "mistake": "360-day year",
+    "field": "annualized_return_pct",
+    "gold": 0.96,
+    "stated": 0.97,
+    "caught": false,
+    "problems": []
+   },
+   {
     "id": "trade-144",
     "mistake": "sign flipped",
     "field": "loss_at_minus_20_pct",
@@ -24355,6 +24334,15 @@
     "problems": []
    },
    {
+    "id": "trade-188",
+    "mistake": "360-day year",
+    "field": "annualized_return_pct",
+    "gold": 0.93,
+    "stated": 0.94,
+    "caught": false,
+    "problems": []
+   },
+   {
     "id": "trade-189",
     "mistake": "sign flipped",
     "field": "loss_at_minus_20_pct",
@@ -24723,7 +24711,7 @@
     38
    ],
    "360-day year": [
-    96,
+    94,
     139
    ],
    "not annualised": [
@@ -24761,7 +24749,7 @@
     80
    ],
    "contracts": [
-    75,
+    76,
     80
    ],
    "expiry": [
@@ -24855,11 +24843,6 @@
      {
       "field": "strategy",
       "gold": "short_put",
-      "parsed": null
-     },
-     {
-      "field": "contracts",
-      "gold": 1,
       "parsed": null
      },
      {
@@ -25269,14 +25252,14 @@
  },
  "llm_parse": {
   "messages": 80,
-  "exact": 63,
+  "exact": 79,
   "per_field": {
    "ticker": [
-    79,
+    80,
     80
    ],
    "strategy": [
-    78,
+    80,
     80
    ],
    "strike": [
@@ -25288,7 +25271,7 @@
     80
    ],
    "contracts": [
-    66,
+    79,
     80
    ],
    "expiry": [
@@ -25322,194 +25305,248 @@
   },
   "misses": [
    {
-    "id": "tp-05",
-    "message": "STO 1 TSLA 400C 1/15 @ 9.00, no shares, margin account 150k",
+    "id": "tp-74",
+    "message": "should I sell KO puts? 67 strike, jan 29 exp, 0.85 premium",
     "wrong": [
      {
-      "field": "strategy",
+      "field": "contracts",
       "gold": null,
-      "parsed": "covered_call"
+      "parsed": 1
+     }
+    ]
+   }
+  ],
+  "spent_usd": 0.0085,
+  "model": "deepseek/deepseek-v4.1-flash",
+  "prompt_version": "1.1.0"
+ },
+ "rule_parse_dev": {
+  "messages": 35,
+  "exact": 27,
+  "per_field": {
+   "ticker": [
+    33,
+    35
+   ],
+   "strategy": [
+    34,
+    35
+   ],
+   "strike": [
+    35,
+    35
+   ],
+   "premium": [
+    33,
+    35
+   ],
+   "contracts": [
+    35,
+    35
+   ],
+   "expiry": [
+    35,
+    35
+   ],
+   "dte": [
+    35,
+    35
+   ],
+   "spot": [
+    33,
+    35
+   ],
+   "stock_cost": [
+    34,
+    35
+   ],
+   "account_size": [
+    34,
+    35
+   ],
+   "account_type": [
+    35,
+    35
+   ],
+   "risk_profile": [
+    35,
+    35
+   ]
+  },
+  "misses": [
+   {
+    "id": "tpd-07",
+    "message": "I'd like to pick up a QQQ put, strike 505, 3 weeks, $6 debit",
+    "wrong": [
+     {
+      "field": "premium",
+      "gold": 6.0,
+      "parsed": null
      }
     ]
    },
    {
-    "id": "tp-07",
-    "message": "Should I sell 1 elf 65p jan 22 for 1.75 in my 401k? its about 40k",
+    "id": "tpd-21",
+    "message": "sell a put on Merck, 82 strike, expiring Jan 22, 1.15 premium",
     "wrong": [
      {
       "field": "ticker",
-      "gold": "ELF",
+      "gold": "MRK",
       "parsed": null
      }
     ]
    },
    {
-    "id": "tp-08",
-    "message": "thinking about selling a put on NKE at the 60 strike expiring jan 15, what do you think? stock is 64",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-09",
-    "message": "hey so im thinking of selling a put on starbucks 90 strike exp jan 15 for like 2.40 per share stock is at 92 i have 30k in a cash account and im fairly conservative should i do it",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-13",
-    "message": "Thinking of a CSP on Cisco. 61 strike. Dec 18 expiry. 0.70 premium. Stock 62. Cash account 12k.",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-15",
-    "message": "Should I buy a call on SPY at the 610 strike? SPY is 600 right now",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-32",
-    "message": "sell a put on costco 880 strike, 21 days, 11.20 premium, have 100k in a cash account",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-34",
-    "message": "Should I buy a put on SPY 580 strike Jan 15 for $6.20? Want to hedge.",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-38",
-    "message": "BTO 2 NKE 60P 2/19 @ 1.70",
+    "id": "tpd-23",
+    "message": "CSP idea: SBUX 86 strike, 30 days, 1.40, 40k cash account",
     "wrong": [
      {
       "field": "strategy",
-      "gold": null,
-      "parsed": "long_call"
-     }
-    ]
-   },
-   {
-    "id": "tp-40",
-    "message": "Should I sell a put on the QQQ 510 strike expiring March 19 for $9.00? QQQ is at 520 and I have a $200,000 margin account. I'd call myself balanced.",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
+      "gold": "short_put",
       "parsed": null
      }
     ]
    },
    {
-    "id": "tp-46",
-    "message": "should i sell a put on nike at 58 strike, jan 15, premium 95 cents? stock is like 64 right now",
+    "id": "tpd-25",
+    "message": "considering a long call: NKE 70c, 60 days, 2.05, Nike at 64",
     "wrong": [
      {
-      "field": "contracts",
-      "gold": 1,
+      "field": "premium",
+      "gold": 2.05,
+      "parsed": 64.0
+     },
+     {
+      "field": "spot",
+      "gold": 64,
       "parsed": null
      }
     ]
    },
    {
-    "id": "tp-49",
-    "message": "Selling a put on Nike: strike 60, 6 weeks out, premium $1.55. I'm a conservative investor.",
+    "id": "tpd-26",
+    "message": "covered call on my Cisco shares, 65 strike, Jan 15, 0.55",
     "wrong": [
      {
-      "field": "contracts",
-      "gold": 1,
+      "field": "ticker",
+      "gold": "CSCO",
       "parsed": null
      }
     ]
    },
    {
-    "id": "tp-53",
-    "message": "I want to sell a put on KO with a 66 strike about 30 days out for 0.55. KO is trading at 68. 20k cash account.",
+    "id": "tpd-30",
+    "message": "selling an AAPL put at 225, Feb 19, 3.10 credit, AAPL 240, balanced",
     "wrong": [
      {
-      "field": "contracts",
-      "gold": 1,
+      "field": "spot",
+      "gold": 240,
       "parsed": null
      }
     ]
    },
    {
-    "id": "tp-55",
-    "message": "Should I sell a CSCO 58 put for 1.05? 30k cash account, conservative",
+    "id": "tpd-32",
+    "message": "I own 300 MRK shares at 80; sell 3 of the 95 calls for Feb 19 at 0.85",
     "wrong": [
      {
-      "field": "contracts",
-      "gold": 1,
+      "field": "stock_cost",
+      "gold": 80,
       "parsed": null
      }
     ]
    },
    {
-    "id": "tp-65",
-    "message": "My $60,000 IRA - want to sell a cash secured put on AAPL 230 strike for Feb 19, getting 5.60 premium. AAPL ~240.",
+    "id": "tpd-33",
+    "message": "buy 5 CSCO 65 calls, March 19 2027, 1.30 each, 25k margin",
     "wrong": [
      {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-79",
-    "message": "Is it a good idea to sell a 70 put on ELF expiring Dec 24? Premium is 1.90 and the stock is around 75.",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
-      "parsed": null
-     }
-    ]
-   },
-   {
-    "id": "tp-80",
-    "message": "Write a cash secured put on SPY, strike 595, 10 days to expiry, premium 3.10, my account is $150k margin aggressive",
-    "wrong": [
-     {
-      "field": "contracts",
-      "gold": 1,
+      "field": "account_size",
+      "gold": 25000,
       "parsed": null
      }
     ]
    }
   ],
-  "spent_usd": 0.0098,
-  "model": "deepseek/deepseek-v4.1-flash"
+  "turned_away": {
+   "caught": [
+    17,
+    17
+   ],
+   "wrongly": [
+    0,
+    18
+   ],
+   "misses": []
+  }
+ },
+ "llm_parse_dev": {
+  "messages": 35,
+  "exact": 35,
+  "per_field": {
+   "ticker": [
+    35,
+    35
+   ],
+   "strategy": [
+    35,
+    35
+   ],
+   "strike": [
+    35,
+    35
+   ],
+   "premium": [
+    35,
+    35
+   ],
+   "contracts": [
+    35,
+    35
+   ],
+   "expiry": [
+    35,
+    35
+   ],
+   "dte": [
+    35,
+    35
+   ],
+   "spot": [
+    35,
+    35
+   ],
+   "stock_cost": [
+    35,
+    35
+   ],
+   "account_size": [
+    35,
+    35
+   ],
+   "account_type": [
+    35,
+    35
+   ],
+   "risk_profile": [
+    35,
+    35
+   ]
+  },
+  "misses": [],
+  "turned_away": {
+   "caught": [
+    17,
+    17
+   ],
+   "wrongly": [
+    0,
+    18
+   ],
+   "misses": []
+  },
+  "spent_usd": 0.0055,
+  "model": "deepseek/deepseek-v4.1-flash",
+  "prompt_version": "1.1.0"
  }
 }

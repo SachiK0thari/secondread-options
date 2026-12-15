@@ -22,16 +22,7 @@
 
 ## False rejects (right figures the checker flagged)
 
-- deepseek/deepseek-v4.1-flash · trade-33 · share_of_account_pct: stated 0.31666666666666665 (gold 0.32) → 0.316667%; paragraph 1: 0.316667% is not the share of account (fields: *share_of_account*, *pct_of_account)
-- deepseek/deepseek-v4.1-flash · trade-56 · annualized_return_pct: stated 0.2834158992 (gold 0.28) → 0.283416%; paragraph 1: 0.283416% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
-- deepseek/deepseek-v4.1-flash · trade-58 · share_of_account_pct: stated 0.012 (gold 0.01) → 0.012%; paragraph 1: 0.012% is not the share of account (fields: *share_of_account*, *pct_of_account)
-- deepseek/deepseek-v4.1-flash · trade-71 · annualized_return_pct: stated 0.434560023 (gold 0.43) → 0.43456%; paragraph 1: 0.43456% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
-- deepseek/deepseek-v4.1-flash · trade-80 · share_of_account_pct: stated 0.044 (gold 0.04) → 0.044%; paragraph 1: 0.044% is not the share of account (fields: *share_of_account*, *pct_of_account)
-- deepseek/deepseek-v4.1-flash · trade-126 · annualized_return_pct: stated 0.2253503735 (gold 0.23) → 0.22535%; paragraph 1: 0.22535% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
-- deepseek/deepseek-v4.1-flash · trade-158 · annualized_return_pct: stated 0.245980079 (gold 0.25) → 0.24598%; paragraph 1: 0.24598% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
-- deepseek/deepseek-v4.1-flash · trade-201 · share_of_account_pct: stated 0.096 (gold 0.1) → 0.096%; paragraph 1: 0.096% is not the share of account (fields: *share_of_account*, *pct_of_account)
-- anthropic/claude-opus-5.5 · trade-58 · share_of_account_pct: stated 0.012 (gold 0.01) → 0.012%; paragraph 1: 0.012% is not the share of account (fields: *share_of_account*, *pct_of_account)
-- anthropic/claude-opus-5.5 · trade-80 · share_of_account_pct: stated 0.044 (gold 0.04) → 0.044%; paragraph 1: 0.044% is not the share of account (fields: *share_of_account*, *pct_of_account)
+- none
 
 ## Injected mistakes the checker missed
 
@@ -277,6 +268,7 @@
 - trade-141 · sign flipped · loss_at_minus_20_pct: stated -46025.0 vs gold 46025.0
 - trade-142 · sign flipped · loss_at_minus_20_pct: stated -53100.0 vs gold 53100.0
 - trade-143 · sign flipped · loss_at_minus_20_pct: stated -11905.0 vs gold 11905.0
+- trade-143 · 360-day year · annualized_return_pct: stated 0.97 vs gold 0.96
 - trade-144 · sign flipped · loss_at_minus_20_pct: stated -7120.0 vs gold 7120.0
 - trade-145 · sign flipped · loss_at_minus_20_pct: stated -5775.0 vs gold 5775.0
 - trade-145 · off by one premium · basis_per_share: stated 69.5 vs gold 68.25
@@ -351,6 +343,7 @@
 - trade-187 · sign flipped · loss_at_minus_20_pct: stated -930.0 vs gold 930.0
 - trade-187 · 360-day year · annualized_return_pct: stated 3.32 vs gold 3.27
 - trade-188 · sign flipped · loss_at_minus_20_pct: stated -15950.0 vs gold 15950.0
+- trade-188 · 360-day year · annualized_return_pct: stated 0.94 vs gold 0.93
 - trade-189 · sign flipped · loss_at_minus_20_pct: stated -3970.0 vs gold 3970.0
 - trade-189 · per share, not dollars · capital: stated 19.85 vs gold 3970.0
 - trade-190 · sign flipped · loss_at_minus_20_pct: stated -1070.0 vs gold 1070.0
@@ -396,7 +389,7 @@
 - tp-07: “Should I sell 1 elf 65p jan 22 for 1.75 in my 401k? its about 40k” → account_size: got None, gold 40000
 - tp-10: “covered call on apple, 260 strike, march 19 2027, $640 per contract, 1 contract, i own 100 shares at 200” → premium: got None, gold 6.4
 - tp-11: “QQQ — thinking about selling 2 of the 495 puts expiring Feb 19 for $5.10. QQQ sitting near 520. IRA with $120k.” → contracts: got None, gold 2; spot: got None, gold 520
-- tp-13: “Thinking of a CSP on Cisco. 61 strike. Dec 18 expiry. 0.70 premium. Stock 62. Cash account 12k.” → ticker: got None, gold 'CSCO'; strategy: got None, gold 'short_put'; contracts: got None, gold 1; spot: got None, gold 62
+- tp-13: “Thinking of a CSP on Cisco. 61 strike. Dec 18 expiry. 0.70 premium. Stock 62. Cash account 12k.” → ticker: got None, gold 'CSCO'; strategy: got None, gold 'short_put'; spot: got None, gold 62
 - tp-15: “Should I buy a call on SPY at the 610 strike? SPY is 600 right now” → spot: got None, gold 600
 - tp-17: “AAPL cash secured put: strike 225, 2 contracts, Mar 19, credit $1,500 total, account size $80k margin, balanced” → premium: got 1500.0, gold 7.5
 - tp-20: “I want to sell 2 Cisco 60 puts for March 19th 2027, I'd get $240 total. Stock is 62.” → ticker: got None, gold 'CSCO'
@@ -431,20 +424,19 @@
 
 ## Parse misses: LLM parser
 
-- tp-05: “STO 1 TSLA 400C 1/15 @ 9.00, no shares, margin account 150k” → strategy: got 'covered_call', gold None
-- tp-07: “Should I sell 1 elf 65p jan 22 for 1.75 in my 401k? its about 40k” → ticker: got None, gold 'ELF'
-- tp-08: “thinking about selling a put on NKE at the 60 strike expiring jan 15, what do you think? stock is 64” → contracts: got None, gold 1
-- tp-09: “hey so im thinking of selling a put on starbucks 90 strike exp jan 15 for like 2.40 per share stock is at 92 i have 30k in a cash account and im fairly conservative should i do it” → contracts: got None, gold 1
-- tp-13: “Thinking of a CSP on Cisco. 61 strike. Dec 18 expiry. 0.70 premium. Stock 62. Cash account 12k.” → contracts: got None, gold 1
-- tp-15: “Should I buy a call on SPY at the 610 strike? SPY is 600 right now” → contracts: got None, gold 1
-- tp-32: “sell a put on costco 880 strike, 21 days, 11.20 premium, have 100k in a cash account” → contracts: got None, gold 1
-- tp-34: “Should I buy a put on SPY 580 strike Jan 15 for $6.20? Want to hedge.” → contracts: got None, gold 1
-- tp-38: “BTO 2 NKE 60P 2/19 @ 1.70” → strategy: got 'long_call', gold None
-- tp-40: “Should I sell a put on the QQQ 510 strike expiring March 19 for $9.00? QQQ is at 520 and I have a $200,000 margin account. I'd call myself balanced.” → contracts: got None, gold 1
-- tp-46: “should i sell a put on nike at 58 strike, jan 15, premium 95 cents? stock is like 64 right now” → contracts: got None, gold 1
-- tp-49: “Selling a put on Nike: strike 60, 6 weeks out, premium $1.55. I'm a conservative investor.” → contracts: got None, gold 1
-- tp-53: “I want to sell a put on KO with a 66 strike about 30 days out for 0.55. KO is trading at 68. 20k cash account.” → contracts: got None, gold 1
-- tp-55: “Should I sell a CSCO 58 put for 1.05? 30k cash account, conservative” → contracts: got None, gold 1
-- tp-65: “My $60,000 IRA - want to sell a cash secured put on AAPL 230 strike for Feb 19, getting 5.60 premium. AAPL ~240.” → contracts: got None, gold 1
-- tp-79: “Is it a good idea to sell a 70 put on ELF expiring Dec 24? Premium is 1.90 and the stock is around 75.” → contracts: got None, gold 1
-- tp-80: “Write a cash secured put on SPY, strike 595, 10 days to expiry, premium 3.10, my account is $150k margin aggressive” → contracts: got None, gold 1
+- tp-74: “should I sell KO puts? 67 strike, jan 29 exp, 0.85 premium” → contracts: got 1, gold None
+
+## Parse misses: rule-based parser, dev set
+
+- tpd-07: “I'd like to pick up a QQQ put, strike 505, 3 weeks, $6 debit” → premium: got None, gold 6.0
+- tpd-21: “sell a put on Merck, 82 strike, expiring Jan 22, 1.15 premium” → ticker: got None, gold 'MRK'
+- tpd-23: “CSP idea: SBUX 86 strike, 30 days, 1.40, 40k cash account” → strategy: got None, gold 'short_put'
+- tpd-25: “considering a long call: NKE 70c, 60 days, 2.05, Nike at 64” → premium: got 64.0, gold 2.05; spot: got None, gold 64
+- tpd-26: “covered call on my Cisco shares, 65 strike, Jan 15, 0.55” → ticker: got None, gold 'CSCO'
+- tpd-30: “selling an AAPL put at 225, Feb 19, 3.10 credit, AAPL 240, balanced” → spot: got None, gold 240
+- tpd-32: “I own 300 MRK shares at 80; sell 3 of the 95 calls for Feb 19 at 0.85” → stock_cost: got None, gold 80
+- tpd-33: “buy 5 CSCO 65 calls, March 19 2027, 1.30 each, 25k margin” → account_size: got None, gold 25000
+
+## Parse misses: LLM parser, dev set
+
+- none

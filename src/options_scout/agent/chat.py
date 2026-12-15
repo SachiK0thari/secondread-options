@@ -423,7 +423,8 @@ def screen_summary(rep: ScreeningReport, drop_pct: int = 30) -> str:
             else f"position(s), keeping {n['cash_reserve']:,} in reserve with a realistic loss of "
         )
         + f"{n['realistic_loss']:,} at a {n['decline_pct']}% decline. See the Candidates and "
-        f"Portfolio tabs for the tables and the Explanation for the cited narrative. "
+        "Portfolio & Goals tabs for the tables; the Markdown report on the Under the hood tab "
+        "carries the cited narrative. "
         f"{_data_note(rep.metadata.data_mode)}\n\n"
         f"{rep.disclaimer}"
     )

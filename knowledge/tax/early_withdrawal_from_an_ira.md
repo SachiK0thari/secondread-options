@@ -36,7 +36,7 @@ Taking a distribution to cover an assigned put, or to meet a margin call in anot
 
 ## Where this shows up in SecondRead-Options
 
-The Goals tab does not know which account funds a goal, so it does not set IRA balances aside for a goal whose target date falls before the user reaches 59 1/2. A reader planning a near-term goal should leave IRA money out of the starting balance they enter, for the reasons above. The app never estimates the tax itself.
+The Portfolio & Goals tab does not know which account funds a goal, so it does not set IRA balances aside for a goal whose target date falls before the user reaches 59 1/2. A reader planning a near-term goal should leave IRA money out of the starting balance they enter, for the reasons above. The app never estimates the tax itself.
 
 ## Sources
 

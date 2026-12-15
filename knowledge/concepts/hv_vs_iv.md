@@ -40,7 +40,7 @@ Thirty trading days is a short window; a single large move inflates HV30 for six
 
 ## Where this shows up in SecondRead-Options
 
-The Quality Screen tab lists HV30 and ATM IV for every stock in `config/quality_universe.yaml` alongside the other gate rules (price at least $20, average volume at least one million shares, no more than 20% below the 90-day high), and marks which rule failed when a name is excluded. The Scout chat cites the two thresholds rather than characterising a stock as calm or risky.
+The quality screen on the Candidates tab lists HV30 and ATM IV for every stock in `config/quality_universe.yaml` alongside the other gate rules (price at least $20, average volume at least one million shares, no more than 20% below the 90-day high), and marks which rule failed when a name is excluded. The Scout chat cites the two thresholds rather than characterising a stock as calm or risky.
 
 ## Sources
 

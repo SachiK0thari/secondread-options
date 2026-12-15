@@ -1,4 +1,4 @@
-"""Goals tab (Phase 12, 12.3): the Goal Planning agent's surface.
+"""Goals section of the Portfolio & Goals tab (Phase 12, 12.3): the Goal Planning agent's surface.
 
 A small form composes the goal as a chat message, so the reply follows the same path as the Scout
 tab (Orchestrator → Goal Planning → Compliance). The charts below read the thread's computed

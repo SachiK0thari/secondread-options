@@ -30,7 +30,7 @@ The "free" in risk-free rate refers only to default risk on a 13-week bill held 
 
 ## Where this shows up in SecondRead-Options
 
-The regime node calls `get_risk_free_rate()`, which reads ^IRX and converts the percentage to a fraction, falling back to a constant when the feed has no bill index. Every Black-Scholes calculation in the screener and the risk engine uses that single value, and the report header prints it with its source. In the Goal Planning agent's projections, the profile's cash reserve is assumed to earn the risk-free rate rather than the portfolio return, so a conservative profile's 35% reserve grows at the bill yield in both the base and stress paths. The number is stated on the Goals tab beside the assumed return so the user can see the two rates separately.
+The regime node calls `get_risk_free_rate()`, which reads ^IRX and converts the percentage to a fraction, falling back to a constant when the feed has no bill index. Every Black-Scholes calculation in the screener and the risk engine uses that single value, and the report header prints it with its source. In the Goal Planning agent's projections, the profile's cash reserve is assumed to earn the risk-free rate rather than the portfolio return, so a conservative profile's 35% reserve grows at the bill yield in both the base and stress paths. The number is stated on the Portfolio & Goals tab beside the assumed return so the user can see the two rates separately.
 
 ## Sources
 

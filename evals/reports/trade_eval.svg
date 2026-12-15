@@ -19,8 +19,8 @@
 <rect x="330" y="164" width="313.2" height="18" fill="#2a78d6"/>
 <text x="675" y="178">35/38 (92%)</text>
 <text x="10" y="204">360-day year</text>
-<rect x="330" y="190" width="234.8" height="18" fill="#2a78d6"/>
-<text x="675" y="204">96/139 (69%)</text>
+<rect x="330" y="190" width="229.9" height="18" fill="#2a78d6"/>
+<text x="675" y="204">94/139 (68%)</text>
 <text x="10" y="230">not annualised</text>
 <rect x="330" y="216" width="340.0" height="18" fill="#2a78d6"/>
 <text x="675" y="230">150/150 (100%)</text>
@@ -34,6 +34,6 @@
 <rect x="330" y="294" width="320.0" height="18" fill="#2a78d6"/>
 <text x="675" y="308">16/17 (94%)</text>
 <text x="10" y="334">REAL right figures flagged (false rejects)</text>
-<rect x="330" y="320" width="1.8" height="18" fill="#d03b3b"/>
-<text x="675" y="334">10/1930 (1%)</text>
+<rect x="330" y="320" width="0.0" height="18" fill="#d03b3b"/>
+<text x="675" y="334">0/1930 (0%)</text>
 </svg>

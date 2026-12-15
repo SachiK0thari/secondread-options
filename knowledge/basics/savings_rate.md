@@ -39,7 +39,7 @@ A savings rate measured against gross income overstates what is saved once taxes
 
 ## Where this shows up in SecondRead-Options
 
-The FIRE card on the Goals tab computes the savings rate from the income and expenses the user enters and shows it beside the FIRE number and the years to independence at the profile's assumed return, using the same `savings_rate` and `years_to_fi` functions as the table above. Changing the variant selector moves the target lines on the projection chart; changing the monthly contribution moves the path. The card labels the years figure with the word "would" and the return it assumes, as the Compliance agent requires, and shows the stress path alongside the base path.
+The FIRE card on the Portfolio & Goals tab computes the savings rate from the income and expenses the user enters and shows it beside the FIRE number and the years to independence at the profile's assumed return, using the same `savings_rate` and `years_to_fi` functions as the table above. Changing the variant selector moves the target lines on the projection chart; changing the monthly contribution moves the path. The card labels the years figure with the word "would" and the return it assumes, as the Compliance agent requires, and shows the stress path alongside the base path.
 
 ## Sources
 

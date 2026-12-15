@@ -20,6 +20,8 @@ shares each), at expiration, before commissions and dividends, with no early ass
 
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Mapping
 from datetime import date, timedelta
 from typing import Any
@@ -34,6 +36,7 @@ from options_scout.core.models import (
     TradeCheck,
     TradeParse,
     TradeSpec,
+    TradeStrategy,
 )
 from options_scout.core.payoff import (
     MULTIPLIER,
@@ -73,6 +76,72 @@ def missing_fields(parsed: TradeParse) -> list[str]:
     if parsed.expiry is None and parsed.dte is None:
         out.append("expiry or days to expiry")
     return out
+
+
+UNSUPPORTED = {
+    "long_put": "buying a put",
+    "uncovered_call": "selling a call without owning the shares",
+}
+# a count the message gives some other way: plural options, "x4", or a share count
+_COUNTED = re.compile(
+    r"\b(?:puts|calls|contracts|csps)\b|\bx\s?\d|\b\d+\s?x\b|\b\d[\d,]*\s+(?:[a-z]{1,5}\s+)?"
+    r"(?:shares|sh)\b",
+    re.IGNORECASE,
+)
+
+
+def unsupported_trade(parsed: TradeParse) -> str | None:
+    """The ``UNSUPPORTED`` key of a trade the check does not cover, read from the stated facts
+    (a bought put; a call sold with the shares stated as not owned), else None."""
+    if parsed.option_type == "put" and parsed.side == "buy":
+        return "long_put"
+    if parsed.option_type == "call" and parsed.side == "sell" and parsed.owns_shares is False:
+        return "uncovered_call"
+    return None
+
+
+def strategy_of(parsed: TradeParse) -> TradeStrategy | None:
+    """The strategy the stated facts describe. With a put or call and a side stated, the facts
+    decide and the parser's label is ignored: a sold put is a short put, a bought call a long
+    call, a sold call a covered call only when the shares are stated as owned. With a fact
+    missing, the parser's label stands only if no stated fact contradicts it."""
+    kind, side, owns = parsed.option_type, parsed.side, parsed.owns_shares
+    if kind is not None and side is not None:
+        if kind == "put":
+            return "short_put" if side == "sell" else None
+        if side == "buy":
+            return "long_call"
+        return "covered_call" if owns else None
+    s = parsed.strategy
+    if s is None:
+        return None
+    want_kind = "put" if s == "short_put" else "call"
+    want_side = "buy" if s == "long_call" else "sell"
+    if kind not in (None, want_kind) or side not in (None, want_side):
+        return None
+    if s == "covered_call" and owns is False:
+        return None
+    return s
+
+
+def settle(parsed: TradeParse, message: str, fallback: TradeParse | None = None) -> TradeParse:
+    """The parse the app acts on: facts the parser left out taken from ``fallback`` (the
+    rule-based reading of the same message), ``strategy`` derived by ``strategy_of``, and one
+    contract when no count is stated and the message names a single option ("sell a put")."""
+    facts = ("option_type", "side", "owns_shares", "contracts")
+    update: dict[str, Any] = {}
+    if fallback is not None:
+        update = {
+            f: getattr(fallback, f)
+            for f in facts
+            if getattr(parsed, f) is None and getattr(fallback, f) is not None
+        }
+    p = parsed.model_copy(update=update)
+    update = {"strategy": strategy_of(p)}
+    if p.contracts is None and not _COUNTED.search(message):
+        update["contracts"] = 1
+    p = p.model_copy(update=update)
+    return p.model_copy(update={"needs_clarification": missing_fields(p)})
 
 
 def spec_from(parsed: TradeParse) -> TradeSpec:
@@ -406,6 +475,15 @@ def _r(x: float | None, digits: int = 2) -> float | None:
     return int(v) if float(v).is_integer() else v
 
 
+def _pct(x: float | None, digits: int = 2) -> float | None:
+    """A percent rounded to ``digits`` decimals, or to three significant figures when that keeps
+    more: 0.0124% stays 0.0124, not 0.01, so a reply that states the figure as computed is not
+    checked against a rounding of it (R3 false rejects). 1% and up are unchanged."""
+    if x is None or x == 0:
+        return _r(x, digits)
+    return _r(x, max(digits, 2 - math.floor(math.log10(abs(x)))))
+
+
 def trade_payload(check: TradeCheck, disclaimer: str) -> dict[str, Any]:
     """Rounded figures the explainer may slot (``{{trade.max_loss|money}}``); every value here
     is computed above, so a slotted figure is grounded by construction. Percent fields end in
@@ -437,13 +515,13 @@ def trade_payload(check: TradeCheck, disclaimer: str) -> dict[str, Any]:
         "capital_label": check.capital_label,
         "collateral": _r(check.collateral),
         "assignment_cash": _r(check.assignment_cash),
-        "share_of_account_pct": _r(check.share_of_account_pct),
+        "share_of_account_pct": _pct(check.share_of_account_pct),
         "realistic_drop_pct": _r(check.realistic_drop_pct, 0),
         "realistic_loss": _r(check.realistic_loss),
         "realistic_loss_pct_of_account": None
         if not s.account_size
-        else _r(check.realistic_loss / s.account_size * 100),
-        "annualized_return_pct": _r(check.annualized_return_pct),
+        else _pct(check.realistic_loss / s.account_size * 100),
+        "annualized_return_pct": _pct(check.annualized_return_pct),
         "implied_vol_pct": _r(None if check.implied_vol is None else check.implied_vol * 100, 1),
         "prob_otm_pct": _r(None if check.prob_otm is None else check.prob_otm * 100, 1),
         "basis_per_share": _r(check.basis_per_share),
@@ -460,7 +538,7 @@ def trade_payload(check: TradeCheck, disclaimer: str) -> dict[str, Any]:
                 "stock_price": _r(r.stock_price),
                 "pnl": _r(r.pnl),
                 "loss": _r(r.loss),
-                "loss_pct_of_account": _r(r.loss_pct_of_account),
+                "loss_pct_of_account": _pct(r.loss_pct_of_account),
             }
             for r in check.stress
         ],
@@ -468,8 +546,8 @@ def trade_payload(check: TradeCheck, disclaimer: str) -> dict[str, Any]:
             {
                 "name": lim.name,
                 "label": lim.label,
-                "value_pct": _r(lim.value * 100),
-                "limit_pct": _r(lim.limit * 100),
+                "value_pct": _pct(lim.value * 100),
+                "limit_pct": _pct(lim.limit * 100),
                 "within": lim.within,
                 "status": "within" if lim.within else "above",
             }

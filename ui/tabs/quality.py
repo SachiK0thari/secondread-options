@@ -1,4 +1,4 @@
-"""Quality Screen tab: who passed the good-to-own gate, who did not, and why (PRD 3.7)."""
+"""Quality screen, on the Candidates tab: who passed the good-to-own gate, who did not, and why (PRD 3.7)."""
 
 from __future__ import annotations
 

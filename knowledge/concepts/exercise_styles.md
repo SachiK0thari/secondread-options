@@ -33,7 +33,7 @@ Writers sometimes assume a put cannot be assigned until expiration and are surpr
 
 ## Where this shows up in SecondRead-Options
 
-Every contract in the Candidates tab is an American-style, physically settled equity or ETF option, and the Learn tab's *Assignment* and *Early assignment and dividends* documents build on that fact. The CSP screener's `exclude_earnings_before_expiry` rule and its delta band reduce, but cannot remove, the chance of early assignment; the Portfolio & Risk tab's realistic-loss figure treats assignment at a 30% lower price as the outcome to plan for.
+Every contract in the Candidates tab is an American-style, physically settled equity or ETF option, and the Learn tab's *Assignment* and *Early assignment and dividends* documents build on that fact. The CSP screener's `exclude_earnings_before_expiry` rule and its delta band reduce, but cannot remove, the chance of early assignment; the Portfolio & Goals tab's realistic-loss figure treats assignment at a 30% lower price as the outcome to plan for.
 
 ## Sources
 

@@ -30,7 +30,7 @@ Rebalancing sells what has done well and buys what has done poorly, which is unc
 
 ## Where this shows up in SecondRead-Options
 
-The holdings section of the Portfolio & Risk tab shows the current allocation as a donut chart with a **post-assignment overlay**: toggling it redraws the allocation as if every screened cash-secured put were assigned at its strike, so the user sees the drift that assignment would cause before writing the put. The per-ticker and per-sector constraints in the risk profile act as drift bands measured in realistic loss, and the sizing engine will not add a candidate that pushes a sector past its cap. The app does not place trades and does not rebalance anything; it shows the allocation the user's own decisions would produce.
+The holdings section of the Portfolio & Goals tab shows the current allocation as a donut chart with a **post-assignment overlay**: toggling it redraws the allocation as if every screened cash-secured put were assigned at its strike, so the user sees the drift that assignment would cause before writing the put. The per-ticker and per-sector constraints in the risk profile act as drift bands measured in realistic loss, and the sizing engine will not add a candidate that pushes a sector past its cap. The app does not place trades and does not rebalance anything; it shows the allocation the user's own decisions would produce.
 
 ## Sources
 

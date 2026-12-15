@@ -43,6 +43,7 @@ from options_scout.core.models import (
     SupportVerdict,
     TradeParse,
 )
+from options_scout.core.trade_check import settle
 from options_scout.social.resolution import BrandMap
 
 # ------------------------------------------------------------------------- profile parsing
@@ -1493,9 +1494,15 @@ _LONG_VERB = re.compile(
     r"\b(?:buy|buys|bought|buying|bto|long|purchase|purchasing|debit|pay(?:ing)? (?:a |about )?\$?\d)\b",
     re.IGNORECASE,
 )
+_NO_SHARES = re.compile(
+    r"\b(?:no|without|zero)\s+(?:the\s+|any\s+)?(?:[a-z]{2,10}\s+)?(?:shares|stock)\b|\bnaked\b|"
+    r"\buncovered\b|\b(?:don'?t|do not|doesn'?t|dont)\s+(?:own|have|hold)\b",
+    re.IGNORECASE,
+)
 _COVERED = re.compile(
     r"\bcovered[- ]calls?\b|\bcalls?\b[^.]{0,40}\bagainst\b|\b(?:my|own|owning|hold|holding|"
-    r"bought|buy|have)\s+(?:\d[\d,]*\s+)?(?:shares|stock)\b|\b\d[\d,]*\s+shares\b|\bbuy[- ]write\b",
+    r"bought|buy|have)\s+(?:\d[\d,]*\s+)?(?:[A-Za-z]{1,5}\s+)?(?:shares|stock)\b|"
+    r"\b\d[\d,]*\s+(?:[A-Za-z]{1,5}\s+)?shares\b|\bbuy[- ]write\b",
     re.IGNORECASE,
 )
 _STRIKE_PATTERNS = (
@@ -1791,22 +1798,25 @@ def rule_parse_trade(user_prompt: str) -> TradeParse:
         word = re.search(r"\b(puts?|calls?)\b|\d\s*([pc])\b", low)
         if word:
             kind = "put" if (word.group(1) or word.group(2) or "").startswith("p") else "call"
-    strategy = None
     short = bool(_SHORT_VERB.search(low))
     long_ = bool(_LONG_VERB.search(low))
-    if kind == "put" and (short or not long_):
-        strategy = "short_put" if short else None
+    owns: bool | None = (
+        False if _NO_SHARES.search(text) else (True if _COVERED.search(text) else None)
+    )
+    side: str | None = None
+    if kind == "put":
+        side = "sell" if short else ("buy" if long_ else None)
     elif kind == "call":
-        if _COVERED.search(text) and short:
-            strategy = "covered_call"
+        if short and (owns or not long_):
+            side = "sell"  # "buying 100 shares and selling the 80 call": the call is sold
         elif long_ and not short:
-            strategy = "long_call"
+            side = "buy"
     contracts = _contracts_in(text, at)
     expiry = _expiry_in(text, today)
     dte = None if expiry is not None else _dte_in(text)
     premium = _premium_in(text, strike, contracts or 1)
     spot = _first(_SPOT_PATTERNS, text)
-    cost = _first(_COST_PATTERNS, text) if strategy == "covered_call" else None
+    cost = _first(_COST_PATTERNS, text) if kind == "call" and side == "sell" and owns else None
     if premium is None:
         premium = _bare_premium(text, {v for v in (strike, spot, cost) if v is not None}, strike)
     if (
@@ -1845,7 +1855,9 @@ def rule_parse_trade(user_prompt: str) -> TradeParse:
         risk_name = "balanced"
     parsed = TradeParse(
         ticker=ticker,
-        strategy=strategy,
+        option_type=kind,
+        side=side,
+        owns_shares=owns,
         strike=strike,
         premium=premium,
         contracts=contracts,
@@ -1857,18 +1869,7 @@ def rule_parse_trade(user_prompt: str) -> TradeParse:
         account_type=acct,
         risk_profile=risk_name,
     )
-    needs = []
-    if not parsed.ticker:
-        needs.append("ticker")
-    if parsed.strategy is None:
-        needs.append("strategy")
-    if parsed.strike is None:
-        needs.append("strike")
-    if parsed.premium is None:
-        needs.append("premium")
-    if parsed.expiry is None and parsed.dte is None:
-        needs.append("expiry or days to expiry")
-    return parsed.model_copy(update={"needs_clarification": needs})
+    return settle(parsed, text)  # the strategy from the facts; one contract for "a put"
 
 
 def is_trade_message(message: str) -> bool:

@@ -93,6 +93,42 @@ def test_hero_payload_rounds_and_names_the_limit(cfg: AppConfig) -> None:
     assert p["disclaimer"] == "Education, not advice."
 
 
+def test_small_percentages_keep_three_significant_figures(cfg: AppConfig) -> None:
+    """A share of the account under 1% keeps three significant figures, so a reply that states
+    0.012% is not checked against 0.01 (R3 false rejects); 1% and up keep two decimals."""
+    spec = TradeSpec(
+        ticker="KO", strategy="long_call", strike=70, premium=0.03, contracts=1, dte=30, spot=68,
+        account_size=25_000,
+    )  # fmt: skip
+    t = trade_payload(_check(cfg, spec), "Education, not advice.")["trade"]
+    assert t["share_of_account_pct"] == 0.012  # $3 of $25,000
+    assert t["limits"][0]["value_pct"] == 0.012
+    big = trade_payload(_check(cfg, HERO), "Education, not advice.")["trade"]
+    assert big["share_of_account_pct"] == 23.52 and big["annualized_return_pct"] == 24.83
+
+
+@pytest.mark.parametrize(
+    ("value", "digits", "want"),
+    [
+        (0.31666666, 2, 0.317),
+        (0.0124, 2, 0.0124),
+        (0.04400001, 2, 0.044),
+        (0.096, 2, 0.096),
+        (0.2834158992, 2, 0.283),
+        (5.6, 2, 5.6),
+        (24.8299, 2, 24.83),
+        (35.24, 1, 35.2),
+        (0.0, 2, 0),
+        (-0.01234, 2, -0.0123),
+        (None, 2, None),
+    ],
+)
+def test_pct_rounding(value: float | None, digits: int, want: float | None) -> None:
+    from options_scout.core.trade_check import _pct
+
+    assert _pct(value, digits) == want
+
+
 def test_covered_call_figures(cfg: AppConfig) -> None:
     spec = TradeSpec(
         ticker="KO", strategy="covered_call", strike=70, premium=0.80, dte=30, spot=68,

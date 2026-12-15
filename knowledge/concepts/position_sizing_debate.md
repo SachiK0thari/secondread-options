@@ -36,7 +36,7 @@ Greedy fill is not optimal: a top-ranked candidate can consume a sector's whole 
 
 ## Where this shows up in SecondRead-Options
 
-The Portfolio & Risk tab shows the sized positions, the contracts for each, which constraint stopped the fill, totals for notional, margin and dollar delta, and the stress test. The Scout chat explains a size by naming the binding constraint and its value, never by asserting a probability of success.
+The Portfolio & Goals tab shows the sized positions, the contracts for each, which constraint stopped the fill, totals for notional, margin and dollar delta, and the stress test. The Scout chat explains a size by naming the binding constraint and its value, never by asserting a probability of success.
 
 ## Sources
 

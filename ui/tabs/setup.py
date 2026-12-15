@@ -1,4 +1,5 @@
-"""Setup tab: the form for users who prefer not to chat. Runs the same graph."""
+"""Setup form, below the chat on the Scout tab: for users who prefer not to chat. Runs the same
+graph."""
 
 from __future__ import annotations
 
