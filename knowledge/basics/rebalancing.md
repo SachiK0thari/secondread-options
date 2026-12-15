@@ -28,7 +28,7 @@ A cash-secured put that is assigned is a rebalance the investor did not schedule
 
 Rebalancing sells what has done well and buys what has done poorly, which is uncomfortable and is the reason it is often skipped. It also incurs costs: commissions, bid-ask spreads and, in taxable accounts, realised gains. Rebalancing too often churns the account for little benefit; too rarely lets drift accumulate until a decline reveals how much risk crept in. For a put writer, the specific risk is that assignment arrives in several names at once during a broad decline, so the unplanned rebalance toward stock happens exactly when stock has fallen and the cash reserve is most valuable.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The holdings section of the Portfolio & Risk tab shows the current allocation as a donut chart with a **post-assignment overlay**: toggling it redraws the allocation as if every screened cash-secured put were assigned at its strike, so the user sees the drift that assignment would cause before writing the put. The per-ticker and per-sector constraints in the risk profile act as drift bands measured in realistic loss, and the sizing engine will not add a candidate that pushes a sector past its cap. The app does not place trades and does not rebalance anything; it shows the allocation the user's own decisions would produce.
 

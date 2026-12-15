@@ -33,7 +33,7 @@ A **cash account** under Regulation T can hold only positions that are fully pai
 
 An approval level is a permission, not an assessment of any particular trade; a tier that permits cash-secured puts does not mean every cash-secured put suits the account. Brokers differ in how they classify the same strategy, and an account approved for spreads at one firm can be refused them at another. Approval does not change what a position can lose.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab asks whether the account is cash or margin, which changes how collateral is computed (full cash for a CSP, the Reg T requirement for a naked put on margin) and whether margin constraints apply in Portfolio & Risk. The app does not know or check the user's approval level and never connects to a brokerage; the Risk agent's suitability facts are general statements about each strategy's risk, and the Compliance agent ensures no sentence tells a user which tier to request.
 

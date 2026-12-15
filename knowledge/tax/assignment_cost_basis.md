@@ -28,7 +28,7 @@ The shares acquired by assignment are new property. Publication 550's holding pe
 
 Three things cause confusion. First, brokers report the adjusted basis for shares acquired through options granted or acquired after 2013 (these are "covered securities"), but a reader who keeps a separate spreadsheet may double count the premium as both a gain and a basis reduction. Second, the stock usually arrives below the strike, often well below it; the reduced basis is a tax fact, not a cushion against the market loss, and the app's realistic-loss figure (a 30% drop at expiry) is the number to keep in mind. Third, if the investor sold the same stock at a loss within 30 days before or after the assignment, the wash sale rule in section 1091 can disallow that loss and push it into the basis of the new shares; see *Wash sales and options*.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab lists the breakeven of every CSP as strike minus premium, which happens to equal the tax basis per share an assigned writer would start with, before commissions. The holdings section in Portfolio & Risk lets a user record shares with a cost basis per share, such as this one, but not an acquisition date, so it cannot show how far a holding is from the one-year mark; it does not compute a tax figure either, because the broker's records are the ones that matter on Form 8949.
 

@@ -34,7 +34,7 @@ A **naked put**, a short put secured by margin rather than full cash, needs a ma
 
 An investor approved for cash-secured puts but not for spreads cannot place the short call of a PMCC and may be left with an unhedged LEAPS. A margin account makes it possible to write more puts than the cash would cover, and the FINRA margin page describes the margin call and forced liquidation that follow a decline. Assignment in an IRA consumes cash that can only be replaced within annual contribution limits. In any account, assignment of a cash-secured put requires the full purchase price to be available; the broker holds it for exactly that reason.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab asks which account type the user is working with (cash, margin or portfolio margin; an IRA is entered as a cash account) and uses the answer to decide whether to show return on collateral (cash) or return on margin (margin), and the Portfolio & Risk tab applies the matching constraints. The Tax & Accounts page in Learn reproduces the table above and reminds the user that the app never connects to a brokerage, so the broker's own approval level is the one that governs.
 

@@ -11,13 +11,13 @@ Line numbers drift; each step names the function or file.
 
 ## Why the design looks like this
 
-MarketData.app's terms forbid making its data "available to anyone" other than the licensee
-(see W27 in [remediation-plan.md](remediation-plan.md)). A hosted app that other people can open
-therefore must not:
+MarketData.app's terms forbid making its data "available to anyone" other than the licensee.
+A hosted app that other people can open therefore must not:
 
 1. answer them with the operator's `MARKETDATA_TOKEN` (or Alpha Vantage key);
-2. show them the bundled fixtures: `tests/fixtures/market/` is the 2026-11-10 MarketData session,
-   and `tests/fixtures/llm/` and `tests/fixtures/reports/` hold text and reports built from it;
+2. show them live chains fetched with anyone else's key, cached or not (the bundled fixtures in
+   `tests/fixtures/market/` are synthetic, from `scripts/make_synthetic_market.py`, and are safe
+   to show with their *Simulated data, not real quotes* label);
 3. show them numbers derived from the operator's feed, such as IV rank from
    `data/iv_snapshots.sqlite`, which the scheduler fills with the operator's token.
 
@@ -64,7 +64,7 @@ needs autoscaling or managed databases.
 
 | ID | Workstream | Main files | Effort | Depends on |
 |---|---|---|---|---|
-| D0 | Record the demo video and screenshots (PRD step 12.10) **first**, on the real fixtures, locally | `docs/demo-video-script.md` | M | none |
+| D0 | Record the demo video and screenshots (PRD step 12.10) **first**, on the synthetic fixtures, locally | `scripts/demo_video/scenes.yaml` | M | none |
 | D1 | Synthetic market fixtures as the public fallback | `scripts/`, `data/fixtures.py`, `config/settings.yaml`, `Dockerfile` | L (~1 day) | none |
 | D2 | Google sign-in gate | `ui/streamlit_app.py`, `ui/auth.py` (new), `pyproject.toml` | S | none |
 | D3 | Per-user data: threads owned by the signed-in user; delete my data | `ui/session.py`, `ui/userstore.py` (new) | S | D2 |

@@ -28,9 +28,9 @@ Suppose a customer holds $300,000 of ETFs and $50,000 of cash at a broker that f
 
 The $500,000 limit is per customer per "separate capacity", so one investor can have a cash account and an IRA each protected, but two cash accounts at the same firm are combined. Balances above the limit depend on whatever excess coverage the broker has purchased privately. Options positions are protected as securities, but SIPC returns the position, not a fixed dollar value; if the position has fallen in value during the liquidation, the loss stands. And a liquidation can freeze accounts for weeks, during which a short put cannot be closed, which is a liquidity risk SIPC does not address.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
-The app never holds customer assets and never connects to a brokerage, so SIPC coverage is not something OptionsScout provides or can affect. It appears in the Tax & Accounts page under the Learn tab, where the account-type explainer distinguishes a cash account from a margin account and notes what protection each has at a SIPC member. The Compliance agent's banned-language list includes the words of certainty most often misused in this way, in part because of the confusion this document describes: protection against a broker's failure is often mistaken for protection against the market, and the app's explanations may not encourage that reading.
+The app never holds customer assets and never connects to a brokerage, so SIPC coverage is not something SecondRead-Options provides or can affect. It appears in the Tax & Accounts page under the Learn tab, where the account-type explainer distinguishes a cash account from a margin account and notes what protection each has at a SIPC member. The Compliance agent's banned-language list includes the words of certainty most often misused in this way, in part because of the confusion this document describes: protection against a broker's failure is often mistaken for protection against the market, and the app's explanations may not encourage that reading.
 
 ## Sources
 

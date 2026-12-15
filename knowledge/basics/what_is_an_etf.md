@@ -32,7 +32,7 @@ The two ETFs in this app's universe are **SPY**, the SPDR S&P 500 ETF, which hol
 
 An ETF is not immune to loss: if the S&P 500 falls 30%, SPY falls about 30%. Diversification across companies removes single-company risk, not market risk. Leveraged and inverse ETFs, which aim to deliver a multiple of a daily index move, behave very differently from SPY and QQQ and are not in this app's universe. Finally, a few ETFs trade thinly, with wide spreads and prices that drift from NAV during stress; the liquidity described above belongs to the largest funds, not to the category.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 SPY and QQQ appear in the Quality Screen tab with sector `ETF` and pass the same deterministic quality gate as every stock. In the Candidates tab they often show the tightest bid-ask spreads relative to the screener's cap of 10% of mid, and the Portfolio & Risk tab treats a short put on either as broad-market exposure when it totals dollar delta. The Learn tab's beta document uses SPY as the benchmark against which every other holding is measured.
 

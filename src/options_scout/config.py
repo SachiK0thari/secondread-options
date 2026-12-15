@@ -505,6 +505,7 @@ class QualityScore(_Strict):
 class CuratedTicker(_Strict):
     ticker: str = Field(min_length=1, max_length=10)
     name: str
+    aliases: list[str] = Field(default_factory=list)  # other names a question may use (Cisco)
     sector: str
     tags: list[str] = Field(default_factory=list)
     why: str

@@ -73,7 +73,7 @@ from tests.conftest import REPO_ROOT
 
 GOLDEN = REPO_ROOT / "tests" / "fixtures" / "reports" / "phase9_demo_report.md"
 DEMO_REQUEST = (  # what `make demo` sends with its defaults
-    "I have $1,000,000 of buying power in a margin account, balanced risk tolerance. "
+    "I have $60,000 of buying power in a cash account, balanced risk tolerance. "
     "Show me CSPs and LEAPS/PMCC ideas."
 )
 PHASE9_NODE_SEQUENCE = [  # recorded from the Phase 9 graph on the same request
@@ -253,8 +253,8 @@ def normalize_report_markdown(text: str) -> str:
     data-source JSON (its merge order follows the agent order)."""
     out: list[str] = []
     for line in text.splitlines():
-        if line.startswith("# OptionsScout AI screening report: run `"):
-            line = "# OptionsScout AI screening report: run `<run_id>`"
+        if line.startswith("# SecondRead-Options screening report: run `"):
+            line = "# SecondRead-Options screening report: run `<run_id>`"
         elif line.startswith("- Latency per node (ms):") or line.startswith("- Nodes visited:"):
             continue
         elif line.startswith("- Config hash: "):

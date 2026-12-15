@@ -1,4 +1,4 @@
-"""Record the OptionsScout demo video end to end: narration, screen capture, captions, mix.
+"""Record the SecondRead-Options demo video end to end: narration, screen capture, captions, mix.
 
     make demo-video                      # full cut (~7 min) and short cut (~1.5 min)
     .venv-video/bin/python scripts/demo_video/record.py --cut short --no-tts   # silent dry run
@@ -11,7 +11,8 @@ What it does:
 3. Starts the Streamlit app on a free port in fixture mode, with its databases in
    build/demo_video/appdata/ and every paid key blanked: no MarketData, LLM, Alpha Vantage or
    FRED call is possible unless --live-market is passed (which keeps MARKETDATA_TOKEN and
-   FRED_API_KEY and spends MarketData credits).
+   FRED_API_KEY and spends MarketData credits) or --live-llm (which keeps OPENROUTER_API_KEY so
+   the live model writes the replies, on synthetic market data; spends LLM credits).
 4. Drives a headless Chromium through the scenes with Playwright and captures Chrome's own
    screencast frames at 1920x1080 straight into ffmpeg (no intermediate files).
 5. Places each narration clip at the moment it was spoken, writes an .srt file, burns the
@@ -591,20 +592,28 @@ def free_port() -> int:
         return int(s.getsockname()[1])
 
 
-def start_app(port: int, *, live_market: bool) -> subprocess.Popen[bytes]:
+def start_app(port: int, *, live_market: bool, live_llm: bool = False) -> subprocess.Popen[bytes]:
     appdata = OUT / "appdata"
     shutil.rmtree(appdata, ignore_errors=True)
     appdata.mkdir(parents=True)
     env = dict(os.environ)
     for key in PAID_KEYS:  # an empty value wins over .env (load_dotenv never overrides)
         env[key] = ""
+    file_env = dotenv()
     if live_market:
-        file_env = dotenv()
         for key in ("MARKETDATA_TOKEN", "FRED_API_KEY"):
             env[key] = os.environ.get(key) or file_env.get(key, "")
+    if (
+        live_llm
+    ):  # the live model writes (OpenRouter, config/settings.yaml); market data stays synthetic
+        env["OPENROUTER_API_KEY"] = os.environ.get("OPENROUTER_API_KEY") or file_env.get(
+            "OPENROUTER_API_KEY", ""
+        )
+        if not env["OPENROUTER_API_KEY"]:
+            raise RuntimeError("--live-llm needs OPENROUTER_API_KEY in the environment or .env")
     env.update(
         OPTIONS_SCOUT_DATA_MODE="fixture",
-        OPTIONS_SCOUT_LLM_MODE="fixture",
+        OPTIONS_SCOUT_LLM_MODE="live" if live_llm else "fixture",
         OPTIONS_SCOUT_TRACING="",
         OPTIONS_SCOUT_CACHE_DB=str(appdata / "cache.sqlite"),
         OPTIONS_SCOUT_CHECKPOINT_DB=str(appdata / "checkpoints.sqlite"),
@@ -650,7 +659,55 @@ def start_app(port: int, *, live_market: bool) -> subprocess.Popen[bytes]:
     raise RuntimeError("Streamlit did not become healthy within 120 s")
 
 
+def warm_up(browser: Any, port: int, scenes: list[dict[str, Any]]) -> None:
+    """Run the cut's first screen once in a separate, unrecorded browser session, so the trend
+    store and the knowledge index are built before the camera rolls and the recorded screen shows
+    only the live model's own latency. (Bulk extraction on synthetic data is rule-based:
+    ``agent/deps.py::extraction_llm``.)"""
+    text = next(
+        (s["chat"] for sc in scenes for s in sc["steps"] if "chat" in s and "Show me" in s["chat"]),
+        None,
+    )
+    if text is None:
+        return
+    log("warm-up: one unrecorded screen so the trend store and index are built")
+    t0 = time.time()
+    ctx = browser.new_context(viewport={"width": VIEW_W, "height": VIEW_H})
+    page = ctx.new_page()
+    page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
+    page.get_by_role("tab", name="Scout").wait_for(timeout=180_000)
+    box = page.locator('textarea[data-testid="stChatInputTextArea"]').filter(visible=True).first
+    box.fill(text)
+    box.press("Enter")
+    state = "() => document.querySelector('[data-testid=stApp]')?.getAttribute('data-test-script-state')"
+    deadline = time.time() + 300
+    page.wait_for_timeout(1000)
+    quiet: float | None = None
+    while time.time() < deadline:
+        if page.evaluate(state) == "running":
+            quiet = None
+        elif quiet is None:
+            quiet = time.time()
+        elif time.time() - quiet >= 2.0:
+            break
+        page.wait_for_timeout(500)
+    else:
+        raise TimeoutError("warm-up screen still running after 300 s")
+    ctx.close()
+    log(f"warm-up done in {time.time() - t0:.0f} s")
+
+
 # ---------------------------------------------------------------------------------- assembly
+
+
+def test_count() -> str:
+    """The offline suite's passing count from the committed eval report, as "1,597"."""
+    rows = json.loads((ROOT / "evals" / "reports" / "latest.json").read_text())
+    row = next(r for r in rows if r["name"].startswith("Offline test suite"))
+    m = re.match(r"(\d+) passed", row["value"])
+    if m is None:
+        raise RuntimeError(f"no test count in the eval report: {row['value']!r}")
+    return f"{int(m.group(1)):,}"
 
 
 def load_slides(presenter: str, repo: str) -> dict[str, str]:
@@ -671,6 +728,7 @@ def load_slides(presenter: str, repo: str) -> dict[str, str]:
     for path in sorted((HERE / "slides").glob("*.html")):
         html = path.read_text().replace("{{BASE_CSS}}", base)
         html = html.replace("{{PRESENTER}}", presenter).replace("{{REPO}}", repo)
+        html = html.replace("{{TESTS}}", test_count())
         html = html.replace("{{DATA_JSON}}", json.dumps(result))
         slides[path.stem] = html
     return slides
@@ -785,11 +843,13 @@ def record(cut: str, args: argparse.Namespace, voice: Voice, slides: dict[str, s
     # a test run (--only or --no-tts) never overwrites the real cut
     name = cut + ("-test" if (args.only or args.no_tts) else "")
     port = free_port()
-    app = start_app(port, live_market=args.live_market)
+    app = start_app(port, live_market=args.live_market, live_llm=args.live_llm)
     silent = OUT / f"{name}.silent.mp4"
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=not args.headed)
+            if args.live_llm:
+                warm_up(browser, port, scenes)
             ctx = browser.new_context(
                 viewport={"width": VIEW_W, "height": VIEW_H},
                 device_scale_factor=SCALE,
@@ -883,6 +943,11 @@ def main() -> int:
         "--live-market",
         action="store_true",
         help="live MarketData scene with MARKETDATA_TOKEN from .env (spends MarketData credits)",
+    )
+    ap.add_argument(
+        "--live-llm",
+        action="store_true",
+        help="the live model writes the replies (OPENROUTER_API_KEY from .env; spends LLM credits)",
     )
     ap.add_argument(
         "--max-chars",

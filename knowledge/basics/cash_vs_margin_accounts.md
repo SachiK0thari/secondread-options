@@ -28,7 +28,7 @@ In a cash account a short put must be **cash-secured**: the broker holds strike 
 
 Margin interest is a steady cost that continues in flat markets. A margin call in a falling market forces sales at the worst moment, and a broker can raise maintenance requirements with little notice, particularly on volatile stocks. In a cash account the risks are different: assignment with unsettled funds, or a short put whose collateral has been quietly consumed by another purchase, can produce violations and restrictions. Neither account type changes the fact that a put writer can lose the full strike value if the stock goes to zero.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab asks for the account type because the arithmetic depends on it. For a cash account the Candidates tab reports **return on collateral** using the full cash-secured amount; for a margin account it adds **return on margin** using the Reg T and FINRA requirement, and the Portfolio & Risk tab applies a **max margin usage** constraint ({{risk.conservative.max_margin_usage}}, {{risk.balanced.max_margin_usage}} or {{risk.aggressive.max_margin_usage}} of buying power by profile). "Cash-secured" in the Scout chat means the full purchase price is treated as tied up. The Tax & Accounts page in Learn covers account types in more depth.
 

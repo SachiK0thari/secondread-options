@@ -39,7 +39,7 @@ The curated "good-to-own" list in `config/quality_universe.yaml` contains large 
 
 Large-cap is not a synonym for safe. Several companies once among the largest in the world have lost most of their value or disappeared. Large caps also move together in a market sell-off, so a portfolio of ten of them is still exposed to the whole market falling at once. And the gate is backward-looking: a company passes on yesterday's volatility, not tomorrow's news.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Quality Screen tab lists each universe ticker with its gate results; the `mega_cap` and `large_cap` tags from the universe file appear in the ticker details. The Setup tab lets a user add their own ticker, which must still pass the same deterministic gate before the Candidates tab will show it. When the Scout chat is asked why a small company is missing from the screen, it cites this document and the gate thresholds.
 

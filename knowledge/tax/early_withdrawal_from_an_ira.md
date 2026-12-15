@@ -34,7 +34,7 @@ An IRA rewards time. Deferred or tax-free compounding over decades is the point;
 
 Taking a distribution to cover an assigned put, or to meet a margin call in another account, converts a market problem into a tax problem. Missing the 60-day deadline on an attempted rollover turns the whole amount into a distribution. Misreading the Roth five-year rule can make earnings taxable that the owner believed were free. In every case the broker will report the distribution on Form 1099-R and the IRS will see it.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Goals tab does not know which account funds a goal, so it does not set IRA balances aside for a goal whose target date falls before the user reaches 59 1/2. A reader planning a near-term goal should leave IRA money out of the starting balance they enter, for the reasons above. The app never estimates the tax itself.
 

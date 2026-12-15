@@ -32,7 +32,7 @@ The usual advice to roll a LEAPS approaching the window in which time decay acce
 
 The common errors are treating a roll as tax-neutral, assuming the LEAPS holding period transfers to shares on exercise, and exercising without the cash to pay for the shares, which in a margin account creates a loan and in a cash account can fail. There is also a straddle angle: if the LEAPS is the long leg of a poor man's covered call, section 1092 may defer losses and eliminates the holding period of a LEAPS not yet long-term. The clock begins again only when no short call is open, and each new short call wipes it again, so the thirteen-month example above holds only for a LEAPS with no short call against it; see *Qualified covered calls and the straddle rules*.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The app does not track held LEAPS, so it shows no roll warning for a position you hold; the LEAPS rule page describes the 240-day guidance as education only. The Compliance agent requires any Scout chat answer that touches on exercising or selling to include the tax disclaimer and a pointer to this document rather than a recommendation.
 

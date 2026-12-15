@@ -37,7 +37,7 @@ The return assumption does most of the work in the long rows: at a 3% real retur
 
 A savings rate measured against gross income overstates what is saved once taxes are paid; the Bogleheads wiki notes that the definition must be consistent between the saving and the spending side. A high rate reached by deferring maintenance, insurance or an emergency fund is borrowed from the future rather than saved. And a savings rate feeding an options portfolio inherits the risks of that portfolio: contributions sized against a premium yield are sized against a number that falls in calm markets and is tested in falling ones.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The FIRE card on the Goals tab computes the savings rate from the income and expenses the user enters and shows it beside the FIRE number and the years to independence at the profile's assumed return, using the same `savings_rate` and `years_to_fi` functions as the table above. Changing the variant selector moves the target lines on the projection chart; changing the monthly contribution moves the path. The card labels the years figure with the word "would" and the return it assumes, as the Compliance agent requires, and shows the stress path alongside the base path.
 

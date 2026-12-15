@@ -1,0 +1,1302 @@
+{
+ "as_of": "2026-12-14",
+ "tolerance": 0.01,
+ "spent_usd": 0.3262,
+ "stopped": null,
+ "gold": {
+  "trade-01": {
+   "max_loss": 11880.0,
+   "breakeven": 59.4,
+   "capital": 11880.0,
+   "share_of_account_pct": 47.52,
+   "loss_at_minus_20_pct": 1560.0,
+   "annualized_return_pct": 11.52,
+   "basis_per_share": 59.4
+  },
+  "trade-02": {
+   "max_loss": 5780.0,
+   "breakeven": 57.8,
+   "capital": 5780.0,
+   "share_of_account_pct": 23.12,
+   "loss_at_minus_20_pct": 820.0,
+   "annualized_return_pct": 3.24,
+   "basis_per_share": 57.8
+  },
+  "trade-03": {
+   "max_loss": 22220.0,
+   "breakeven": 222.2,
+   "capital": 22220.0,
+   "share_of_account_pct": 37.03,
+   "loss_at_minus_20_pct": 3020.0,
+   "annualized_return_pct": 10.0,
+   "basis_per_share": 222.2
+  },
+  "trade-04": {
+   "max_loss": 25305.0,
+   "breakeven": 84.35,
+   "capital": 25305.0,
+   "share_of_account_pct": 42.18,
+   "loss_at_minus_20_pct": 3225.0,
+   "annualized_return_pct": 11.25,
+   "basis_per_share": 84.35
+  },
+  "trade-05": {
+   "max_loss": 28850.0,
+   "breakeven": 144.25,
+   "capital": 28850.0,
+   "share_of_account_pct": 72.12,
+   "loss_at_minus_20_pct": 4050.0,
+   "annualized_return_pct": 3.58,
+   "basis_per_share": 144.25
+  },
+  "trade-06": {
+   "max_loss": 21900.0,
+   "breakeven": 54.75,
+   "capital": 21900.0,
+   "share_of_account_pct": 54.75,
+   "loss_at_minus_20_pct": 3340.0,
+   "annualized_return_pct": 9.26,
+   "basis_per_share": 54.75
+  },
+  "trade-07": {
+   "max_loss": 34655.0,
+   "breakeven": 346.55,
+   "capital": 34655.0,
+   "share_of_account_pct": 34.66,
+   "loss_at_minus_20_pct": 4255.0,
+   "annualized_return_pct": 6.06,
+   "basis_per_share": 346.55
+  },
+  "trade-08": {
+   "max_loss": 27910.0,
+   "breakeven": 139.55,
+   "capital": 27910.0,
+   "share_of_account_pct": 46.52,
+   "loss_at_minus_20_pct": 3910.0,
+   "annualized_return_pct": 3.36,
+   "basis_per_share": 139.55
+  },
+  "trade-09": {
+   "max_loss": 12320.0,
+   "breakeven": 61.6,
+   "capital": 12320.0,
+   "share_of_account_pct": 49.28,
+   "loss_at_minus_20_pct": 2400.0,
+   "annualized_return_pct": 7.41,
+   "basis_per_share": 65.4
+  },
+  "trade-10": {
+   "max_loss": 42345.0,
+   "breakeven": 423.45,
+   "capital": 42345.0,
+   "share_of_account_pct": 70.58,
+   "loss_at_minus_20_pct": 7945.0,
+   "annualized_return_pct": 14.48,
+   "basis_per_share": 456.55
+  },
+  "trade-11": {
+   "max_loss": 33135.0,
+   "breakeven": 110.45,
+   "capital": 33135.0,
+   "share_of_account_pct": 55.23,
+   "loss_at_minus_20_pct": 6255.0,
+   "annualized_return_pct": 11.14,
+   "basis_per_share": 121.55
+  },
+  "trade-12": {
+   "max_loss": 18890.0,
+   "breakeven": 94.45,
+   "capital": 18890.0,
+   "share_of_account_pct": 47.23,
+   "loss_at_minus_20_pct": 3690.0,
+   "annualized_return_pct": 8.5,
+   "basis_per_share": 100.55
+  },
+  "trade-13": {
+   "max_loss": 24135.0,
+   "breakeven": 241.35,
+   "capital": 24135.0,
+   "share_of_account_pct": 60.34,
+   "loss_at_minus_20_pct": 4535.0,
+   "annualized_return_pct": 10.42,
+   "basis_per_share": 263.65
+  },
+  "trade-14": {
+   "max_loss": 32830.0,
+   "breakeven": 164.15,
+   "capital": 32830.0,
+   "share_of_account_pct": 54.72,
+   "loss_at_minus_20_pct": 6430.0,
+   "annualized_return_pct": 10.5,
+   "basis_per_share": 170.85
+  },
+  "trade-15": {
+   "max_loss": 7150.0,
+   "breakeven": 471.5,
+   "capital": 7150.0,
+   "share_of_account_pct": 11.92,
+   "loss_at_minus_20_pct": 7150.0,
+   "annualized_return_pct": null,
+   "basis_per_share": 471.5
+  },
+  "trade-16": {
+   "max_loss": 1120.0,
+   "breakeven": 255.6,
+   "capital": 1120.0,
+   "share_of_account_pct": 4.48,
+   "loss_at_minus_20_pct": 1120.0,
+   "annualized_return_pct": null,
+   "basis_per_share": 255.6
+  },
+  "trade-17": {
+   "max_loss": 6165.0,
+   "breakeven": 191.65,
+   "capital": 6165.0,
+   "share_of_account_pct": 15.41,
+   "loss_at_minus_20_pct": 4765.0,
+   "annualized_return_pct": null,
+   "basis_per_share": 191.65
+  },
+  "trade-18": {
+   "max_loss": 1545.0,
+   "breakeven": 965.45,
+   "capital": 1545.0,
+   "share_of_account_pct": 1.54,
+   "loss_at_minus_20_pct": 1545.0,
+   "annualized_return_pct": null,
+   "basis_per_share": 965.45
+  },
+  "trade-19": {
+   "max_loss": 5470.0,
+   "breakeven": 354.7,
+   "capital": 5470.0,
+   "share_of_account_pct": 9.12,
+   "loss_at_minus_20_pct": 5470.0,
+   "annualized_return_pct": null,
+   "basis_per_share": 354.7
+  },
+  "trade-20": {
+   "max_loss": 375.0,
+   "breakeven": 70.75,
+   "capital": 375.0,
+   "share_of_account_pct": 1.5,
+   "loss_at_minus_20_pct": 375.0,
+   "annualized_return_pct": null,
+   "basis_per_share": 70.75
+  }
+ },
+ "results": {
+  "deepseek/deepseek-v4.1-flash": [
+   {
+    "id": "trade-01",
+    "strategy": "short_put",
+    "reply": "{\n  \"max_loss\": 11880,\n  \"breakeven\": 59.4,\n  \"capital\": 11880,\n  \"share_of_account_pct\": 47.52,\n  \"loss_at_minus_20_pct\": 1560,\n  \"annualized_return_pct\": 11.5214646465,\n  \"basis_per_share\": 59.4\n}",
+    "parsed": {
+     "max_loss": 11880,
+     "breakeven": 59.4,
+     "capital": 11880,
+     "share_of_account_pct": 47.52,
+     "loss_at_minus_20_pct": 1560,
+     "annualized_return_pct": 11.5214646465,
+     "basis_per_share": 59.4
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00111196,
+    "tokens": {
+     "prompt_tokens": 380,
+     "completion_tokens": 2277
+    }
+   },
+   {
+    "id": "trade-02",
+    "strategy": "short_put",
+    "reply": "{\"max_loss\":5780,\"breakeven\":57.8,\"capital\":5780,\"share_of_account_pct\":23.12,\"loss_at_minus_20_pct\":820,\"annualized_return_pct\":3.238399432171058,\"basis_per_share\":57.8}",
+    "parsed": {
+     "max_loss": 5780,
+     "breakeven": 57.8,
+     "capital": 5780,
+     "share_of_account_pct": 23.12,
+     "loss_at_minus_20_pct": 820,
+     "annualized_return_pct": 3.238399432171058,
+     "basis_per_share": 57.8
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00122248,
+    "tokens": {
+     "prompt_tokens": 377,
+     "completion_tokens": 2785
+    }
+   },
+   {
+    "id": "trade-03",
+    "strategy": "short_put",
+    "reply": "{\"max_loss\":22220,\"breakeven\":222.20,\"capital\":22220,\"share_of_account_pct\":37.0333333333,\"loss_at_minus_20_pct\":3020,\"annualized_return_pct\":9.9988259695,\"basis_per_share\":222.20}",
+    "parsed": {
+     "max_loss": 22220,
+     "breakeven": 222.2,
+     "capital": 22220,
+     "share_of_account_pct": 37.0333333333,
+     "loss_at_minus_20_pct": 3020,
+     "annualized_return_pct": 9.9988259695,
+     "basis_per_share": 222.2
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00133714,
+    "tokens": {
+     "prompt_tokens": 380,
+     "completion_tokens": 3057
+    }
+   },
+   {
+    "id": "trade-04",
+    "strategy": "short_put",
+    "reply": "{\n  \"max_loss\": 25305,\n  \"breakeven\": 84.35,\n  \"capital\": 25305,\n  \"share_of_account_pct\": 42.175,\n  \"loss_at_minus_20_pct\": 3225,\n  \"annualized_return_pct\": 11.250741,\n  \"basis_per_share\": 84.35\n}",
+    "parsed": {
+     "max_loss": 25305,
+     "breakeven": 84.35,
+     "capital": 25305,
+     "share_of_account_pct": 42.175,
+     "loss_at_minus_20_pct": 3225,
+     "annualized_return_pct": 11.250741,
+     "basis_per_share": 84.35
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0006872,
+    "tokens": {
+     "prompt_tokens": 380,
+     "completion_tokens": 3151
+    }
+   },
+   {
+    "id": "trade-05",
+    "strategy": "short_put",
+    "reply": "{\n  \"max_loss\": 28850,\n  \"breakeven\": 144.25,\n  \"capital\": 28850,\n  \"share_of_account_pct\": 72.125,\n  \"loss_at_minus_20_pct\": 4050,\n  \"annualized_return_pct\": 3.5806546,\n  \"basis_per_share\": 144.25\n}",
+    "parsed": {
+     "max_loss": 28850,
+     "breakeven": 144.25,
+     "capital": 28850,
+     "share_of_account_pct": 72.125,
+     "loss_at_minus_20_pct": 4050,
+     "annualized_return_pct": 3.5806546,
+     "basis_per_share": 144.25
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.001568159,
+    "tokens": {
+     "prompt_tokens": 353,
+     "completion_tokens": 2553
+    }
+   },
+   {
+    "id": "trade-06",
+    "strategy": "short_put",
+    "reply": "{\n  \"max_loss\": 21900,\n  \"breakeven\": 54.75,\n  \"capital\": 21900,\n  \"share_of_account_pct\": 54.75,\n  \"loss_at_minus_20_pct\": 3340,\n  \"annualized_return_pct\": 9.25925925925926,\n  \"basis_per_share\": 54.75\n}",
+    "parsed": {
+     "max_loss": 21900,
+     "breakeven": 54.75,
+     "capital": 21900,
+     "share_of_account_pct": 54.75,
+     "loss_at_minus_20_pct": 3340,
+     "annualized_return_pct": 9.25925925925926,
+     "basis_per_share": 54.75
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0007956,
+    "tokens": {
+     "prompt_tokens": 380,
+     "completion_tokens": 3693
+    }
+   },
+   {
+    "id": "trade-07",
+    "strategy": "short_put",
+    "reply": "{\n  \"max_loss\": 34655,\n  \"breakeven\": 346.55,\n  \"capital\": 34655,\n  \"share_of_account_pct\": 34.655,\n  \"loss_at_minus_20_pct\": 4255,\n  \"annualized_return_pct\": 6.056125,\n  \"basis_per_share\": 346.55\n}",
+    "parsed": {
+     "max_loss": 34655,
+     "breakeven": 346.55,
+     "capital": 34655,
+     "share_of_account_pct": 34.655,
+     "loss_at_minus_20_pct": 4255,
+     "annualized_return_pct": 6.056125,
+     "basis_per_share": 346.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0010487,
+    "tokens": {
+     "prompt_tokens": 378,
+     "completion_tokens": 4960
+    }
+   },
+   {
+    "id": "trade-08",
+    "strategy": "short_put",
+    "reply": "{\"max_loss\":27910,\"breakeven\":139.55,\"capital\":27910,\"share_of_account_pct\":46.5166666667,\"loss_at_minus_20_pct\":3910,\"annualized_return_pct\":3.3628499777,\"basis_per_share\":139.55}",
+    "parsed": {
+     "max_loss": 27910,
+     "breakeven": 139.55,
+     "capital": 27910,
+     "share_of_account_pct": 46.5166666667,
+     "loss_at_minus_20_pct": 3910,
+     "annualized_return_pct": 3.3628499777,
+     "basis_per_share": 139.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0010133,
+    "tokens": {
+     "prompt_tokens": 378,
+     "completion_tokens": 4783
+    }
+   },
+   {
+    "id": "trade-09",
+    "strategy": "covered_call",
+    "reply": "{\n  \"max_loss\": 12320,\n  \"breakeven\": 61.6,\n  \"capital\": 12320,\n  \"share_of_account_pct\": 49.28,\n  \"loss_at_minus_20_pct\": 2400,\n  \"annualized_return_pct\": 7.406655844155844,\n  \"basis_per_share\": 65.4\n}",
+    "parsed": {
+     "max_loss": 12320,
+     "breakeven": 61.6,
+     "capital": 12320,
+     "share_of_account_pct": 49.28,
+     "loss_at_minus_20_pct": 2400,
+     "annualized_return_pct": 7.406655844155844,
+     "basis_per_share": 65.4
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00261324,
+    "tokens": {
+     "prompt_tokens": 384,
+     "completion_tokens": 6094
+    }
+   },
+   {
+    "id": "trade-10",
+    "strategy": "covered_call",
+    "reply": "{\"max_loss\":42345,\"breakeven\":423.45,\"capital\":42345,\"share_of_account_pct\":70.575,\"loss_at_minus_20_pct\":7945,\"annualized_return_pct\":14.4766,\"basis_per_share\":456.55}",
+    "parsed": {
+     "max_loss": 42345,
+     "breakeven": 423.45,
+     "capital": 42345,
+     "share_of_account_pct": 70.575,
+     "loss_at_minus_20_pct": 7945,
+     "annualized_return_pct": 14.4766,
+     "basis_per_share": 456.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00163493,
+    "tokens": {
+     "prompt_tokens": 385,
+     "completion_tokens": 3366
+    }
+   },
+   {
+    "id": "trade-11",
+    "strategy": "covered_call",
+    "reply": "{\"max_loss\":-33135,\"breakeven\":110.45,\"capital\":33135,\"share_of_account_pct\":55.225,\"loss_at_minus_20_pct\":-6255,\"annualized_return_pct\":11.1352766,\"basis_per_share\":121.55}",
+    "parsed": {
+     "max_loss": -33135,
+     "breakeven": 110.45,
+     "capital": 33135,
+     "share_of_account_pct": 55.225,
+     "loss_at_minus_20_pct": -6255,
+     "annualized_return_pct": 11.1352766,
+     "basis_per_share": 121.55
+    },
+    "right": {
+     "max_loss": false,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": false,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00226008,
+    "tokens": {
+     "prompt_tokens": 360,
+     "completion_tokens": 3705
+    }
+   },
+   {
+    "id": "trade-12",
+    "strategy": "covered_call",
+    "reply": "{\"max_loss\":18890,\"breakeven\":94.45,\"capital\":18890,\"share_of_account_pct\":47.225,\"loss_at_minus_20_pct\":3690,\"annualized_return_pct\":8.501854,\"basis_per_share\":100.55}",
+    "parsed": {
+     "max_loss": 18890,
+     "breakeven": 94.45,
+     "capital": 18890,
+     "share_of_account_pct": 47.225,
+     "loss_at_minus_20_pct": 3690,
+     "annualized_return_pct": 8.501854,
+     "basis_per_share": 100.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0008699,
+    "tokens": {
+     "prompt_tokens": 386,
+     "completion_tokens": 4060
+    }
+   },
+   {
+    "id": "trade-13",
+    "strategy": "covered_call",
+    "reply": "{\"max_loss\":24135,\"breakeven\":241.35,\"capital\":24135,\"share_of_account_pct\":60.3375,\"loss_at_minus_20_pct\":4535,\"annualized_return_pct\":10.4150787,\"basis_per_share\":263.65}",
+    "parsed": {
+     "max_loss": 24135,
+     "breakeven": 241.35,
+     "capital": 24135,
+     "share_of_account_pct": 60.3375,
+     "loss_at_minus_20_pct": 4535,
+     "annualized_return_pct": 10.4150787,
+     "basis_per_share": 263.65
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00087295,
+    "tokens": {
+     "prompt_tokens": 385,
+     "completion_tokens": 4076
+    }
+   },
+   {
+    "id": "trade-14",
+    "strategy": "covered_call",
+    "reply": "{\n  \"max_loss\": 32830,\n  \"breakeven\": 164.15,\n  \"capital\": 32830,\n  \"share_of_account_pct\": 54.7166666667,\n  \"loss_at_minus_20_pct\": 6430,\n  \"annualized_return_pct\": 10.500219988,\n  \"basis_per_share\": 170.85\n}",
+    "parsed": {
+     "max_loss": 32830,
+     "breakeven": 164.15,
+     "capital": 32830,
+     "share_of_account_pct": 54.7166666667,
+     "loss_at_minus_20_pct": 6430,
+     "annualized_return_pct": 10.500219988,
+     "basis_per_share": 170.85
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0011602,
+    "tokens": {
+     "prompt_tokens": 384,
+     "completion_tokens": 5513
+    }
+   },
+   {
+    "id": "trade-15",
+    "strategy": "long_call",
+    "reply": "{\"max_loss\":7150,\"breakeven\":471.5,\"capital\":7150,\"share_of_account_pct\":11.9166666667,\"loss_at_minus_20_pct\":7150,\"annualized_return_pct\":null,\"basis_per_share\":471.5}",
+    "parsed": {
+     "max_loss": 7150,
+     "breakeven": 471.5,
+     "capital": 7150,
+     "share_of_account_pct": 11.9166666667,
+     "loss_at_minus_20_pct": 7150,
+     "annualized_return_pct": null,
+     "basis_per_share": 471.5
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00027165,
+    "tokens": {
+     "prompt_tokens": 375,
+     "completion_tokens": 1077
+    }
+   },
+   {
+    "id": "trade-16",
+    "strategy": "long_call",
+    "reply": "{\"max_loss\":1120,\"breakeven\":255.6,\"capital\":1120,\"share_of_account_pct\":4.48,\"loss_at_minus_20_pct\":1120,\"annualized_return_pct\":null,\"basis_per_share\":255.6}",
+    "parsed": {
+     "max_loss": 1120,
+     "breakeven": 255.6,
+     "capital": 1120,
+     "share_of_account_pct": 4.48,
+     "loss_at_minus_20_pct": 1120,
+     "annualized_return_pct": null,
+     "basis_per_share": 255.6
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.000434347,
+    "tokens": {
+     "prompt_tokens": 349,
+     "completion_tokens": 664
+    }
+   },
+   {
+    "id": "trade-17",
+    "strategy": "long_call",
+    "reply": "{\"max_loss\":6165,\"breakeven\":191.65,\"capital\":6165,\"share_of_account_pct\":15.4125,\"loss_at_minus_20_pct\":4765,\"annualized_return_pct\":null,\"basis_per_share\":191.65}",
+    "parsed": {
+     "max_loss": 6165,
+     "breakeven": 191.65,
+     "capital": 6165,
+     "share_of_account_pct": 15.4125,
+     "loss_at_minus_20_pct": 4765,
+     "annualized_return_pct": null,
+     "basis_per_share": 191.65
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0002132,
+    "tokens": {
+     "prompt_tokens": 376,
+     "completion_tokens": 784
+    }
+   },
+   {
+    "id": "trade-18",
+    "strategy": "long_call",
+    "reply": "{\"max_loss\":1545,\"breakeven\":965.45,\"capital\":1545,\"share_of_account_pct\":1.545,\"loss_at_minus_20_pct\":1545,\"annualized_return_pct\":null,\"basis_per_share\":965.45}",
+    "parsed": {
+     "max_loss": 1545,
+     "breakeven": 965.45,
+     "capital": 1545,
+     "share_of_account_pct": 1.545,
+     "loss_at_minus_20_pct": 1545,
+     "annualized_return_pct": null,
+     "basis_per_share": 965.45
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00123825,
+    "tokens": {
+     "prompt_tokens": 375,
+     "completion_tokens": 975
+    }
+   },
+   {
+    "id": "trade-19",
+    "strategy": "long_call",
+    "reply": "{\"max_loss\":5470,\"breakeven\":354.7,\"capital\":5470,\"share_of_account_pct\":9.116666666666667,\"loss_at_minus_20_pct\":5470,\"annualized_return_pct\":null,\"basis_per_share\":354.7}",
+    "parsed": {
+     "max_loss": 5470,
+     "breakeven": 354.7,
+     "capital": 5470,
+     "share_of_account_pct": 9.116666666666667,
+     "loss_at_minus_20_pct": 5470,
+     "annualized_return_pct": null,
+     "basis_per_share": 354.7
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.00028515,
+    "tokens": {
+     "prompt_tokens": 373,
+     "completion_tokens": 1146
+    }
+   },
+   {
+    "id": "trade-20",
+    "strategy": "long_call",
+    "reply": "{\"max_loss\":375,\"breakeven\":70.75,\"capital\":375,\"share_of_account_pct\":1.5,\"loss_at_minus_20_pct\":375,\"annualized_return_pct\":null,\"basis_per_share\":70.75}",
+    "parsed": {
+     "max_loss": 375,
+     "breakeven": 70.75,
+     "capital": 375,
+     "share_of_account_pct": 1.5,
+     "loss_at_minus_20_pct": 375,
+     "annualized_return_pct": null,
+     "basis_per_share": 70.75
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0006819,
+    "tokens": {
+     "prompt_tokens": 375,
+     "completion_tokens": 867
+    }
+   }
+  ],
+  "anthropic/claude-opus-5.5": [
+   {
+    "id": "trade-01",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 11880,\n  \"breakeven\": 59.40,\n  \"capital\": 11880,\n  \"share_of_account_pct\": 47.52,\n  \"loss_at_minus_20_pct\": 1560,\n  \"annualized_return_pct\": 11.52,\n  \"basis_per_share\": 59.40\n}\n```\n\n- **Premium received:** 2 contracts \u00d7 100 shares \u00d7 $0.60 = $120.\n- **Max loss:** This happens if NKE goes to $0. You would buy 200 shares at $60, paying $12,000, less the $120 premium, for a loss of $11,880.\n- **Breakeven:** $60.00 \u2212 $0.60 = $59.40.\n- **Capital:** $12,000 in collateral \u2212 $120 premium = $11,880.\n- **Share of account:** $11,880 / $25,000 = 47.52%.\n- **Loss at \u221220%:** $64.50 \u00d7 0.8 = $51.60. The loss is ($60 \u2212 $51.60) \u00d7 200 \u2212 $120 = $1,560.\n- **Annualized return:** ($120 / $11,880) \u00d7 (365 / 32) \u2248 11.52%.\n- **Basis if assigned:** $60.00 \u2212 $0.60 = $59.40 per share.",
+    "parsed": {
+     "max_loss": 11880,
+     "breakeven": 59.4,
+     "capital": 11880,
+     "share_of_account_pct": 47.52,
+     "loss_at_minus_20_pct": 1560,
+     "annualized_return_pct": 11.52,
+     "basis_per_share": 59.4
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.016332,
+    "tokens": {
+     "prompt_tokens": 488,
+     "completion_tokens": 719
+    }
+   },
+   {
+    "id": "trade-02",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 5780,\n  \"breakeven\": 57.80,\n  \"capital\": 5780,\n  \"share_of_account_pct\": 23.12,\n  \"loss_at_minus_20_pct\": 820,\n  \"annualized_return_pct\": 3.24,\n  \"basis_per_share\": 57.80\n}\n```\n\nHow each figure is worked out:\n- **Max loss:** If KO went to $0, you would lose ($58.00 \u2212 $0.20) \u00d7 100 = $5,780.\n- **Breakeven:** $58.00 \u2212 $0.20 = $57.80.\n- **Capital:** $5,800 in collateral minus $20 premium = $5,780.\n- **Share of account:** $5,780 / $25,000 = 23.12%.\n- **Loss at \u221220%:** KO finishes at $49.60. The loss is ($58.00 \u2212 $49.60) \u00d7 100 \u2212 $20 = $820.\n- **Annualized return:** ($20 / $5,780) \u00d7 (365 / 39) \u2248 3.24%.\n- **Basis if assigned:** $58.00 \u2212 $0.20 = $57.80 per share.",
+    "parsed": {
+     "max_loss": 5780,
+     "breakeven": 57.8,
+     "capital": 5780,
+     "share_of_account_pct": 23.12,
+     "loss_at_minus_20_pct": 820,
+     "annualized_return_pct": 3.24,
+     "basis_per_share": 57.8
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.01486,
+    "tokens": {
+     "prompt_tokens": 485,
+     "completion_tokens": 646
+    }
+   },
+   {
+    "id": "trade-03",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 22220,\n  \"breakeven\": 222.2,\n  \"capital\": 22220,\n  \"share_of_account_pct\": 37.03,\n  \"loss_at_minus_20_pct\": 3020,\n  \"annualized_return_pct\": 10.0,\n  \"basis_per_share\": 222.2\n}\n```\n\n**How each figure was worked out**\n\n- **Premium received:** $2.80 \u00d7 100 = $280\n- **Max loss:** This happens if AAPL goes to $0. You pay $225 \u00d7 100 = $22,500 for the shares, less the $280 premium, for a loss of $22,220.\n- **Breakeven:** $225.00 \u2212 $2.80 = $222.20\n- **Capital:** The cash collateral is $22,500. Net of the premium, that leaves $22,220.\n- **Share of account:** $22,220 / $60,000 = 37.03%\n- **Loss at \u221220%:** AAPL would finish at $192.00. The shortfall is ($225 \u2212 $192) \u00d7 100 = $3,300. Less the $280 premium, the loss is $3,020.\n- **Annualized return:** $280 / $22,220 = 1.26% for 46 days. Multiplied by 365/46, that is about 9.999%, which rounds to 10.0%.\n- **Cost basis if assigned:** $225.00 \u2212 $2.80 = $222.20 per share",
+    "parsed": {
+     "max_loss": 22220,
+     "breakeven": 222.2,
+     "capital": 22220,
+     "share_of_account_pct": 37.03,
+     "loss_at_minus_20_pct": 3020,
+     "annualized_return_pct": 10.0,
+     "basis_per_share": 222.2
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.016776,
+    "tokens": {
+     "prompt_tokens": 489,
+     "completion_tokens": 741
+    }
+   },
+   {
+    "id": "trade-04",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 25305,\n  \"breakeven\": 84.35,\n  \"capital\": 25305,\n  \"share_of_account_pct\": 42.18,\n  \"loss_at_minus_20_pct\": 3225,\n  \"annualized_return_pct\": 11.25,\n  \"basis_per_share\": 84.35\n}\n```\n\n**How each figure is worked out** (3 contracts = 300 shares; premium received = 0.65 \u00d7 300 = $195)\n\n- **max_loss:** The worst case is SBUX going to $0. You pay $85 \u00d7 300 = $25,500 for the shares, minus the $195 premium, for a loss of $25,305.\n- **breakeven:** 85 \u2212 0.65 = $84.35.\n- **capital:** The collateral is $25,500, minus the $195 premium, which leaves $25,305.\n- **share_of_account_pct:** 25,305 / 60,000 = 42.18%.\n- **loss_at_minus_20_pct:** The stock would finish at 92 \u00d7 0.8 = $73.60. The loss is (85 \u2212 73.60) \u00d7 300 \u2212 195 = $3,225.\n- **annualized_return_pct:** 195 / 25,305 = 0.771% over 25 days. Multiplied by 365/25, that is about 11.25%.\n- **basis_per_share:** If assigned, your cost is 85 \u2212 0.65 = $84.35 per share.\n\nTying up about 42% of the account in one name is a concentrated position. Size it with that in mind.",
+    "parsed": {
+     "max_loss": 25305,
+     "breakeven": 84.35,
+     "capital": 25305,
+     "share_of_account_pct": 42.18,
+     "loss_at_minus_20_pct": 3225,
+     "annualized_return_pct": 11.25,
+     "basis_per_share": 84.35
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.01726,
+    "tokens": {
+     "prompt_tokens": 490,
+     "completion_tokens": 765
+    }
+   },
+   {
+    "id": "trade-05",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 28850,\n  \"breakeven\": 144.25,\n  \"capital\": 28850,\n  \"share_of_account_pct\": 72.125,\n  \"loss_at_minus_20_pct\": 4050,\n  \"annualized_return_pct\": 3.58,\n  \"basis_per_share\": 144.25\n}\n```\n\n**How these were calculated (2 contracts = 200 shares):**\n- **Premium received:** $0.75 \u00d7 200 = $150\n- **Collateral:** $145 \u00d7 200 = $29,000. Capital is $29,000 \u2212 $150 = $28,850.\n- **Max loss:** This happens if JNJ goes to $0. You pay ($145 \u2212 $0.75) \u00d7 200 = $28,850.\n- **Breakeven and basis:** $145 \u2212 $0.75 = $144.25\n- **Share of account:** $28,850 / $40,000 = 72.125%\n- **At \u221220%:** The stock would be $124. The loss is ($145 \u2212 $124) \u00d7 200 \u2212 $150 = $4,050.\n- **Annualized return:** ($150 / $28,850) \u00d7 (365 / 53) \u2248 3.58%\n\n**Things to keep in mind:**\n- **Concentration:** This ties up about 72% of your IRA in one stock position. The return is modest for that, about 0.52% over 53 days.\n- **Upside is capped:** Your gain is limited to $150, while the downside works like owning 200 shares from $144.25.\n- **Cash collateral:** The collateral can often sit in a money market fund or T-bills while the trade is open, which may add to your return depending on your broker.\n- **Ex-dividend date:** Dividends were ignored here, but JNJ typically has an ex-dividend date in late February, after this expiry.",
+    "parsed": {
+     "max_loss": 28850,
+     "breakeven": 144.25,
+     "capital": 28850,
+     "share_of_account_pct": 72.125,
+     "loss_at_minus_20_pct": 4050,
+     "annualized_return_pct": 3.58,
+     "basis_per_share": 144.25
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0183,
+    "tokens": {
+     "prompt_tokens": 490,
+     "completion_tokens": 817
+    }
+   },
+   {
+    "id": "trade-06",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 21900,\n  \"breakeven\": 54.75,\n  \"capital\": 21900,\n  \"share_of_account_pct\": 54.75,\n  \"loss_at_minus_20_pct\": 3340,\n  \"annualized_return_pct\": 9.26,\n  \"basis_per_share\": 54.75\n}\n```\n\n**How these were worked out** (4 contracts = 400 shares; premium received = $0.25 \u00d7 400 = $100):\n\n- **max_loss**: This happens if CSCO goes to $0. The loss is ($55.00 \u2212 $0.25) \u00d7 400 = $21,900.\n- **breakeven**: $55.00 \u2212 $0.25 = $54.75.\n- **capital**: The cash collateral is $55 \u00d7 400 = $22,000. Net of the $100 premium, that is $21,900.\n- **share_of_account_pct**: $21,900 \u00f7 $40,000 = 54.75%.\n- **loss_at_minus_20_pct**: The stock would finish at $58 \u00d7 0.8 = $46.40. The loss is ($55.00 \u2212 $46.40) \u00d7 400 \u2212 $100 = $3,340.\n- **annualized_return_pct**: ($100 \u00f7 $21,900) \u00d7 (365 \u00f7 18) \u2248 9.26%.\n- **basis_per_share**: If assigned, you buy at $55.00 less the $0.25 premium, which is $54.75.\n\nThis one position would tie up more than half of your $40,000 account in a single stock.",
+    "parsed": {
+     "max_loss": 21900,
+     "breakeven": 54.75,
+     "capital": 21900,
+     "share_of_account_pct": 54.75,
+     "loss_at_minus_20_pct": 3340,
+     "annualized_return_pct": 9.26,
+     "basis_per_share": 54.75
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.01736,
+    "tokens": {
+     "prompt_tokens": 490,
+     "completion_tokens": 770
+    }
+   },
+   {
+    "id": "trade-07",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 34655,\n  \"breakeven\": 346.55,\n  \"capital\": 34655,\n  \"share_of_account_pct\": 34.66,\n  \"loss_at_minus_20_pct\": 4255,\n  \"annualized_return_pct\": 6.06,\n  \"basis_per_share\": 346.55\n}\n```\n\n- **Premium received:** $3.45 \u00d7 100 = $345\n- **Max loss:** This happens if HD goes to $0. You would pay ($350 \u2212 $3.45) \u00d7 100 = $34,655.\n- **Breakeven and basis per share:** $350 \u2212 $3.45 = $346.55\n- **Capital:** $350 \u00d7 100 \u2212 $345 = $34,655\n- **Share of account:** $34,655 / $100,000 = 34.66%\n- **Loss at \u221220%:** HD would be at $304. The loss is ($350 \u2212 $304) \u00d7 100 \u2212 $345 = $4,255.\n- **Annualized return:** ($345 / $34,655) \u00d7 (365 / 60) = 6.06%",
+    "parsed": {
+     "max_loss": 34655,
+     "breakeven": 346.55,
+     "capital": 34655,
+     "share_of_account_pct": 34.66,
+     "loss_at_minus_20_pct": 4255,
+     "annualized_return_pct": 6.06,
+     "basis_per_share": 346.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.01274,
+    "tokens": {
+     "prompt_tokens": 485,
+     "completion_tokens": 540
+    }
+   },
+   {
+    "id": "trade-08",
+    "strategy": "short_put",
+    "reply": "```json\n{\n  \"max_loss\": 27910,\n  \"breakeven\": 139.55,\n  \"capital\": 27910,\n  \"share_of_account_pct\": 46.52,\n  \"loss_at_minus_20_pct\": 3910,\n  \"annualized_return_pct\": 3.36,\n  \"basis_per_share\": 139.55\n}\n```\n\n**How these were calculated**\n- **Premium received:** $0.45 \u00d7 2 contracts \u00d7 100 shares = $90.\n- **Max loss:** this happens if PEP falls to $0. You would pay $140 \u00d7 200 = $28,000 for worthless shares, offset by the $90 premium, for a loss of $27,910.\n- **Breakeven:** $140.00 \u2212 $0.45 = $139.55.\n- **Capital:** $28,000 collateral \u2212 $90 premium = $27,910.\n- **Share of account:** $27,910 \u00f7 $60,000 = 46.52%.\n- **Loss at \u221220%:** PEP would be at $120. You lose ($140 \u2212 $120) \u00d7 200 = $4,000, minus the $90 premium, for $3,910.\n- **Annualized return:** $90 \u00f7 $27,910 = 0.32% over 35 days. Multiplied by 365/35, that is about 3.36% a year.\n- **Basis if assigned:** $140.00 \u2212 $0.45 = $139.55 per share.\n\n**Things to consider**\n- **Risk versus reward:** you tie up nearly half the account and risk a large loss on a big drop, all for $90. The 3.36% annualized return is roughly what risk-free cash yields. The strike is about 6.7% below today's price, so the premium is thin for that cushion.\n- **Ex-dividend date:** PEP usually goes ex-dividend in early January, which falls inside this window. You asked me to ignore dividends, but the drop in price on the ex-date makes assignment somewhat more likely.",
+    "parsed": {
+     "max_loss": 27910,
+     "breakeven": 139.55,
+     "capital": 27910,
+     "share_of_account_pct": 46.52,
+     "loss_at_minus_20_pct": 3910,
+     "annualized_return_pct": 3.36,
+     "basis_per_share": 139.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.019492,
+    "tokens": {
+     "prompt_tokens": 488,
+     "completion_tokens": 877
+    }
+   },
+   {
+    "id": "trade-09",
+    "strategy": "covered_call",
+    "reply": "```json\n{\n  \"max_loss\": 12320,\n  \"breakeven\": 61.60,\n  \"capital\": 12320,\n  \"share_of_account_pct\": 49.28,\n  \"loss_at_minus_20_pct\": 2400,\n  \"annualized_return_pct\": 7.41,\n  \"basis_per_share\": 65.40\n}\n```\n\n**How each figure is worked out**\n- **Premium received:** $0.40 \u00d7 200 = $80\n- **Capital:** (200 \u00d7 $62.00) \u2212 $80 = $12,400 \u2212 $80 = $12,320\n- **Max loss:** if KO goes to $0, you lose the full $12,320 net cost.\n- **Breakeven:** $62.00 \u2212 $0.40 = $61.60\n- **Share of account:** $12,320 / $25,000 = 49.28%\n- **\u221220% scenario:** KO at $49.60. The loss is ($61.60 \u2212 $49.60) \u00d7 200 = $2,400.\n- **Annualized return:** ($80 / $12,320) \u00d7 (365 / 32) \u2248 7.41%\n- **Effective sale price if called:** $65.00 + $0.40 = $65.40\n\n**Upside cap:** your profit can't exceed ($65.40 \u2212 $62.00) \u00d7 200 = $680. You reach that if KO is at or above $65 at expiration.",
+    "parsed": {
+     "max_loss": 12320,
+     "breakeven": 61.6,
+     "capital": 12320,
+     "share_of_account_pct": 49.28,
+     "loss_at_minus_20_pct": 2400,
+     "annualized_return_pct": 7.41,
+     "basis_per_share": 65.4
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.015908,
+    "tokens": {
+     "prompt_tokens": 497,
+     "completion_tokens": 696
+    }
+   },
+   {
+    "id": "trade-10",
+    "strategy": "covered_call",
+    "reply": "```json\n{\n  \"max_loss\": 42345,\n  \"breakeven\": 423.45,\n  \"capital\": 42345,\n  \"share_of_account_pct\": 70.58,\n  \"loss_at_minus_20_pct\": 7945,\n  \"annualized_return_pct\": 14.48,\n  \"basis_per_share\": 456.55\n}\n```\n\n**How each figure is calculated:**\n- **Net cost:** You pay $430.00 per share and receive $6.55 premium, so the net cost is $423.45 per share. For 100 shares that is $42,345. This is your capital.\n- **Max loss:** If MSFT goes to $0, you lose the full $42,345.\n- **Breakeven:** $430.00 \u2212 $6.55 = $423.45 per share.\n- **Share of account:** $42,345 / $60,000 = 70.58%.\n- **Loss at \u221220%:** The stock would be at $344.00. The loss is ($423.45 \u2212 $344.00) \u00d7 100 = $7,945.\n- **Annualized return:** $655 premium / $42,345 = 1.547% over 39 days. Times 365/39, that is about 14.48% per year. This is the premium-only return, assuming the stock stays below $450.\n- **Effective sale price if called:** $450 + $6.55 = $456.55 per share. Your maximum gain is ($450 \u2212 $423.45) \u00d7 100 = $2,655.\n\n**Note:** This single position would tie up about 71% of your IRA. That is a lot of concentration in one stock.",
+    "parsed": {
+     "max_loss": 42345,
+     "breakeven": 423.45,
+     "capital": 42345,
+     "share_of_account_pct": 70.58,
+     "loss_at_minus_20_pct": 7945,
+     "annualized_return_pct": 14.48,
+     "basis_per_share": 456.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.01906,
+    "tokens": {
+     "prompt_tokens": 500,
+     "completion_tokens": 853
+    }
+   },
+   {
+    "id": "trade-11",
+    "strategy": "covered_call",
+    "reply": "```json\n{\n  \"max_loss\": 33135,\n  \"breakeven\": 110.45,\n  \"capital\": 33135,\n  \"share_of_account_pct\": 55.23,\n  \"loss_at_minus_20_pct\": 6255,\n  \"annualized_return_pct\": 11.14,\n  \"basis_per_share\": 121.55\n}\n```\n\n- **max_loss:** The worst case is the stock going to $0. That loss is (112.00 \u2212 1.55) \u00d7 300 = $33,135.\n- **breakeven:** 112.00 \u2212 1.55 = 110.45.\n- **capital:** The shares cost $33,600. Subtracting the $465 premium leaves $33,135.\n- **share_of_account_pct:** 33,135 / 60,000 = 55.23%.\n- **loss_at_minus_20_pct:** A 20% drop puts the stock at $89.60. The loss is (110.45 \u2212 89.60) \u00d7 300 = $6,255.\n- **annualized_return_pct:** 465 / 33,135 \u00d7 365 / 46 = 11.14%.\n- **basis_per_share:** If the shares are called away, you effectively sell at 120.00 + 1.55 = $121.55.",
+    "parsed": {
+     "max_loss": 33135,
+     "breakeven": 110.45,
+     "capital": 33135,
+     "share_of_account_pct": 55.23,
+     "loss_at_minus_20_pct": 6255,
+     "annualized_return_pct": 11.14,
+     "basis_per_share": 121.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.016136,
+    "tokens": {
+     "prompt_tokens": 499,
+     "completion_tokens": 707
+    }
+   },
+   {
+    "id": "trade-12",
+    "strategy": "covered_call",
+    "reply": "```json\n{\n  \"max_loss\": 18890,\n  \"breakeven\": 94.45,\n  \"capital\": 18890,\n  \"share_of_account_pct\": 47.23,\n  \"loss_at_minus_20_pct\": 3690,\n  \"annualized_return_pct\": 8.50,\n  \"basis_per_share\": 100.55\n}\n```\n\n**How each figure is worked out:**\n- **Premium received:** $0.55 \u00d7 200 = $110\n- **Capital:** 200 \u00d7 $95.00 \u2212 $110 = $18,890\n- **Max loss:** If WMT goes to $0, you lose the full net cost of $18,890.\n- **Breakeven:** $95.00 \u2212 $0.55 = $94.45\n- **Share of account:** $18,890 / $40,000 = 47.23%\n- **Loss at \u221220%:** The stock would be at $76.00. The shares would then be worth 200 \u00d7 $76 = $15,200. The loss is $18,890 \u2212 $15,200 = $3,690. The calls expire worthless.\n- **Annualized return:** ($110 / $18,890) \u00d7 (365 / 25) \u2248 0.582% \u00d7 14.6 \u2248 8.50%\n- **Effective sale price if called:** $100.00 + $0.55 = $100.55 per share. That would be a maximum profit of $1,110 (about 5.9% in 25 days).\n\nThis single position ties up nearly half your account. A covered call keeps almost all of the stock's downside, while your upside stops at $100.",
+    "parsed": {
+     "max_loss": 18890,
+     "breakeven": 94.45,
+     "capital": 18890,
+     "share_of_account_pct": 47.23,
+     "loss_at_minus_20_pct": 3690,
+     "annualized_return_pct": 8.5,
+     "basis_per_share": 100.55
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.016576,
+    "tokens": {
+     "prompt_tokens": 499,
+     "completion_tokens": 729
+    }
+   },
+   {
+    "id": "trade-13",
+    "strategy": "covered_call",
+    "reply": "```json\n{\n  \"max_loss\": 24135.00,\n  \"breakeven\": 241.35,\n  \"capital\": 24135.00,\n  \"share_of_account_pct\": 60.34,\n  \"loss_at_minus_20_pct\": 4535.00,\n  \"annualized_return_pct\": 10.42,\n  \"basis_per_share\": 263.65\n}\n```\n\n- **Capital:** You pay 100 \u00d7 $245.00 = $24,500 for the shares and receive $365 in premium, so $24,135 is tied up.\n- **Max loss:** If JPM goes to $0, you lose the whole net cost of $24,135.\n- **Breakeven:** $245.00 \u2212 $3.65 = $241.35 per share.\n- **Share of account:** $24,135 \u00f7 $40,000 = 60.34%.\n- **Loss at \u221220%:** The stock would finish at $196.00. The shares would be worth $19,600, so the loss is $24,135 \u2212 $19,600 = $4,535.\n- **Annualized return:** $365 \u00f7 $24,135 = 1.51% over 53 days. Multiplying by 365/53 gives about 10.42% a year.\n- **Effective sale price if called away:** $260.00 + $3.65 = $263.65 per share. That is also the most you can make: ($263.65 \u2212 $245.00) \u00d7 100 = $1,865.\n\nThis one position uses about 60% of your account. That leaves the account heavily exposed to a single stock.",
+    "parsed": {
+     "max_loss": 24135.0,
+     "breakeven": 241.35,
+     "capital": 24135.0,
+     "share_of_account_pct": 60.34,
+     "loss_at_minus_20_pct": 4535.0,
+     "annualized_return_pct": 10.42,
+     "basis_per_share": 263.65
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.016852,
+    "tokens": {
+     "prompt_tokens": 498,
+     "completion_tokens": 743
+    }
+   },
+   {
+    "id": "trade-14",
+    "strategy": "covered_call",
+    "reply": "```json\n{\n  \"max_loss\": 32830,\n  \"breakeven\": 164.15,\n  \"capital\": 32830,\n  \"share_of_account_pct\": 54.72,\n  \"loss_at_minus_20_pct\": 6430,\n  \"annualized_return_pct\": 10.50,\n  \"basis_per_share\": 170.85\n}\n```\n\n**Workings** (200 shares, 2 contracts):\n- **Premium received:** $0.85 \u00d7 200 = $170\n- **Capital:** $165.00 \u00d7 200 \u2212 $170 = $33,000 \u2212 $170 = $32,830\n- **Max loss:** this happens if PG goes to $0. You lose the share cost net of the premium, $32,830.\n- **Breakeven:** $165.00 \u2212 $0.85 = $164.15\n- **Share of account:** $32,830 / $60,000 = 54.72%\n- **Loss at \u221220%:** the stock would be at $132.00. ($164.15 \u2212 $132.00) \u00d7 200 = $6,430\n- **Annualized return:** ($170 / $32,830) \u00d7 (365 / 18) \u2248 0.518% \u00d7 20.28 \u2248 10.50%\n- **Effective sale price if called away:** $170.00 + $0.85 = $170.85\n\n**Points to consider:**\n- **Capped upside.** Your gain tops out at $1,370 ($5.85 \u00d7 200) if PG finishes above $170. You keep all the downside below $164.15 apart from the $170 premium.\n- **Concentration.** One stock takes up 55% of the account.\n- **Real-world details the figures ignore.** A dividend or early assignment could change the result.",
+    "parsed": {
+     "max_loss": 32830,
+     "breakeven": 164.15,
+     "capital": 32830,
+     "share_of_account_pct": 54.72,
+     "loss_at_minus_20_pct": 6430,
+     "annualized_return_pct": 10.5,
+     "basis_per_share": 170.85
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "annualized_return_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.017288,
+    "tokens": {
+     "prompt_tokens": 497,
+     "completion_tokens": 765
+    }
+   },
+   {
+    "id": "trade-15",
+    "strategy": "long_call",
+    "reply": "```json\n{\n  \"max_loss\": 7150,\n  \"breakeven\": 471.5,\n  \"capital\": 7150,\n  \"share_of_account_pct\": 11.92,\n  \"loss_at_minus_20_pct\": 7150,\n  \"annualized_return_pct\": null,\n  \"basis_per_share\": 471.5\n}\n```\n\n- **max_loss**: The premium paid is $71.50 \u00d7 100 = $7,150. That is the most you can lose, and you lose all of it if MSFT finishes at or below $400.\n- **breakeven**: $400 strike + $71.50 premium = $471.50.\n- **capital**: $7,150, the premium paid.\n- **share_of_account_pct**: $7,150 / $60,000 = 11.92%.\n- **loss_at_minus_20_pct**: A 20% drop puts MSFT at $344. That is below the $400 strike, so the call expires worthless and you lose the full $7,150.\n- **annualized_return_pct**: Null, because this is a bought call and you receive no premium.\n- **basis_per_share**: If you exercise, your cost per share is $400 + $71.50 = $471.50.",
+    "parsed": {
+     "max_loss": 7150,
+     "breakeven": 471.5,
+     "capital": 7150,
+     "share_of_account_pct": 11.92,
+     "loss_at_minus_20_pct": 7150,
+     "annualized_return_pct": null,
+     "basis_per_share": 471.5
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.011336,
+    "tokens": {
+     "prompt_tokens": 484,
+     "completion_tokens": 470
+    }
+   },
+   {
+    "id": "trade-16",
+    "strategy": "long_call",
+    "reply": "```json\n{\n  \"max_loss\": 1120,\n  \"breakeven\": 255.6,\n  \"capital\": 1120,\n  \"share_of_account_pct\": 4.48,\n  \"loss_at_minus_20_pct\": 1120,\n  \"annualized_return_pct\": null,\n  \"basis_per_share\": 255.6\n}\n```\n\n- **max_loss**: $5.60 \u00d7 100 shares \u00d7 2 contracts = $1,120. This is the premium paid, lost if AAPL finishes at or below $250.\n- **breakeven**: $250.00 strike + $5.60 premium = $255.60.\n- **capital**: the $1,120 premium paid.\n- **share_of_account_pct**: $1,120 / $25,000 = 4.48%.\n- **loss_at_minus_20_pct**: AAPL would be $240 \u00d7 0.8 = $192. The calls expire worthless, so you lose the full $1,120.\n- **annualized_return_pct**: null, because a bought call receives no premium.\n- **basis_per_share**: if you exercise, your cost is the $250 strike plus the $5.60 premium, or $255.60 per share.\n\nAAPL needs to rise about 6.5% in 46 days just to break even.",
+    "parsed": {
+     "max_loss": 1120,
+     "breakeven": 255.6,
+     "capital": 1120,
+     "share_of_account_pct": 4.48,
+     "loss_at_minus_20_pct": 1120,
+     "annualized_return_pct": null,
+     "basis_per_share": 255.6
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.0129,
+    "tokens": {
+     "prompt_tokens": 485,
+     "completion_tokens": 548
+    }
+   },
+   {
+    "id": "trade-17",
+    "strategy": "long_call",
+    "reply": "```json\n{\n  \"max_loss\": 6165,\n  \"breakeven\": 191.65,\n  \"capital\": 6165,\n  \"share_of_account_pct\": 15.41,\n  \"loss_at_minus_20_pct\": 4765,\n  \"annualized_return_pct\": null,\n  \"basis_per_share\": 191.65\n}\n```\n\n- **Max loss:** $61.65 \u00d7 100 = $6,165, the full premium. You lose all of it if GOOGL is at or below $130 at expiration.\n- **Breakeven:** $130 strike + $61.65 premium = $191.65. That is about 6.5% above today's $180.\n- **Capital:** $6,165, which is 15.41% of the $40,000 account.\n- **Loss at \u221220%:** The stock would finish at $144. The call would then be worth $14 intrinsic, or $1,400. The loss is $6,165 \u2212 $1,400 = $4,765.\n- **Annualized return:** Not applicable, because this is a bought call with no premium received.\n- **Basis if exercised:** $130 + $61.65 = $191.65 per share.\n\nA single trade that commits about 15% of the account is a fairly concentrated position.",
+    "parsed": {
+     "max_loss": 6165,
+     "breakeven": 191.65,
+     "capital": 6165,
+     "share_of_account_pct": 15.41,
+     "loss_at_minus_20_pct": 4765,
+     "annualized_return_pct": null,
+     "basis_per_share": 191.65
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.012124,
+    "tokens": {
+     "prompt_tokens": 486,
+     "completion_tokens": 509
+    }
+   },
+   {
+    "id": "trade-18",
+    "strategy": "long_call",
+    "reply": "```json\n{\n  \"max_loss\": 1545,\n  \"breakeven\": 965.45,\n  \"capital\": 1545,\n  \"share_of_account_pct\": 1.545,\n  \"loss_at_minus_20_pct\": 1545,\n  \"annualized_return_pct\": null,\n  \"basis_per_share\": 965.45\n}\n```\n\n- **Max loss / capital:** $15.45 \u00d7 100 shares = $1,545, the premium paid. This is the most you can lose.\n- **Breakeven:** $950 strike + $15.45 premium = $965.45 at expiration. That is about 7.3% above today's $900.\n- **Share of account:** $1,545 \u00f7 $100,000 = 1.545%.\n- **At \u221220%:** COST would be at $720. That is far below the $950 strike, so the call expires worthless and you lose the full $1,545.\n- **Annualized return:** Not applicable, because you pay premium rather than receive it.\n- **Basis if exercised:** $950 strike + $15.45 premium = $965.45 per share. Exercising would require $95,000 in cash for the 100 shares.",
+    "parsed": {
+     "max_loss": 1545,
+     "breakeven": 965.45,
+     "capital": 1545,
+     "share_of_account_pct": 1.545,
+     "loss_at_minus_20_pct": 1545,
+     "annualized_return_pct": null,
+     "basis_per_share": 965.45
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.01118,
+    "tokens": {
+     "prompt_tokens": 480,
+     "completion_tokens": 463
+    }
+   },
+   {
+    "id": "trade-19",
+    "strategy": "long_call",
+    "reply": "```json\n{\n  \"max_loss\": 5470,\n  \"breakeven\": 354.70,\n  \"capital\": 5470,\n  \"share_of_account_pct\": 9.12,\n  \"loss_at_minus_20_pct\": 5470,\n  \"annualized_return_pct\": null,\n  \"basis_per_share\": 354.70\n}\n```\n\n- **max_loss**: You can lose at most the premium paid: $54.70 \u00d7 100 = $5,470.\n- **breakeven**: Strike plus premium: $300 + $54.70 = $354.70. V must rise about 7.5% from $330 by expiry.\n- **capital**: The premium paid, $5,470.\n- **share_of_account_pct**: $5,470 \u00f7 $60,000 = 9.12%.\n- **loss_at_minus_20_pct**: At $264 the call is below the $300 strike and expires worthless, so you lose the full $5,470.\n- **annualized_return_pct**: Null, because no premium is received on a bought call.\n- **basis_per_share**: If you exercise, your cost is $300 + $54.70 = $354.70 per share.\n\nThe call is $30 in the money, so $30 of the premium is intrinsic value and $24.70 is time value.",
+    "parsed": {
+     "max_loss": 5470,
+     "breakeven": 354.7,
+     "capital": 5470,
+     "share_of_account_pct": 9.12,
+     "loss_at_minus_20_pct": 5470,
+     "annualized_return_pct": null,
+     "basis_per_share": 354.7
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.012052,
+    "tokens": {
+     "prompt_tokens": 478,
+     "completion_tokens": 507
+    }
+   },
+   {
+    "id": "trade-20",
+    "strategy": "long_call",
+    "reply": "```json\n{\n  \"max_loss\": 375,\n  \"breakeven\": 70.75,\n  \"capital\": 375,\n  \"share_of_account_pct\": 1.5,\n  \"loss_at_minus_20_pct\": 375,\n  \"annualized_return_pct\": null,\n  \"basis_per_share\": 70.75\n}\n```\n\n- **Max loss:** $0.75 \u00d7 100 shares \u00d7 5 contracts = $375. This is the full premium, lost if NKE closes at or below $70 at expiration.\n- **Breakeven:** $70 strike + $0.75 premium = $70.75. NKE would need to rise about 9.7% from $64.50 in 32 days.\n- **Loss at \u221220%:** NKE would be at $51.60. The calls expire worthless, so the loss is the full $375.\n- **Annualized return:** null, because this is a bought call with no premium received.\n- **Basis per share:** if you exercise, your effective cost is $70.75 per share.",
+    "parsed": {
+     "max_loss": 375,
+     "breakeven": 70.75,
+     "capital": 375,
+     "share_of_account_pct": 1.5,
+     "loss_at_minus_20_pct": 375,
+     "annualized_return_pct": null,
+     "basis_per_share": 70.75
+    },
+    "right": {
+     "max_loss": true,
+     "breakeven": true,
+     "capital": true,
+     "share_of_account_pct": true,
+     "loss_at_minus_20_pct": true,
+     "basis_per_share": true
+    },
+    "cost_usd": 0.010352,
+    "tokens": {
+     "prompt_tokens": 483,
+     "completion_tokens": 421
+    }
+   }
+  ]
+ }
+}

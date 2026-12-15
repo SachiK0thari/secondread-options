@@ -100,7 +100,7 @@ def test_not_figures_a_bare_one_identifiers_and_day_ordinals() -> None:
     [
         "**Screen complete** (run `123456789012`). 6 underlying(s) passed",
         "Run 123456789012: screen for a margin account, 6 underlying(s) passed",
-        "# OptionsScout AI screening report: run `0000000000ab`, 6 underlying(s)",
+        "# SecondRead-Options screening report: run `0000000000ab`, 6 underlying(s)",
     ],
 )
 def test_a_run_id_is_not_a_figure_even_when_it_is_all_digits(text: str) -> None:

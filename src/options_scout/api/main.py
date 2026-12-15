@@ -128,7 +128,7 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 _DOCS = _anonymous_allowed() or os.environ.get("OPTIONS_SCOUT_API_DOCS", "").strip() == "1"
 app = FastAPI(
-    title="OptionsScout AI",
+    title="SecondRead-Options",
     version=__version__,
     description="Educational options screener. Not investment advice. No order placement.",
     lifespan=_lifespan,

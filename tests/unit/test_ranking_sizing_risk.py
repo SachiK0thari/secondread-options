@@ -212,8 +212,8 @@ def test_rank_cap_keeps_best_n_per_ticker_and_strategy(world: dict[str, object])
     top_capped = Counter(r.candidate.ticker for r in capped[:10])
     assert top_capped[dominant] < n_full and max(top_capped.values()) <= 4
     assert len(capped) < len(full)
-    # PMCC pairs stay attached to the LEAPS that survive (on the 2026-11-10 quotes the two best
-    # SPY LEAPS have no pair, so a paired one survives only a looser cap)
+    # PMCC pairs stay attached to the LEAPS that survive (a paired LEAPS can rank below the
+    # tighter cap, so the looser cap of 6 is the one that must keep one)
     paired = {r.candidate.id: r.pmcc for r in full if r.pmcc is not None}
     assert all(r.pmcc == paired.get(r.candidate.id) for r in capped)
     loose = ranking.cap_per_ticker(full, 6)
@@ -227,7 +227,8 @@ def test_sizing_passes_all_constraints(
     world: dict[str, object], risk_profile: str, account_type: str
 ) -> None:
     cfg: AppConfig = world["cfg"]  # type: ignore[assignment]
-    # the demo account: on the 2026-11-10 quotes a conservative $50k account fits nothing
+    # $1M so every profile sizes positions: on the synthetic fixtures a conservative $50k
+    # account fits no put
     profile = UserProfile(
         buying_power=1_000_000,
         account_value=1_000_000,

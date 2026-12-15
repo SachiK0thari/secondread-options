@@ -26,13 +26,13 @@ For a put writer the VIX is the price of what is being sold. When implied volati
 
 ## How the app's volatility regime tilts allocation
 
-OptionsScout computes a **volatility regime** from the VIX's percentile over the past year, not its raw level, so "high" means high relative to recent history. The thresholds are in `config/risk_profiles.yaml`. When the percentile is 70 or above, the engine shifts 10 percentage points of buying power from LEAPS to cash-secured puts, favouring the strategy that sells expensive insurance. When it is 30 or below, the shift runs the other way, toward LEAPS, which are cheaper to buy. The tilt never touches the cash reserve, so a conservative profile keeps its 35% in cash regardless of regime. The regime is reported with the VIX level, its percentile and the data source.
+SecondRead-Options computes a **volatility regime** from the VIX's percentile over the past year, not its raw level, so "high" means high relative to recent history. The thresholds are in `config/risk_profiles.yaml`. When the percentile is 70 or above, the engine shifts 10 percentage points of buying power from LEAPS to cash-secured puts, favouring the strategy that sells expensive insurance. When it is 30 or below, the shift runs the other way, toward LEAPS, which are cheaper to buy. The tilt never touches the cash reserve, so a conservative profile keeps its 35% in cash regardless of regime. The regime is reported with the VIX level, its percentile and the data source.
 
 ## What can go wrong
 
 The VIX can rise much further after it is already "high": in March 2020 it went from the thirties to above 80 in two weeks. A put written because premiums looked rich at a 70th-percentile reading can be deep in the money a month later. The percentile is also relative to one year of history, so a year of unusual calm makes an ordinary reading look extreme. The VIX describes the S&P 500; a single stock's implied volatility can diverge from it widely around earnings, which is one reason the CSP screener excludes expiries that cross an earnings date.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The regime node fetches the VIX from the delayed MarketData.app or Tradier feed, computes the one-year percentile, and writes the tilt into the allocation before any sizing runs. The Portfolio & Risk tab shows the allocation after the tilt and which direction it moved. If the VIX feed is unavailable the engine falls back to the untilted profile allocation and says so, because the app never invents a market value.
 
@@ -40,4 +40,4 @@ The regime node fetches the VIX from the delayed MarketData.app or Tradier feed,
 
 - Cboe, VIX Index product page and methodology: https://www.cboe.com/tradable_products/vix/
 - Cboe Options Institute, education on implied volatility: https://www.cboe.com/education/
-- OptionsScout rule in force: `config/risk_profiles.yaml`, `regime_tilt` section.
+- SecondRead-Options rule in force: `config/risk_profiles.yaml`, `regime_tilt` section.

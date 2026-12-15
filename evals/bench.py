@@ -229,7 +229,7 @@ def write_report(b: Bench) -> Path:
     now = datetime.now(tz=UTC)
     walls = [s["wall_s"] for s in b.screens]
     lines = [
-        "# OptionsScout AI: performance benchmarks",
+        "# SecondRead-Options: performance benchmarks",
         "",
         f"_Generated {now:%Y-%m-%d %H:%M UTC} by `make bench` · data mode `{b.env['data_mode']}` · "
         f"LLM mode `{b.env['llm_mode']}` · embedder `{b.retrieval['embedder']}` · "

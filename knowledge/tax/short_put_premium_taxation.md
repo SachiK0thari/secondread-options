@@ -32,7 +32,7 @@ Suppose an investor writes one put with a $50 strike and receives a $1.20 premiu
 
 Because recognition waits for the close, a premium collected in one year can become taxable in the next, which surprises people who budget for taxes using the cash they saw arrive. A string of expired puts is a string of short-term gains, which Tax Topic 409 explains are netted against short-term losses and then taxed differently from long-term gains; this document does not state rates, because they depend on the reader's situation and change over time. Finally, a loss on buying back a put may be disallowed as a wash sale if, within 30 days before or after, the investor acquires substantially identical stock or securities or a contract or option to acquire them. How the rule applies to written options is not settled; see *Wash sales and options*.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows each CSP's premium and annualised return on collateral. Those figures are pre-tax, computed by tested Python code, and the Compliance agent requires any explanation that mentions after-tax results to carry a disclaimer. The Tax & Accounts page in Learn links to this document so a reader can see why the premium shown is not "income" in the tax sense until the position closes.
 

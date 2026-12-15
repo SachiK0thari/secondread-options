@@ -38,7 +38,7 @@ Under FINRA Rule 4210 and Regulation T, the requirement for a credit spread is t
 
 The app's thesis is that the stocks in its universe are worth owning if assigned, which turns assignment from a failure into an acceptable branch. A credit spread rejects that branch by design: it limits the loss but also forecloses owning the shares, and its return comes from the stock staying in a range rather than from buying a good company below today's price. The app also could not compute a spread's realistic loss the way it does for a put, because the 30% drop scenario would always produce the full width.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 Vertical spreads are not screened by this app and do not appear in the Candidates tab. The *Under the hood* tab and Learn explain that the Portfolio & Risk constraints, especially the realistic-loss cap and the short-put notional cap, are built around the single short put and would not transfer to spreads.
 

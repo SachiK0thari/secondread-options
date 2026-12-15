@@ -143,7 +143,7 @@ class OpenRouterProvider:
             base_url=settings.base_url or _DEFAULT_OPENROUTER_URL,
             default_headers={
                 "HTTP-Referer": "https://github.com/options-scout-ai",
-                "X-Title": "OptionsScout AI (educational screener)",
+                "X-Title": "SecondRead-Options (educational screener)",
             },
             max_retries=3,
             http_client=http_client,  # tests inject an httpx.MockTransport client

@@ -30,7 +30,7 @@ Third, read the sections on customer concentration, debt, litigation and key-per
 
 Risk factors are written by lawyers to be comprehensive, so they list everything from pandemics to the weather, and the signal is buried in boilerplate. They are also backward-looking by the time they are read: a 10-K filed in February describes risks as of the fiscal year end. The section cannot tell a reader the probability of any risk, only its existence. And no filing describes the risk of a market-wide decline, which is the one most likely to cause assignment across several puts at once.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The knowledge base includes a `knowledge/filings/` collection with one document per name in the quality universe, each a verbatim excerpt of up to 3,000 words from that company's latest 10-K Item 1A, built by a script that reads the filing from EDGAR, records the filing date and the accession URL in the front-matter, and labels the document `kind: filings`, `level: advanced`. When the Scout chat answers a question about a candidate's risks, the retrieval step can cite the company's own words with the EDGAR URL, and the Compliance agent checks that any risk the narrative names appears in a retrieved passage. The excerpts are not current-year guidance and are refreshed when the next 10-K is filed.
 
@@ -38,4 +38,4 @@ The knowledge base includes a `knowledge/filings/` collection with one document 
 
 - SEC EDGAR full-text search: https://www.sec.gov/edgar/search/
 - SEC investor.gov, Stocks, on the information available to shareholders: https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks
-- OptionsScout `knowledge/filings/` collection, one Item 1A excerpt per universe name, each citing its own EDGAR filing URL.
+- SecondRead-Options `knowledge/filings/` collection, one Item 1A excerpt per universe name, each citing its own EDGAR filing URL.

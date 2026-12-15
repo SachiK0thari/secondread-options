@@ -37,7 +37,7 @@ Both regimes apply to margin accounts. A **cash account** is subject to neither,
 
 At a broker still on the old rule, closing a put the same day it was written, several times in a volatile week, can bring the pattern day trader label and a day-trading freeze below $25,000 of equity. Under the new rule, a margin account that dips below its requirement during the day must cover the deficit even if it recovers by the close. And a cash account owner who assumes "no day trading rule" means "no settlement rule" will collect good-faith violations.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The app's CSP screener only produces 30-45 DTE candidates and never places trades, so nothing in the Candidates tab is a day trade. The Setup tab asks for the account type, and the Portfolio & Risk tab applies a margin-usage constraint only to margin accounts; the app does not track day trades or intraday margin, so a user who also trades actively elsewhere has to watch that at the broker.
 

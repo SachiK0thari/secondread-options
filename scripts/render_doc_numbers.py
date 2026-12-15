@@ -118,6 +118,16 @@ def corpus() -> tuple[dict[str, int], int]:
     return per, len(chunk_documents(docs, chunk_params(cfg.rag)))
 
 
+def coverage_badge(value: str) -> str:
+    """The README's coverage badge, built from the measured value so it cannot drift (T1)."""
+    label = f"{value}_on_core, rag, agent, bottleneck".replace("%", "%25")
+    label = label.replace(", ", "%2C_")
+    return (
+        f"[![coverage](https://img.shields.io/badge/coverage-{label}-brightgreen)]"
+        "(evals/reports/latest.md)"
+    )
+
+
 def _thousands(n: int) -> str:
     return f"{n:,}"
 
@@ -138,6 +148,7 @@ def _values() -> dict[str, Callable[[], str]]:
         "report.llm": lambda: str(meta().get("llm", "?")),
         "tests": lambda: first(r"(\d+) passed", cell("Offline test suite", "value")),
         "coverage": lambda: cell("Line coverage on core/", "value"),
+        "badge.coverage": lambda: coverage_badge(cell("Line coverage on core/", "value")),
         "grounding": lambda: first(
             r"(\d+/\d+)",
             metric("Numeric grounding rate (final narrative) · ", first_of_many=True)["detail"],
@@ -218,7 +229,7 @@ def eval_table() -> str:
     lines = [
         f"Measured by `make eval` on {VALUES['report.date']()} (LLM: {VALUES['report.llm']()}). "
         "**Held-out** is `evals/datasets/test/`, written by isolated subagents that never saw the rules or "
-        "prompts; **Dev** is `evals/datasets/dev/`, the sets they were built against, so it "
+        "prompts; not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it "
         "overstates accuracy on new text. A held-out miss is **BELOW TARGET** (reported, never "
         "tuned against); a dev miss is **FAIL**. **ACCEPTED** is a known miss accepted and "
         "documented by decision (reason and date in the row's detail); it holds only within stated "

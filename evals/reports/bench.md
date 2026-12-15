@@ -1,4 +1,4 @@
-# OptionsScout AI: performance benchmarks
+# SecondRead-Options: performance benchmarks
 
 _Generated 2026-12-14 07:22 UTC by `make bench` · data mode `fixture` · LLM mode `fixture` · embedder `hash-2048` · Darwin arm64, Python 3.12.5_
 

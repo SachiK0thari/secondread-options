@@ -1,16 +1,16 @@
 ---
 id: risk-profiles
-title: "Risk profiles in OptionsScout: allocation, constraints and the return a goal may assume"
-source: "OptionsScout config/risk_profiles.yaml (PRD sections 3.1 and 3.2); SEC investor.gov, Introduction to Investing"
+title: "Risk profiles in SecondRead-Options: allocation, constraints and the return a goal may assume"
+source: "SecondRead-Options config/risk_profiles.yaml (PRD sections 3.1 and 3.2); SEC investor.gov, Introduction to Investing"
 url: https://www.investor.gov/introduction-investing
 kind: basics
 level: intermediate
 as_of: 2026-11-13
 ---
 
-# Risk profiles in OptionsScout
+# Risk profiles in SecondRead-Options
 
-A **risk profile** is a named bundle of sizing rules. OptionsScout has three: **conservative**, **balanced** and **aggressive**, as named in `config/risk_profiles.yaml`. Chosen once on the Setup tab, it governs how buying power is split between strategies, how tight the portfolio constraints are, and how large a return the Goal Planning agent will let a goal assume. A profile is a set of limits, not a forecast.
+A **risk profile** is a named bundle of sizing rules. SecondRead-Options has three: **conservative**, **balanced** and **aggressive**, as named in `config/risk_profiles.yaml`. Chosen once on the Setup tab, it governs how buying power is split between strategies, how tight the portfolio constraints are, and how large a return the Goal Planning agent will let a goal assume. A profile is a set of limits, not a forecast.
 
 ## The allocation split
 
@@ -52,12 +52,12 @@ Worked example, with every number an assumption. Suppose a $50,000 account on th
 
 A profile limits the loss the engine will *size for*; it does not limit the loss the market can deliver. A stock can fall more than 30%, several names in one sector can fall together, and the dollar-delta constraint assumes past relationships hold. If a user overstates account value, every percentage constraint loosens in proportion. And three profiles cannot represent every household; money with a short horizon should be treated as outside even the conservative profile.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab selects the profile; the Portfolio & Risk tab shows the allocation and each constraint with its usage; the Goals tab shows the feasibility card and lever table. The Compliance agent rejects any narrative that omits the profile name or states a return without the word "would" beside it. All thresholds are read from `config/risk_profiles.yaml` and reproduced in the generated *Rule 3.1* and *Rule 3.2* documents.
 
 ## Sources
 
-- OptionsScout rule in force: `config/risk_profiles.yaml`, PRD sections 3.1 and 3.2, and the generated documents *Rule 3.1* and *Rule 3.2*.
+- SecondRead-Options rule in force: `config/risk_profiles.yaml`, PRD sections 3.1 and 3.2, and the generated documents *Rule 3.1* and *Rule 3.2*.
 - SEC investor.gov, Introduction to Investing, on matching an allocation to risk tolerance and horizon: https://www.investor.gov/introduction-investing
 - FINRA, Margin accounts investor page, for the margin-usage constraint: https://www.finra.org/investors/investing/investment-accounts/margin-accounts

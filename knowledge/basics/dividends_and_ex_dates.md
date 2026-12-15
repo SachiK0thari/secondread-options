@@ -35,7 +35,7 @@ For the PMCC writer this means **early assignment risk** concentrates on the day
 
 Dividends can be cut with no notice, and a cut often arrives alongside a large price fall. Special dividends can trigger adjustments to option contract terms. For a cash-secured put writer, an ex-date is less dangerous than for a call writer, but a put holder has no dividend reason to exercise early, so the risk there comes from a deep in-the-money put instead. None of this is predictable to the day, which is why it is handled as a date check rather than a forecast.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The screeners price every option with the stock's dividend yield but do not check the calendar for ex-dividend dates: none of the app's data providers supplies them, so no short call is flagged for spanning one. Check the next ex-dividend date with the broker before writing a short call, the PMCC short leg in particular. The CSP screener uses a different calendar check, excluding expiries that span an earnings date, which the *P/E and earnings* document explains. The app's market data is delayed free-tier data, so dividend dates are only as current as the feed that supplies them.
 

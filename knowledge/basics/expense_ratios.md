@@ -28,7 +28,7 @@ The expense ratio is not the whole cost of owning a fund. It excludes brokerage 
 
 A low expense ratio does not make a fund low risk. SPY and QQQ fell by roughly a third and more during past bear markets regardless of their fees. The ratio is also a snapshot: a sponsor can raise it, a fund can close or merge, and the figure in a third-party screener can lag the prospectus. Finally, the ratio says nothing about tracking error, the gap between a fund's return and its index after costs, which can be larger than the fee itself in thinly traded funds.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The holdings section of the Portfolio & Risk tab computes a **weighted expense ratio** for the ETFs a user enters: each ETF's expense ratio from `config/holdings.yaml`, weighted by its share of the portfolio's market value. A portfolio that is 60% SPY and 40% QQQ would show about 0.13% at the ratios above. The number is deterministic Python, the Portfolio agent only describes it, and individual stocks contribute zero because they carry no fund fee. The figure is shown so the user can see the annual drag on the part of the account that a cash-secured put's collateral or a LEAPS position would sit alongside.
 

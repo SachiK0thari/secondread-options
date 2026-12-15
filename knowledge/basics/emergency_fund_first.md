@@ -24,7 +24,7 @@ The collateral behind a cash-secured put looks like cash but does not behave lik
 
 Options positions are also the ones most likely to demand cash unexpectedly. Assignment on a put uses the collateral; in a margin account a decline can trigger a margin call that must be met in days. An investor who meets those demands from an emergency fund has spent the emergency fund on a trade. An investor without one may be forced to close other positions. The limitation of any rule of thumb is that three to six months is a range, not a formula: a two-income household with stable jobs may sit at the low end, a self-employed person at the high end or beyond.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The app does not ask about a user's emergency fund, because it cannot verify one, but a related idea is built into the Setup tab and the Compliance agent. `config/compliance.yaml` sets **minimum buying power** before a strategy is even described: $2,500 for cash-secured puts, $1,000 for LEAPS calls and $2,500 for a poor man's covered call. Below those amounts the app explains the strategy's mechanics but does not present sized candidates, on the reasoning that an account too small to secure one put at a $25 strike should not be told how many to write. Every risk profile also keeps a cash reserve (20% to 35% of buying power) that the sizing engine never allocates to options. Neither rule replaces an emergency fund held outside the brokerage account; they are floors inside it.
 

@@ -64,6 +64,8 @@ distro==1.9.0
     # via langsmith
 docstring-parser==0.18.0
     # via anthropic
+execnet==2.1.2
+    # via pytest-xdist
 fastapi==0.162.0
     # via options-scout-ai (pyproject.toml)
 feedparser==6.0.14
@@ -244,6 +246,7 @@ pluggy==1.7.0
     # via
     #   pytest
     #   pytest-cov
+    #   pytest-xdist
 praw==8.0.3
     # via options-scout-ai (pyproject.toml)
 prawcore==4.0.0
@@ -286,7 +289,10 @@ pytest==9.1.1
     #   options-scout-ai (pyproject.toml)
     #   mutmut
     #   pytest-cov
+    #   pytest-xdist
 pytest-cov==7.1.0
+    # via options-scout-ai (pyproject.toml)
+pytest-xdist==3.9.0
     # via options-scout-ai (pyproject.toml)
 python-dateutil==4.0.0
     # via pandas

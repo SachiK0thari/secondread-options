@@ -1,4 +1,4 @@
-"""OptionsScout as an MCP server (PRD section 10.1, step 10.7; Phase 12 step 12.8).
+"""SecondRead-Options as an MCP server (PRD section 10.1, step 10.7; Phase 12 step 12.8).
 
 Ten tools and three resource families, served over stdio with the ``mcp`` SDK (2.x, where the
 class formerly called ``FastMCP`` is ``MCPServer``):
@@ -145,7 +145,8 @@ TOOL_NAMES: tuple[str, ...] = (
     "explain_tax_term",
 )
 INSTRUCTIONS = (
-    "OptionsScout is an educational options screener, not an adviser and not a broker. Its tools "
+    "SecondRead-Options is an educational options screener, not an adviser and not a broker. "
+    "Its tools "
     "price options, compute collateral and payoff curves, apply the deterministic good-to-own "
     "quality gate, run the full cash-secured-put / LEAPS screen on fixture or delayed market "
     "data, and answer concept questions from a cited knowledge base. Four more tools address one "
@@ -799,7 +800,7 @@ def create_server(deps: Deps | None = None) -> MCPServer[None]:
     rt = Runtime(deps_override=deps)
     server: MCPServer[None] = MCPServer(
         SERVER_NAME,
-        title="OptionsScout AI",
+        title="SecondRead-Options",
         instructions=INSTRUCTIONS,
         version=__version__,
     )
@@ -822,7 +823,7 @@ def create_server(deps: Deps | None = None) -> MCPServer[None]:
         exclude: list[Ticker] | None = Field(default=None, max_length=MAX_TICKER_LIST),
         max_positions: int = Field(default=6, ge=1, le=20),
     ) -> ScreenResult:
-        """Run the full OptionsScout screen: quality gate on the curated good-to-own list plus
+        """Run the full SecondRead-Options screen: quality gate on the curated good-to-own list plus
         ``tickers``, cash-secured put and/or LEAPS call candidates, sizing to ``buying_power``
         under the risk limits, stress test, and a cited narrative that has passed Compliance.
         Uses fixture or live market data per the server's environment; takes several seconds.

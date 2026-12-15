@@ -38,7 +38,7 @@ A **bond coupon** is a contractual interest payment: the issuer owes it on fixed
 
 Compounding works in reverse: a 30% loss requires a 43% gain to recover, and a sequence of poor early years can leave a goal unreachable even if the long-run average is met. Inflation reduces what an ending balance buys; the example's dollars are nominal. Taxes on premium and dividends in a taxable account reduce the amount actually reinvested each year.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Goals tab and its Goal Planning agent cite this document when they show a projection. Every projection states its assumptions (starting balance, contribution, assumed return, horizon) next to the result, is computed by tested Python code rather than by the language model, and shows a range of rates rather than a single figure. The agent treats premium from the Candidates tab as a conditional return with a realistic loss attached, never as a coupon, and the Compliance agent rejects any sentence that presents a projected figure as a prediction.
 

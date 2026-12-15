@@ -32,7 +32,7 @@ A cash-secured put is not a dollar-cost-averaging tool, though it is sometimes d
 
 The chief risk is treating DCA as a promise of a good average price. In a market that rises steadily for years, the averaging investor pays more than the lump-sum investor would have. In a market that falls and stays down, both lose. Transaction costs matter too: on a brokerage that charges per trade, small frequent purchases can cost more in commissions than the smoothing is worth, which is one reason commission-free fund purchases made DCA practical for small accounts.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Goals tab takes an optional **monthly contribution**, and the Goal Planning agent's `project_balance` function adds it to the account at the end of each month before applying the assumed return, so the projection chart shows a balance that rises from both growth and savings. The feasibility verdict's levers include "more contribution" alongside more time and a smaller target, and the lever table shows how many extra dollars a month would close the gap at the stated return. The projection assumes a constant return; it is an illustration of compounding with contributions, not a forecast of the path.
 

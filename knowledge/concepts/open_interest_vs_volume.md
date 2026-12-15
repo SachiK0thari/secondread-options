@@ -38,7 +38,7 @@ The cash-secured put screener requires open interest of at least 500 contracts i
 
 Open interest can be concentrated in a few large positions, so a high number does not promise many small counterparties. Delayed free-tier data can carry a stale OI or a zero that means "not reported" rather than "none open". And open interest says nothing about price.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows open interest for every CSP, PMCC short leg and LEAPS, and the rule in force, `min_open_interest: 500` for puts and 100 for LEAPS, lives in `config/screener_rules.yaml` and is quoted in the Learn tab's rules documents. The Scout chat explains an exclusion for low OI by citing the threshold rather than a judgment.
 

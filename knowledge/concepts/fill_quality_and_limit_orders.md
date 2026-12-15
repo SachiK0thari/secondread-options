@@ -30,7 +30,7 @@ A common practice is to place a limit order at the mid and move toward the natur
 
 Quotes from a delayed free-tier feed can be minutes old, so the mid on screen may not be the mid at the moment of trading. Spreads widen at the open and close, around news, and when the underlying moves quickly, so a 9% spread at screening time can be 15% at order entry. A limit order protects the price but not the fill: a writer who insists on the mid may simply not trade, and an order left unfilled while the stock moves can later fill at a price that is no longer attractive. Small premiums suffer most, which is one reason the screener also requires a bid above $0.10.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows bid, ask, mid and spread percentage for every option, with the spread cap `max_spread_pct: 0.10` from `config/screener_rules.yaml` applied as a hard filter. All returns are labelled as computed at the mid. The app never places orders, so order type and final fill are the user's decision at their broker.
 

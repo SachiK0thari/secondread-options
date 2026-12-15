@@ -49,7 +49,7 @@ def render_markdown(rep: ScreeningReport) -> str:
     pairs = rep.pmcc_candidates
     data = md.render_data_source(rep.metadata.data_mode)
     parts = [
-        f"# OptionsScout AI screening report: run `{rep.run_id}`",
+        f"# SecondRead-Options screening report: run `{rep.run_id}`",
         f"_As of {rep.as_of:%Y-%m-%d %H:%M UTC} · {data} · "
         f"LLM mode {rep.metadata.llm_mode} · for education only._",
         "",

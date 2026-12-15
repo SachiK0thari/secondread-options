@@ -194,7 +194,7 @@ def test_goal_agent_asks_for_clarification(deps: Deps) -> None:
 
 def test_goal_turns_through_the_chat_session(session: ChatSession) -> None:
     t = "t-goal"
-    # $450k: on the 2026-11-10 quotes a conservative cash account fits one AAPL put from $428,966
+    # $450k: on the synthetic fixtures a conservative cash account sizes puts and LEAPS
     r1 = session.send(t, "$450,000 in a cash account, conservative, cash-secured puts only.")
     assert r1.status == "completed" and r1.turn.intent == "new_screen"
     r2 = session.send(t, "Can I make $4,000 a month from this account?")  # 10.7% a year

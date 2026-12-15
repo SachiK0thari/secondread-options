@@ -35,7 +35,7 @@ The cash-secured put screener accepts 30 to 45 days to expiration, falling back 
 
 A 30-day put becomes a 0DTE put if held to expiration. The gamma, pin and late-assignment risks described above return in the final days of every short put the screener produces; the *Exit rules and profit taking* document discusses the common practice of closing before that point. The app does not manage open positions.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The `dte_min` and `dte_fallback_min` values in `config/screener_rules.yaml` (30 and 21 for CSP and PMCC, 365 for LEAPS) are the rule that keeps zero-DTE and short-dated contracts out of the Candidates tab, and the Learn tab's *Gamma* and *Theta* documents explain the Greeks involved.
 

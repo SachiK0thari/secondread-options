@@ -28,7 +28,7 @@ The risk-free rate is also what idle cash can earn. A cash reserve held in a mon
 
 The "free" in risk-free rate refers only to default risk on a 13-week bill held to maturity. It does not mean the rate is stable, and it does not mean the purchasing power of the proceeds is preserved: when inflation runs above the bill yield, the real return is negative. The rate the app fetches is delayed free-tier data and can be stale or unavailable, in which case the engine substitutes a configured fallback and labels it; a projection built on a stale rate is only as current as the rate. Finally, a brokerage's cash sweep may pay far less than the bill yield, so the floor an investor actually earns on collateral can be well below ^IRX.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The regime node calls `get_risk_free_rate()`, which reads ^IRX and converts the percentage to a fraction, falling back to a constant when the feed has no bill index. Every Black-Scholes calculation in the screener and the risk engine uses that single value, and the report header prints it with its source. In the Goal Planning agent's projections, the profile's cash reserve is assumed to earn the risk-free rate rather than the portfolio return, so a conservative profile's 35% reserve grows at the bill yield in both the base and stress paths. The number is stated on the Goals tab beside the assumed return so the user can see the two rates separately.
 

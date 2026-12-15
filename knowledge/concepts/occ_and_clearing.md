@@ -39,7 +39,7 @@ In an over-the-counter contract, each party bears the risk that the other fails 
 
 The protection is against a counterparty's default, not against the position. A put writer still owns the shares at the strike after assignment, however far the stock has fallen. Partial assignment of a multi-contract position is normal. And the broker, not the OCC, is the writer's point of contact: the exercise cut-off time, the allocation method and the margin call that may follow are all broker rules.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 Every Sources section in the Learn tab that cites the OCC is citing the ODD described above, and the Compliance agent requires that each explanation carry such a citation. The *Assignment* document in Learn describes the mechanics of being assigned on a cash-secured put; this one explains who does the assigning.
 

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pytest
 
 from options_scout.agent.chat import ChatSession
 from options_scout.agent.deps import Deps
 from options_scout.agent.graph import build_agents, initial_state, thread_config
+from options_scout.agent.nodes.tax_math import pick_put
 from options_scout.agent.nodes.tax_retrieval import MAX_SOURCES, expand, fuse_documents
 from options_scout.config import AppConfig, load_config
 from options_scout.core import compliance as cc
@@ -157,3 +159,119 @@ def test_the_question_is_not_run_data_at_any_depth() -> None:
     # a number that does come from the run is still caught
     leaked = {"tax": {"question": "q", "facts": {"cash_paid_at_assignment": 1256}}}
     assert not cc.check_education_only(Narrative(paragraphs=[edu]), leaked, []).passed
+
+
+# ------------------------------- the put a question names (found recording the demo video)
+@pytest.fixture(scope="module")
+def screened(deps: Deps) -> dict[str, Any]:
+    session = ChatSession(deps)
+    r = session.send(
+        "t-tax-pick",
+        "Show me cash-secured puts. I have 60,000 in a cash account, balanced, and I'm a beginner.",
+    )
+    assert r.status == "completed"
+    return dict(session.graph.get_state(thread_config("t-tax-pick")).values)
+
+
+def _csps(state: dict[str, Any]) -> list[Any]:
+    return [r.candidate for r in state["ranked"] if r.candidate.strategy == "csp"]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What happens to my taxes if that Nike put is assigned?",
+        "What's my cost basis if Nike's put gets assigned?",
+        "what's my basis if the nke put is assigned",
+        "Tax on the NKE put if it expires?",
+    ],
+)
+def test_the_put_named_by_company_or_ticker_is_illustrated(
+    screened: dict[str, Any], config_module: AppConfig, question: str
+) -> None:
+    puts = _csps(screened)
+    assert puts[0].ticker != "NKE", "precondition: the top-ranked put is not Nike's"
+    best_nke = next(p for p in puts if p.ticker == "NKE")
+    put, note = pick_put(screened, question, config_module.quality)
+    assert put is not None and note is None
+    assert put.id == best_nke.id
+
+
+def test_a_strike_in_the_question_picks_that_put(
+    screened: dict[str, Any], config_module: AppConfig
+) -> None:
+    nke = [p for p in _csps(screened) if p.ticker == "NKE"]
+    assert len(nke) > 1, "precondition: more than one Nike put was screened"
+    wanted = nke[-1]
+    put, _ = pick_put(
+        screened, f"Taxes if the Nike {wanted.strike:g} put is assigned?", config_module.quality
+    )
+    assert put is not None and put.id == wanted.id
+
+
+def test_without_a_name_the_top_ranked_put_illustrates(
+    screened: dict[str, Any], config_module: AppConfig
+) -> None:
+    """Lower-case words that are also tickers (cost, low) do not name a stock."""
+    put, note = pick_put(
+        screened,
+        "What is my cost basis if a low strike put is assigned, and the account size is 60,000?",
+        config_module.quality,
+    )
+    assert put is not None and note is None and put.id == _csps(screened)[0].id
+
+
+def test_a_named_stock_with_no_screened_put_is_not_swapped_for_another(
+    screened: dict[str, Any], config_module: AppConfig
+) -> None:
+    screened_tickers = {p.ticker for p in _csps(screened)}
+    absent = next(c for c in config_module.quality.tickers if c.ticker not in screened_tickers)
+    put, note = pick_put(
+        screened, f"What are the taxes if a {absent.name} put is assigned?", config_module.quality
+    )
+    assert put is None
+    assert note is not None and absent.ticker in note
+
+
+def test_the_chat_reply_illustrates_the_named_put(deps: Deps) -> None:
+    session = ChatSession(deps)
+    t = "t-tax-nike"
+    session.send(
+        t,
+        "Show me cash-secured puts. I have 60,000 in a cash account, balanced, and I'm a beginner.",
+    )
+    r = session.send(t, "What happens to my taxes if that Nike put is assigned?")
+    assert r.turn.intent == "tax" and r.turn.compliance is not None and r.turn.compliance.passed
+    facts = session.graph.get_state(thread_config(t)).values["tax_facts"]
+    assert facts.ticker == "NKE"
+    assert "NKE" in r.turn.text
+
+
+def test_a_tax_answer_the_model_cannot_pass_falls_back_to_the_deterministic_answer(
+    deps: Deps, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W-T4: the live model's tax replies invented a section number on every attempt; the reader
+    then gets the rule-based answer with the screened put's illustration, checked again, not the
+    fixed sentence."""
+    session = ChatSession(deps)
+    t = "t-tax-rules-fallback"
+    session.send(
+        t,
+        "Show me cash-secured puts. I have 60,000 in a cash account, balanced, and I'm a beginner.",
+    )
+    invented = Narrative(
+        paragraphs=[
+            Paragraph(
+                mode="education",
+                text="Assignment is a Section 1256 event taxed at 60/40 [S1].",
+                citations=["S1"],
+                written_by="model",
+            )
+        ]
+    )
+    monkeypatch.setattr(deps.llm, "answer_tax", lambda *a, **kw: invented)
+    r = session.send(t, "What happens to my taxes if that Nike put is assigned?")
+    assert r.turn.intent == "tax" and r.turn.compliance is not None and r.turn.compliance.passed
+    assert "could not produce an explanation" not in r.turn.text
+    assert "1256" not in r.turn.text
+    assert "NKE" in r.turn.text

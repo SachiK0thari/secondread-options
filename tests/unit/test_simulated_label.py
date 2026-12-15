@@ -1,8 +1,8 @@
 """M3: bundled data is labelled "Simulated data, not real quotes" wherever a price can be seen.
 
 The bundled market (``tests/fixtures/market/``) is synthetic. The report header, the market
-overview strip and the Setup tab's data-source choice must never let a reader take its prices for
-real quotes. Live sources keep their delayed-data wording. No network.
+overview strip, the Setup tab's data-source choice and the chat's screen summary must never let a
+reader take its prices for real quotes. Live sources keep their delayed-data wording. No network.
 """
 
 from __future__ import annotations
@@ -45,3 +45,11 @@ def test_strip_data_age_live_is_unchanged() -> None:
 
 def test_setup_radio_option_names_the_data_simulated() -> None:
     assert SOURCE_SAMPLE.startswith(SIMULATED_DATA_LABEL)
+
+
+def test_chat_screen_summary_names_fixture_data_simulated() -> None:
+    from options_scout.agent.chat import _data_note
+
+    assert _data_note("fixture") == f"{SIMULATED_DATA_LABEL}."
+    assert "delayed" not in _data_note("fixture")
+    assert _data_note("live") == "Market data is delayed."

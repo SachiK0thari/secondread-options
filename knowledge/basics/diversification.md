@@ -28,7 +28,7 @@ Suppose an investor sells cash-secured puts on five large technology companies, 
 
 In a severe market decline, correlations rise and almost everything falls together, so diversification offers the least protection exactly when it is most wanted. Diversification across many names also dilutes the effect of any one good decision, which is the price paid for the protection. An investor can also be diversified in name only: a dozen holdings that all depend on consumer spending, or on cheap credit, share a hidden common factor that only shows up in a downturn.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 Every ticker in `config/quality_universe.yaml` carries a **sector** field (Technology, Healthcare, Consumer Defensive, Consumer Cyclical, Communication Services, Financials, ETF and so on), and the Portfolio & Risk tab groups the realistic loss of the proposed positions by that field. One of the portfolio constraints, **max per sector**, caps the realistic loss in any single sector at 25%, 30% or 35% of account value for the conservative, balanced and aggressive profiles, and a separate **max exposure per ticker** constraint caps any one name. The holdings section of the same tab applies the same grouping to shares the user already owns, so the screen can show whether a new put would add to an existing sector tilt. The -10/-20/-30% stress test applies a single market-wide shock to every position, which is the market risk that no sector mix removes.
 

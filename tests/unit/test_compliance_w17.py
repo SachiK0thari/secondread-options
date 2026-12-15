@@ -1,4 +1,4 @@
-"""W17: the smaller gate defects, one block per step of docs/remediation-plan.md."""
+"""W17: the smaller gate defects, one block per step of the W17 remediation plan."""
 
 from __future__ import annotations
 

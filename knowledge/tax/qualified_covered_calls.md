@@ -32,7 +32,7 @@ A **poor man's covered call** (PMCC) pairs a long LEAPS call with a short call a
 
 The traps are writing a call with 30 or fewer days to expiry (it fails the QCC test), writing a call deeper in the money than the benchmark allows, and assuming a PMCC is a covered call for tax purposes. Each can turn an expected long-term gain short-term or defer a loss the writer planned to use.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The PMCC screener pairs each LEAPS with a 30-45 DTE short call. A call needs at least 31 days to expiry when written to qualify, but that matters only for calls written on shares; a PMCC short call cannot qualify at any DTE. The app does not test the deep-in-the-money benchmark and does not model straddle deferral. The Tax & Accounts page in Learn links to this document for any PMCC candidate.
 

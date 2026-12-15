@@ -34,7 +34,7 @@ Suppose an investor sold an SPX put and an SPY put on the same day in December, 
 
 The frequent error is assuming an ETF option "counts" as an index option, which misstates both the timing and the character of the gain. The opposite error is holding an SPX position across year-end without expecting the mark-to-market gain. Broker 1099-B forms generally separate Section 1256 contracts into their own box, which helps, but the taxpayer remains responsible for classifying each product correctly.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The quality universe in `config/quality_universe.yaml` contains only individual stocks plus SPY and QQQ, so the Candidates tab never shows a Section 1256 contract. The Tax & Accounts page in Learn links here so a user who asks the Scout chat about "60/40 treatment" gets the reason it does not apply to the app's candidates rather than a rate.
 

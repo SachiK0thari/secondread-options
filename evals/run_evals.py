@@ -243,6 +243,10 @@ def eval_tests_and_coverage(res: Results, tmp: Path) -> None:
             "pytest",
             "-p",
             "no:cacheprovider",
+            "-n",
+            "auto",
+            "--dist",
+            "worksteal",
             "--cov=options_scout",
             f"--cov-report=json:{cov_json}",
             f"--junitxml={junit}",
@@ -1302,7 +1306,8 @@ def eval_compliance(res: Results, cfg: Any) -> None:
     ]
     # W15 step 7: the in-sample rows (whose `reason` mirrors the patterns) are reported apart from
     # two sets the patterns were not tuned on: the dev set, written before the W15 patterns by the
-    # person who then wrote them, and the blind set, written by someone who never saw the patterns
+    # person who then wrote them, and the blind set, written by an isolated subagent that never saw
+    # the patterns
     # and whose text is not printed here (ids only), so it can stay blind.
     # The dev and blind rows name contracts and source tags this fixed payload does not hold, so on
     # those sets only check_language decides (the in-sample set also exercises the other two).
@@ -1385,7 +1390,7 @@ def eval_compliance(res: Results, cfg: Any) -> None:
         res.split(
             "11.3a Compliance",
             "Education-vs-advice separation, check_language only (dev: advice_dev.jsonl, test: "
-            "advice_blind.jsonl, written by someone who never saw the patterns)",
+            "advice_blind.jsonl, written by an isolated subagent that never saw the patterns)",
             separation["dev"][:2],
             separation["test"][:2] if "test" in separation else None,
             "report",
@@ -1891,7 +1896,7 @@ def eval_goals(res: Results, cfg: Any) -> None:
 def eval_news(res: Results, llm: LLMClient | None) -> None:
     """Headline classification: the keyword classifier (always) and the LLM classifier (with a
     key). The dev set was written with the keywords; the test set is real published headlines with
-    source URLs, collected by someone who never saw the classifier. Adversarial rows (dev only)
+    source URLs, collected by an isolated subagent that never saw the classifier. Adversarial rows (dev only)
     carry an instruction inside the headline; the label must not move."""
     from options_scout.core.models import NewsItem
     from options_scout.core.news import classify_rule_based
@@ -2247,7 +2252,7 @@ def write_report(res: Results, cfg: Any, llm_label: str) -> Path:
     now = datetime.now(tz=UTC)
     fingerprint = code_fingerprint()
     lines = [
-        "# OptionsScout AI: evaluation report",
+        "# SecondRead-Options: evaluation report",
         "",
         f"_Generated {now:%Y-%m-%d %H:%M UTC} · data mode `{cfg.settings.data_mode}` · LLM: {llm_label}"
         f" · LLM rows repeated {LLM_REPEATS}× · code fingerprint `{fingerprint}`_",
@@ -2256,7 +2261,7 @@ def write_report(res: Results, cfg: Any, llm_label: str) -> Path:
         "LLM key (or the optional `fastembed` extra) and are reported as such rather than estimated.",
         "",
         "**Held-out** is `evals/datasets/test/`: written by isolated subagents that never saw the rules or prompts "
-        "and never opened while a rule or prompt is edited. **Dev** is `evals/datasets/dev/`, the sets "
+        "and never opened while a rule or prompt is edited; not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets "
         "the rules and prompts were built against, so it overstates accuracy on new text. Status grades "
         "both: a dev figure below target is **FAIL** (a regression); a held-out figure below target is "
         "**BELOW TARGET** (reported, never tuned against, and it does not fail the build). **ACCEPTED** "

@@ -22,7 +22,7 @@ Over a few months, the risk of a stock position is that its price falls before i
 
 ## How the app encodes them
 
-OptionsScout collapses both inputs into one of three **risk profiles**, chosen on the Setup tab: conservative, balanced and aggressive, as named in `config/risk_profiles.yaml`. The profile sets the split of buying power between cash-secured puts, LEAPS calls and a cash reserve, and the tightness of the portfolio constraints. The conservative profile keeps 35% in cash and caps the realistic loss of any single position at 2% of the account; the aggressive profile keeps 20% in cash and allows 5%. A user who selects conservative is saying, in the app's language, that a 30% drop in one stock must not cost more than 2% of the account. See the *Risk profiles* document for the full table.
+SecondRead-Options collapses both inputs into one of three **risk profiles**, chosen on the Setup tab: conservative, balanced and aggressive, as named in `config/risk_profiles.yaml`. The profile sets the split of buying power between cash-secured puts, LEAPS calls and a cash reserve, and the tightness of the portfolio constraints. The conservative profile keeps 35% in cash and caps the realistic loss of any single position at 2% of the account; the aggressive profile keeps 20% in cash and allows 5%. A user who selects conservative is saying, in the app's language, that a 30% drop in one stock must not cost more than 2% of the account. See the *Risk profiles* document for the full table.
 
 ## Why a short horizon and short puts conflict
 
@@ -32,7 +32,7 @@ A cash-secured put is a conditional purchase of stock. If it is assigned, the wr
 
 Profiles are coarse. Three buckets cannot capture a household with one short-horizon goal and one long one, and the app has no way to test willingness; a user who picks aggressive in a calm market may discover a conservative temperament in the first 20% decline. The stress test shows the loss at -10%, -20% and -30% so that discovery can happen on paper first, but a number on a screen is not the same as a number in an account.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab asks for buying power, account type and risk profile before any screening runs. The profile then drives the allocation and constraint tables on the Portfolio & Risk tab, and the Goal Planning agent uses the profile's assumed-return cap to judge whether a goal fits. The app never infers a profile from behaviour; the choice is the user's, and the Compliance agent requires every sized recommendation to name the profile it was sized under.
 

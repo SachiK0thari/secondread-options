@@ -30,7 +30,7 @@ Now suppose instead the investor sells one put with a $50 strike expiring in 40 
 
 Share prices can fall to zero if a company fails, and no amount of past dividend history prevents that. A single stock can also drop 20% or more in one day on earnings news. Beginners sometimes read "ownership" as "safety"; it is not. Owning shares concentrates an investor's result on one company's fortunes, and an obligation to buy shares through a short put carries the same downside from the strike price onward.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The app's whole premise rests on this distinction. The Quality Screen tab filters the curated "good-to-own" universe through a deterministic quality gate (price at or above $20, average volume at or above 1 million shares, 30-day realised volatility at or below 35%, and more) so that every short put the Candidates tab lists is on a company the user would accept owning if the obligation becomes shares. The Portfolio & Risk tab then treats each CSP as if the shares might be bought, reporting the **realistic loss** as the loss if the stock drops 30% at expiry, not the premium at risk.
 

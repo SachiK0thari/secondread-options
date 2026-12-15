@@ -32,7 +32,7 @@ This app computes the **Reg T strategy-based minimum** for a short put using the
 
 Lower margin is not lower risk. A naked put under portfolio margin can be written with a fraction of the collateral a cash-secured put needs, so a 30% decline in the stock, the app's realistic-loss scenario, can wipe out the account's equity and trigger a margin call that is met by forced sales at the worst time. House requirements can rise during the trade. Under either system the maximum loss of a short put is the same: strike minus premium, times 100.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows return on margin for CSP candidates when the Setup tab records a margin account, computed from the Reg T minimum, with a note that broker margin differs. Return on collateral, which assumes the full strike is set aside, is shown for cash accounts, which is how an IRA is entered. On a margin account the app's short puts are sized on the Reg T requirement, which makes them naked puts, and the report says so. A portfolio margin account is sized with the same Reg T rules: the app does not model a broker's risk-based requirement, so the margin figure shown will differ from the broker's.
 

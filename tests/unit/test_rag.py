@@ -399,7 +399,7 @@ def test_basics_and_tax_docs_meet_the_phase_12_contract(corpus: list[Document]) 
         assert 300 <= d.word_count <= 800, (d.id, d.word_count)
         assert d.url.startswith("http"), d.id
         assert d.level in ("beginner", "intermediate", "advanced"), d.id
-        assert "Where this shows up in OptionsScout" in d.body, d.id
+        assert "Where this shows up in SecondRead-Options" in d.body, d.id
         if d.kind == "tax":
             assert disclaimer in d.body, d.id
     assert (

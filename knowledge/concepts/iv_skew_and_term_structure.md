@@ -36,7 +36,7 @@ Term structure matters at entry. In backwardation the near-dated premium looks u
 
 Skew and term structure are read from quoted prices, and delayed or wide quotes make the curves noisy, especially for far-out-of-the-money strikes. The explanations above are descriptive, not predictive: a steep skew says protection is expensive, not that a drop is coming. IV is also model-dependent; two vendors can quote different IVs for the same option.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The quality gate's rule that at-the-money IV must be at most 45% and the CSP screener's soft preference for an IV rank above 30% both use ATM IV, so the app does not compute or display skew directly; the delta column is the closest proxy, since the same delta on a steeper skew yields a larger premium. The *Volatility regime* document explains how the VIX percentile tilts the allocation between CSPs and LEAPS, which is a term-structure-adjacent signal.
 

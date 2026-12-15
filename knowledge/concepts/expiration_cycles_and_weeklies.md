@@ -32,7 +32,7 @@ Because weekly series can fail the open-interest filter of 500 contracts, there 
 
 A monthly that expires on a Thursday because of a holiday has one fewer day than a calendar count suggests. A weekly that qualifies today because its open interest crossed 500 can be the only liquid series at that expiration, so a fill at a reasonable price depends on that one strike. Companies report about every 91 days, so a company's next earnings date falls within 45 days of today about half the time, excluding some of the window's expirations, and within 30 days about a third of the time, excluding all of them; that shrinks the choice further in earnings season.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows the expiration date and DTE for every CSP and PMCC short leg, and marks fallback picks with `dte_outside_preferred` so the Scout chat can explain why a 24-day put appears. The windows live in `config/screener_rules.yaml` as `dte_min: 30`, `dte_max: 45`, `dte_fallback_min: 21` and `dte_fallback_max: 60`. LEAPS use a separate rule of at least 365 DTE with 540 preferred.
 

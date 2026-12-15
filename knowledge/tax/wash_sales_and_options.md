@@ -32,7 +32,7 @@ If the replacement shares are acquired inside an IRA or Roth IRA, Revenue Ruling
 
 Brokers are required to report wash sales on Form 1099-B only for identical securities within the same account, so a loss in one account and an assignment in another will not be flagged for the taxpayer. Monthly puts on one stock mixed with occasional share sales produce overlapping windows that are tedious to untangle. A disallowed loss near year-end moves a deduction into the following year.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The holdings section of the Portfolio & Risk tab records shares and cost basis but no acquisition dates, so it cannot tell whether a sale falls inside a wash-sale window; the Tax & Accounts page in Learn links to this document when a user asks the Scout chat about selling a stock they also write puts on. The app does not compute wash sale adjustments; it points to the broker's 1099-B and this rule.
 

@@ -251,7 +251,8 @@ def _checked(got: dict[str, Any]) -> ComplianceReport:
 @pytest.fixture(scope="module")
 def screen_thread(server: MCPServer[None]) -> str:
     """One finished fixture screen whose thread the specialist tools continue."""
-    # $450k: a conservative cash account fits one AAPL put from $428,966 on the 2026-11-10 quotes
+    # $450k: on the synthetic fixtures a conservative cash account sizes puts and LEAPS, so the
+    # specialist tools have a sized portfolio to read
     r = _call(server, "screen_options", {"buying_power": 450000, "strategy": "csp"})
     assert not r.is_error, r.content
     return str(r.structured_content["thread_id"])

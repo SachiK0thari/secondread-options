@@ -32,7 +32,7 @@ An IRA can only be funded up to an annual contribution limit, which the IRS IRA 
 
 The tax shelter does not change the market risk: an assigned put in an IRA loses value with the stock exactly as it would elsewhere, and the loss cannot be deducted against other income because nothing inside the IRA is deductible. Early withdrawal to meet a goal outside retirement triggers tax and, usually, an additional tax (see *Early withdrawal from an IRA*). Finally, an IRA with options approval can still be restricted by the broker after a good-faith violation on unsettled funds.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab offers cash, margin and portfolio margin accounts; it has no separate IRA type. An IRA should be entered as a **cash** account (a request that says "IRA" or "Roth" is read that way), which gives the IRA treatment: return on collateral rather than return on margin, no Reg T sizing, and the account's cash as the hard ceiling. The Goals tab does not know which account funds a goal, so it does not hold IRA balances back for goals that fall before age 59 1/2; that judgment is the reader's.
 

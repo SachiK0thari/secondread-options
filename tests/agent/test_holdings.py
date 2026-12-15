@@ -104,7 +104,7 @@ def test_seventh_constraint_limits_contracts_and_is_checked(config_module: AppCo
         rules=cfg.rules,
         pmcc_pairs=[],
     )
-    # the demo account: on the 2026-11-10 quotes a $100k account fits no put at all
+    # $1M so every risk profile sizes positions on the synthetic fixtures
     account = 1_000_000
     profile = UserProfile(
         buying_power=account,

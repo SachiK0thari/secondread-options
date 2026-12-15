@@ -1,19 +1,19 @@
-# OptionsScout AI screening report: run `<run_id>`
+# SecondRead-Options screening report: run `<run_id>`
 _As of 2026-12-11 21:00 UTC · Simulated data, not real quotes · LLM mode fixture · for education only._
 
 > Educational screening tool. Not investment, tax or legal advice. Options involve significant risk, including loss exceeding the premium received on margin. Data may be delayed or inaccurate.
 
 ## Profile
-**Buying power** $1,000,000 · **Account value** $1,000,000 · **Account** margin · **Risk** balanced · **Strategies** csp, leaps, pmcc · **Max positions** 8
+**Buying power** $60,000 · **Account value** $60,000 · **Account** cash · **Risk** balanced · **Strategies** csp, leaps, pmcc · **Max positions** 8
 
 ## Regime and allocation
 VIX 16.57 (53th percentile, normal), risk-free rate 3.75% (fixture data).
 
 | Bucket | Share | Dollars |
 |---|---|---|
-| Short puts on margin (naked) | 45% | $450,000 |
-| LEAPS / PMCC | 25% | $250,000 |
-| Held back (unallocated buying power) | 30% | $300,000 |
+| CSP collateral | 45% | $27,000 |
+| LEAPS / PMCC | 25% | $15,000 |
+| Cash reserve | 30% | $18,000 |
 
 - balanced profile baseline: CSP 45%, LEAPS/PMCC 25%, cash reserve 30%.
 - VIX 16.57 sits at the 53th percentile of its last year (normal).
@@ -211,38 +211,37 @@ IV/HV: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over 
 | LEAPS-NKE-2029-01-19-40C | 40 | 2029-01-19 | 770 | 0.85 | 26.83 | 2.1% | 1.9% | 66.83 | 2,143/4% | 69C 2027-01-15 Δ0.25 mid 0.96 (net Δ 0.59, safety +2.17) |  |
 
 ## Sized portfolio
-> ⚠️ Only $177,818 of the $700,000 set aside for the requested strategies is used (25%); the rest stays in cash.
+> ⚠️ Only $18,277 of the $42,000 set aside for the requested strategies is used (44%); the rest stays in cash.
 
 | Candidate | Strategy | Contracts | Strike | Expiry | Capital | Margin | Loss at expiry if −30% | $ delta | Premium | Score | PMCC short call |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| LEAPS-KO-2029-01-19-47.5C | leaps | 14 | 47.5 | 2029-01-19 | $28,896 | n/a | $28,896 | 55,670 | -28,896 | 0.71 | PMCCSC-KO-2027-01-15-70.5C |
-| LEAPS-QQQ-2029-01-19-400C | leaps | 1 | 400 | 2029-01-19 | $16,239 | n/a | $16,239 | 43,696 | -16,239 | 0.70 | n/a |
-| LEAPS-SPY-2027-12-17-500C | leaps | 2 | 500 | 2027-12-17 | $24,022 | n/a | $24,022 | 82,237 | -24,022 | 0.66 | PMCCSC-SPY-2027-01-15-625C |
-| CSP-QQQ-2027-01-15-505P | short put on margin (naked) | 2 | 505 | 2027-01-15 | $19,107 | $19,107 | $26,893 | 30,904 | 1,307 | 0.65 | n/a |
-| LEAPS-MRK-2029-01-19-60C | leaps | 10 | 60 | 2029-01-19 | $28,635 | n/a | $28,635 | 47,848 | -28,635 | 0.65 | PMCCSC-MRK-2027-01-15-92C |
-| LEAPS-CSCO-2029-01-19-42.5C | leaps | 14 | 42.5 | 2029-01-19 | $28,420 | n/a | $28,420 | 48,269 | -28,420 | 0.65 | PMCCSC-CSCO-2027-01-15-64.5C |
-| CSP-AAPL-2027-01-08-230P | short put on margin (naked) | 5 | 230 | 2027-01-08 | $20,540 | $20,540 | $29,460 | 31,819 | 1,540 | 0.65 | n/a |
-| LEAPS-AAPL-2027-12-17-190C | leaps | 2 | 190 | 2027-12-17 | $11,959 | n/a | $11,959 | 28,785 | -11,959 | 0.65 | PMCCSC-AAPL-2027-01-08-252.5C |
+| CSP-NKE-2027-01-15-60P | cash-secured put | 1 | 60 | 2027-01-15 | $5,879 | n/a | $1,399 | 1,665 | 121 | 0.65 | n/a |
+| CSP-KO-2027-01-15-66P | cash-secured put | 1 | 66 | 2027-01-15 | $6,524 | n/a | $1,764 | 1,986 | 76 | 0.62 | n/a |
+| CSP-CSCO-2027-01-15-59.5P | cash-secured put | 1 | 59.5 | 2027-01-15 | $5,874 | n/a | $1,534 | 1,651 | 76 | 0.58 | n/a |
 
 | Metric | Value |
 |---|---|
-| Short-put notional | $216,000 |
-| Capital used | $177,818 (18% of buying power) |
-| Reg T margin used | $39,647 |
-| LEAPS net debit | $138,172 |
-| Loss at expiry if −30% (all positions) | $194,524 |
-| Net dollar delta | 369,228 |
-| Net premium (income − debits) | -135,324 |
-| Unused buying power | $822,182 |
-| Cash needed if every put is assigned (+ LEAPS debits) | $354,172 |
+| Short-put notional | $18,550 |
+| Capital used | $18,277 (30% of buying power) |
+| Reg T margin used | $0 |
+| LEAPS net debit | $0 |
+| Loss at expiry if −30% (all positions) | $4,697 |
+| Net dollar delta | 5,302 |
+| Net premium (income − debits) | 273 |
+| Cash reserve | $41,723 |
+| Cash needed if every put is assigned | $18,550 |
 
-<details><summary>Skipped candidates (5)</summary>
+<details><summary>Skipped candidates (33)</summary>
 
-- LEAPS-KO-2029-01-19-50C: already hold a leaps on KO
-- LEAPS-QQQ-2027-12-17-425C: already hold a leaps on QQQ
-- LEAPS-SPY-2028-01-21-500C: already hold a leaps on SPY
-- CSP-QQQ-2027-01-15-500P: already hold a csp on QQQ
-- LEAPS-SBUX-2029-01-19-60C: max positions reached
+- LEAPS-KO-2029-01-19-47.5C: 0 contracts fit (max loss per position) · fits from $68,800
+- LEAPS-QQQ-2029-01-19-400C: 0 contracts fit (allocation budget) · fits from $541,317
+- LEAPS-KO-2029-01-19-50C: 0 contracts fit (max loss per position) · fits from $62,250
+- LEAPS-QQQ-2027-12-17-425C: 0 contracts fit (max loss per position) · fits from $386,034
+- LEAPS-SPY-2027-12-17-500C: 0 contracts fit (max loss per position) · fits from $400,367
+- LEAPS-SPY-2028-01-21-500C: 0 contracts fit (max loss per position) · fits from $407,384
+- CSP-QQQ-2027-01-15-505P: 0 contracts fit (allocation budget) · fits from $448,217
+- LEAPS-MRK-2029-01-19-60C: 0 contracts fit (max loss per position) · fits from $95,450
+- …
 
 </details>
 
@@ -251,41 +250,29 @@ IV/HV: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over 
 
 | Constraint | Value | Limit | Status |
 |---|---|---|---|
-| short_put_notional_x | 0.216 | 1.000 | PASS |
-| margin_usage | 0.040 | 0.400 | PASS |
+| short_put_notional_x | 0.309 | 1.000 | PASS |
 | max_loss_per_position | 0.029 | 0.030 | PASS |
-| max_exposure_per_ticker | 0.043 | 0.080 | PASS |
-| max_per_sector | 0.070 | 0.300 | PASS |
-| portfolio_loss | 0.195 | 0.200 | PASS |
-| assignment_cash_x | 0.354 | 1.000 | PASS |
-| dollar_delta_x | 0.369 | 1.000 | PASS |
+| max_exposure_per_ticker | 0.029 | 0.080 | PASS |
+| max_per_sector | 0.029 | 0.300 | PASS |
+| portfolio_loss | 0.078 | 0.200 | PASS |
+| assignment_cash_x | 0.309 | 1.000 | PASS |
+| dollar_delta_x | 0.088 | 1.000 | PASS |
 
 **Stress test (instant move today, before expiry; each leg repriced with BSM before and after; the IV shock is the figure for a 30-day option and shrinks as √(30 / DTE) for longer-dated legs):**
 
 | Market move | IV shock | P&L | % of account |
 |---|---|---|---|
-| -10% | +50% | -46,486 | -4.6% |
-| -20% | +50% | -98,955 | -9.9% |
-| -30% | +50% | -148,902 | -14.9% |
+| -10% | +50% | -1,238 | -2.1% |
+| -20% | +50% | -2,825 | -4.7% |
+| -30% | +50% | -4,677 | -7.8% |
 
-- ⚠️ Only $177,818 of the $700,000 set aside for the requested strategies is used (25%); the rest stays in cash.
-- ⚠️ CSP-AAPL-2027-01-08-230P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ CSP-QQQ-2027-01-15-505P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ LEAPS-AAPL-2027-12-17-190C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given.
-- ⚠️ LEAPS-AAPL-2027-12-17-190C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ LEAPS-CSCO-2029-01-19-42.5C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given.
-- ⚠️ LEAPS-CSCO-2029-01-19-42.5C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ LEAPS-KO-2029-01-19-47.5C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given.
-- ⚠️ LEAPS-KO-2029-01-19-47.5C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ LEAPS-MRK-2029-01-19-60C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given.
-- ⚠️ LEAPS-MRK-2029-01-19-60C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ LEAPS-QQQ-2029-01-19-400C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ LEAPS-SPY-2027-12-17-500C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given.
-- ⚠️ LEAPS-SPY-2027-12-17-500C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
-- ⚠️ Margin account: the puts are sized as naked puts on the Reg T requirement ($39,647), but the loss at a -30% move is $194,524 and assignment of every put plus the LEAPS debits would need $354,172 in cash. Brokers can raise requirements at any time, especially in volatile markets.
+- ⚠️ Only $18,277 of the $42,000 set aside for the requested strategies is used (44%); the rest stays in cash.
+- ⚠️ CSP-CSCO-2027-01-15-59.5P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
+- ⚠️ CSP-KO-2027-01-15-66P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
+- ⚠️ CSP-NKE-2027-01-15-60P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
 
 ## Explanation
-**Allocation.** With $1,000,000 of buying power in a margin account and a balanced profile, the plan sets aside $450,000 for cash-secured put collateral, $250,000 for LEAPS/PMCC and keeps $300,000 in reserve. The VIX reading of 16.57 sits at the 53 percentile of its past year, so the regime is normal and the tilt applied was "none".
+**Allocation.** With $60,000 of buying power in a cash account and a balanced profile, the plan sets aside $27,000 for cash-secured put collateral, $15,000 for LEAPS/PMCC and keeps $18,000 in reserve. The VIX reading of 16.57 sits at the 53 percentile of its past year, so the regime is normal and the tilt applied was "none".
 
 **Quality screen.** 9 underlying(s) passed the good-to-own gate (curated list plus limits on realised and implied volatility, price, liquidity and distance below the 90-day high): QQQ (quality 81), KO (quality 78), AAPL (quality 74), SBUX (quality 73), NKE (quality 70), MRK (quality 68), COST (quality 67), SPY (quality 65). Only these were screened for options.
 
@@ -299,11 +286,11 @@ IV/HV: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over 
 
 **LEAPS: long-dated call options as a leveraged stand-in for owning shares.** **LEAPS** (Long-term Equity AnticiPation Securities) is the exchanges' name for listed options with more than a year until expiration. They trade and settle exactly like shorter options; only the time horizon is different. This app screens **deep in-the-money LEAPS calls** as a way to hold long exposure to a good-to-own stock for a year or more while committing less capital than buying the shares outright. [S3]
 
-**Sized positions.** LEAPS-KO-2029-01-19-47.5C: 14 contract(s) of the leaps with strike 47.5 expiring 2029-01-19, using $28,896 of capital with a realistic loss of $28,896, the net premium paid. Breakeven at expiry $68.14. It is paired with short call PMCCSC-KO-2027-01-15-70.5C. LEAPS-QQQ-2029-01-19-400C: 1 contract(s) of the leaps with strike 400 expiring 2029-01-19, using $16,239 of capital with a maximum loss of $16,240, the premium paid. Breakeven at expiry $562.39. LEAPS-SPY-2027-12-17-500C: 2 contract(s) of the leaps with strike 500 expiring 2027-12-17, using $24,022 of capital with a realistic loss of $24,022, the net premium paid. Breakeven at expiry $620.11. It is paired with short call PMCCSC-SPY-2027-01-15-625C. CSP-QQQ-2027-01-15-505P: 2 contract(s) of the csp with strike 505 expiring 2027-01-15, using $19,107 of capital with a realistic loss of $26,893 if the underlying falls 30%. Breakeven at expiry $498.46, maximum loss $99,693. LEAPS-MRK-2029-01-19-60C: 10 contract(s) of the leaps with strike 60 expiring 2029-01-19, using $28,635 of capital with a realistic loss of $28,635, the net premium paid. Breakeven at expiry $88.64. It is paired with short call PMCCSC-MRK-2027-01-15-92C. LEAPS-CSCO-2029-01-19-42.5C: 14 contract(s) of the leaps with strike 42.5 expiring 2029-01-19, using $28,420 of capital with a realistic loss of $28,420, the net premium paid. Breakeven at expiry $62.80. It is paired with short call PMCCSC-CSCO-2027-01-15-64.5C. CSP-AAPL-2027-01-08-230P: 5 contract(s) of the csp with strike 230 expiring 2027-01-08, using $20,540 of capital with a realistic loss of $29,460 if the underlying falls 30%. Breakeven at expiry $226.92, maximum loss $113,460. LEAPS-AAPL-2027-12-17-190C: 2 contract(s) of the leaps with strike 190 expiring 2027-12-17, using $11,959 of capital with a realistic loss of $11,959, the net premium paid. Breakeven at expiry $249.79. It is paired with short call PMCCSC-AAPL-2027-01-08-252.5C.
+**Sized positions.** CSP-NKE-2027-01-15-60P: 1 contract(s) of the csp with strike 60 expiring 2027-01-15, using $5,879 of capital with a realistic loss of $1,399 if the underlying falls 30%. Breakeven at expiry $58.79, maximum loss $5,879. CSP-KO-2027-01-15-66P: 1 contract(s) of the csp with strike 66 expiring 2027-01-15, using $6,524 of capital with a realistic loss of $1,764 if the underlying falls 30%. Breakeven at expiry $65.23, maximum loss $6,524. CSP-CSCO-2027-01-15-59.5P: 1 contract(s) of the csp with strike 59.5 expiring 2027-01-15, using $5,874 of capital with a realistic loss of $1,534 if the underlying falls 30%, flagged bottleneck_easing (new supply or decelerating prices in its layer). Breakeven at expiry $58.74, maximum loss $5,874.
 
-**Risk.** 8 of 8 constraint checks pass. Stress test with an instant move and an IV shock: a -10% move gives -$46,486; a -20% move gives -$98,955; a -30% move gives -$148,902. The combined realistic loss at a 30% drop across all positions is $194,524.
+**Risk.** 7 of 7 constraint checks pass. Stress test with an instant move and an IV shock: a -10% move gives -$1,238; a -20% move gives -$2,825; a -30% move gives -$4,677. The combined realistic loss at a 30% drop across all positions is $4,697.
 
-**Warnings and limitations.** Only $177,818 of the $700,000 set aside for the requested strategies is used (25%); the rest stays in cash. CSP-AAPL-2027-01-08-230P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility. CSP-QQQ-2027-01-15-505P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility. LEAPS-AAPL-2027-12-17-190C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given. LEAPS-AAPL-2027-12-17-190C: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility. LEAPS-CSCO-2029-01-19-42.5C is sized as a poor man's covered call, a diagonal spread: brokers approve spreads separately, usually at options level 3, and many only in a margin account. No options approval level was given.
+**Warnings and limitations.** Only $18,277 of the $42,000 set aside for the requested strategies is used (44%); the rest stays in cash. CSP-CSCO-2027-01-15-59.5P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility. CSP-KO-2027-01-15-66P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility. CSP-NKE-2027-01-15-60P: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over realised volatility.
 
 Market data is delayed and Greeks are model-derived; these are screened candidates that meet the configured criteria, not recommendations.
 
@@ -320,7 +307,7 @@ Educational screening tool. Not investment, tax or legal advice. Options involve
 ## Compliance
 PASS · audit `<audit_id>` · report · attempt 1
 
-- ✓ `check_numbers`: 84 numbers checked, all grounded
+- ✓ `check_numbers`: 61 numbers checked, all grounded
 - ✓ `check_citations`: 3 tag(s) resolve to retrieved sources
 - ✓ `check_education_only`: education paragraphs carry no run data; short options show their loss
 - ✓ `check_suitability`: suits the profile
@@ -333,7 +320,7 @@ PASS · audit `<audit_id>` · report · attempt 1
 - ✓ `tax_reply`: no tax reply to check
 
 ## Verification
-PASS: 84 numbers checked, 0 ungrounded, banned phrases: none, disclaimer present, citations 3 checked / 0 unknown, attempts 1.
+PASS: 61 numbers checked, 0 ungrounded, banned phrases: none, disclaimer present, citations 3 checked / 0 unknown, attempts 1.
 
 ## Run metadata
 - Models: {"extraction": "deepseek/deepseek-v4.1-flash", "explanation": "deepseek/deepseek-v4.1-flash", "provider": "fixture"}

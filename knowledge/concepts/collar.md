@@ -40,7 +40,7 @@ The protection begins only at the put strike; in the example, the first 10% of a
 
 The app's three strategies all begin with a view that a stock is worth owning: a cash-secured put to be paid while waiting to buy it, a LEAPS call as a leveraged substitute for owning it, and a PMCC that sells calls against the LEAPS. A collar starts from the opposite place, an existing holding that the owner wants to defend. It needs a stock leg the app does not have and a time horizon and tax picture it does not know. The PMCC is not a collar: it has no protective put and its long leg is a call, not shares.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The collar is not screened by this app and does not appear in the Candidates tab. It is described in the Learn tab so that a user comparing the app's strategies with what a broker's platform offers can place it. The holdings section in Portfolio & Risk records shares a user owns, but the app does not build hedges around them.
 

@@ -35,7 +35,7 @@ This is why "cash-secured" is a condition held for the whole life of the trade, 
 
 In a cash account, buying with unsettled funds and then selling before they settle is a **good-faith violation**, and repeated violations lead brokers to restrict the account to settled cash only for 90 days. Assignment can happen on any trading day for American-style options, not only at expiry, so the cash must be there every day. Brokers also differ in how they display settled versus unsettled balances, and a beginner reading "buying power" as "cash" can be caught out. Finally, T+1 is the U.S. standard; other markets settle on other schedules, and corporate actions such as dividends key off settlement dates, which is why the ex-dividend and record dates now usually coincide.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Setup tab asks for account value and account type, and the collateral column in the Candidates tab shows the cash a CSP would tie up: strike times 100 minus the premium, for a cash account. The Portfolio & Risk tab's constraints include a cap on total short-put notional relative to account value, which is a way of making sure the shares could actually be paid for if every put were assigned at once. The Tax & Accounts page in Learn links to this document when it explains settled cash. The app never places trades, so settlement itself happens entirely at the user's broker.
 

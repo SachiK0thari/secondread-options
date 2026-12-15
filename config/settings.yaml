@@ -85,8 +85,8 @@ market_data:
   marketdata:
     api_key_env: MARKETDATA_TOKEN  # the UI/API can also pass a token per run (never persisted)
     # W27. historical: the previous session's whole chain (every expiry and strike) by date, one
-    # request per ticker, about 1 credit per 1,000 contracts (SBUX's 1,074 cost 2 credits on
-    # 2026-11-10; without the date the same chain cost 383, SPY's 12,904 cost 6,206).
+    # request per ticker, about 1 credit per 1,000 contracts (without the date a whole chain is
+    # billed per contract, hundreds to thousands of credits).
     # live: the current chain per expiry, billed per contract.
     chain_feed: historical
     strike_limit: 60          # live feed only: the 60 strikes nearest the money (0 = all)

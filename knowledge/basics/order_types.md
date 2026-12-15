@@ -33,7 +33,7 @@ Options quotes are also less reliable than stock quotes. Many strikes trade only
 
 A limit order that is too aggressive never fills, and a position the investor meant to close stays open into expiry. A GTC order fills on a day the investor was not watching. Market orders on illiquid options can fill at prices that look like errors but are entirely valid. Brokers also differ on which order types they offer for options and on whether complex orders, such as the two legs of a PMCC, can be entered as one ticket.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 This app **never places orders** and never connects to a brokerage; it has no order ticket of any kind. The Candidates tab shows bid, ask and mid for each contract so a user understands what a limit at the mid would mean, and the Scout chat cites this document when asked how a candidate would be traded. Every price on screen is delayed free-tier data from MarketData.app or Tradier, so a user who proceeds at their broker will see a different, live quote and must decide their own limit.
 

@@ -22,7 +22,7 @@ A cash-secured put has a drawdown profile like owning the stock from the strike 
 
 ## The quality gate and the 90-day high
 
-A stock that has already fallen a long way from its recent high is in a drawdown whose cause may not yet be visible in the financial statements. OptionsScout's deterministic **quality gate** therefore drops any name trading more than 20% below its 90-day high, alongside its checks on price, volume, realised and implied volatility. The rule is not a prediction that the decline will continue. It encodes a preference: the app's product promise is to screen puts only on companies the user would be willing to own if assigned, and a name in a sharp, unexplained drawdown fails that test until it stabilises. The exact threshold lives in `config/quality_universe.yaml` and is reproduced in the generated rules documents.
+A stock that has already fallen a long way from its recent high is in a drawdown whose cause may not yet be visible in the financial statements. SecondRead-Options' deterministic **quality gate** therefore drops any name trading more than 20% below its 90-day high, alongside its checks on price, volume, realised and implied volatility. The rule is not a prediction that the decline will continue. It encodes a preference: the app's product promise is to screen puts only on companies the user would be willing to own if assigned, and a name in a sharp, unexplained drawdown fails that test until it stabilises. The exact threshold lives in `config/quality_universe.yaml` and is reproduced in the generated rules documents.
 
 ## The -10 / -20 / -30% stress test
 
@@ -32,7 +32,7 @@ Every sized portfolio is run through a **stress test** that assumes every underl
 
 Historical drawdowns understate future ones whenever the future is worse than the sample. Broad indexes have fallen more than 30% several times, and single stocks have fallen 50% or more while still passing every quality check the week before. The 90-day high rule looks backward and will admit a stock the day before its decline starts. The stress test also assumes all names fall by the same percentage, which hides the case where one sector falls far more than the rest.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Quality Screen tab lists each name's distance from its 90-day high and marks the ones that fail the 20% rule with the reason. The Portfolio & Risk tab shows the -10/-20/-30% stress table and each position's realistic loss against the profile's cap. The Goal Planning agent must show the stress path whenever it shows a base projection, a rule enforced by the Compliance agent.
 
@@ -40,4 +40,4 @@ The Quality Screen tab lists each name's distance from its 90-day high and marks
 
 - SEC investor.gov, Introduction to Investing, on risk and the ability to withstand declines: https://www.investor.gov/introduction-investing
 - OCC, Characteristics and Risks of Standardized Options, chapter X, on the put writer's exposure to a decline in the underlying: https://www.theocc.com/company-information/documents-and-archives/options-disclosure-document
-- OptionsScout rule in force: `config/quality_universe.yaml` and `config/risk_profiles.yaml` (`realistic_loss_drop`).
+- SecondRead-Options rule in force: `config/quality_universe.yaml` and `config/risk_profiles.yaml` (`realistic_loss_drop`).

@@ -40,7 +40,7 @@ First, the stock falls far more than the premium offsets; the call is a cushion,
 
 In a **poor man's covered call** the 100 shares are replaced by a deep in-the-money LEAPS call (0.70-0.85 delta), and a shorter-dated call is sold against it in exactly the same way. The short call carries the same capped-upside trade-off, but the cover is another option rather than stock, which brings one rule a stock-covered call never needs: the short strike must sit at or above the LEAPS strike plus the LEAPS net debit, so that assignment can never lock in a loss on the pair. The app's PMCC screener enforces that rule and looks for the short leg at 30-45 DTE and {{rules.pmcc.delta_range}} delta.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The covered call is not screened by this app: the app's thesis is reaching good-to-own stocks through a cash-secured put, or stock-like exposure through a LEAPS, so there is no owned-share leg to write against. It appears in the Candidates tab only as the short-call leg of a PMCC, where the strike-safety rule above is shown as a check, and in the Learn tab as background. The holdings section in Portfolio & Risk records shares a user owns, but the app does not screen calls against them.
 

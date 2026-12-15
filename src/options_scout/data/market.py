@@ -265,10 +265,10 @@ class MarketDataAppSource:
     **Chains (W27).** With ``chain_feed="historical"`` (the default) a ticker's whole chain, every
     expiry and strike, comes from one request for the previous session's close
     (``/options/chain/{t}/?date=…&expiration=all``), billed at about one credit per 1,000
-    contracts: SBUX's 1,074 contracts cost 2 credits on 2026-11-10, against 383 for the same
-    chain without ``date``. The plans this app targets serve delayed data, a session behind, so
-    nothing fresher is lost. ``chain_feed="live"`` asks for the current chain per expiry, billed
-    per contract, trimmed by ``strike_limit`` (0 = full chain).
+    contracts, against hundreds of credits for the same chain without ``date``. The plans this
+    app targets serve delayed data, a session behind, so nothing fresher is lost.
+    ``chain_feed="live"`` asks for the current chain per expiry, billed per contract, trimmed by
+    ``strike_limit`` (0 = full chain).
 
     **Budget.** Every response's ``X-Api-Ratelimit-Remaining`` is recorded;
     :meth:`ensure_budget` raises :class:`QuotaExceededError` before a ticker is fetched when

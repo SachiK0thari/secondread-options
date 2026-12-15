@@ -30,7 +30,7 @@ A wide spread is also a warning sign about liquidity. If a position must be clos
 
 Quotes change constantly, and the spread shown on a screen can be stale by the time an order arrives, particularly with delayed data. Spreads widen sharply in the first minutes after the open and during fast markets, so a cap measured at one moment does not describe the cost at another. A tight spread also does not mean a good trade; it only means a cheap one to enter and exit.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The CSP screener requires that the bid-ask spread be no wider than 10% of the mid, and that the bid itself be above $0.10, so a quote of $1.10 by $1.30 (spread $0.20, mid $1.20, ratio 16.7%) would fail while $1.15 by $1.25 (ratio 8.3%) would pass. The Candidates tab shows bid, ask, mid and the spread ratio for every candidate, and the premium used in return on collateral is computed from the quoted prices by tested Python code, never typed in by the explanation text. The Under the hood tab points to the rule in `config/screener_rules.yaml`. Because the app's market data is delayed free-tier data, the spread a user sees at their broker will differ from the one on screen.
 

@@ -32,7 +32,7 @@ For the writer of a put or call on a stock or ETF, section 1234(b) treats gain o
 
 The one-year boundary is sharp, and nothing in a brokerage quote shows it, so sales a few days early are a common and avoidable mistake. Netting also surprises people: short-term losses first offset short-term gains and long-term losses offset long-term gains before any remaining loss crosses over, and an annual limit applies to losses deducted against other income with the excess carried forward. Tax Topic 409 explains the netting and states the current brackets and limits; this document does not, because they change and depend on the reader's own return.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The holdings section in Portfolio & Risk records shares and cost basis but no acquisition dates, so the app cannot say whether a lot has crossed the one-year mark; the broker's lot detail shows it. Asked "is this long-term yet?", the Scout chat explains the test and the Compliance agent requires the answer to point to Tax Topic 409 for what the label means rather than to state a rate.
 

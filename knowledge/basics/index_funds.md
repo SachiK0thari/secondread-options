@@ -30,7 +30,7 @@ This app's "good-to-own" universe is a curated list of roughly 30 large companie
 
 An index fund promises nothing except to roughly match its index, including in a year when the index falls 40%. Market-cap weighting means that when a handful of giant companies dominate, as they have in the Nasdaq-100, a "diversified" fund can carry a large bet on one sector. Investors sometimes also assume that a list of well-known companies is diversified simply because it is long; the sector mix matters more than the count, which the *Diversification* and *Concentration risk* documents cover.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Quality Screen tab displays every ticker from the curated universe and whether it passed the quality gate on the day of the run, with the two index ETFs at the top of the list. The ranking that follows blends option economics ({{ranking.option_quality_pct}}), a quality score ({{ranking.stock_quality_pct}}) and a consumer-trend signal ({{ranking.social_pct}}); the trend signal can re-order names but never adds one that is not on the list or that fails the gate. When the Scout chat is asked whether the universe is "like an index fund", it cites this document to explain that it is a filter, not an index.
 

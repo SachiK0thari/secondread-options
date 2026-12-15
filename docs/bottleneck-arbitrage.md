@@ -170,7 +170,7 @@ The bottleneck thesis answers the real CSP question, "would I own this at the st
 
 ---
 
-## How OptionsScout implements it
+## How SecondRead-Options implements it
 
 The method is the second market-intelligence signal in this repo, specified in `PRD.md` section 4A and built as Phase 11 (section 14). The mapping of the ten steps onto the system:
 

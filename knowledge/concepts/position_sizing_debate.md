@@ -34,7 +34,7 @@ The **realistic-loss cap** does the work Kelly tries to do, without estimating a
 
 Greedy fill is not optimal: a top-ranked candidate can consume a sector's whole budget and crowd out better-diversified positions below it; the product requirements note an integer optimisation as a possible improvement. The 30% scenario is a judgment; 2008 and 2020 saw larger drops, and a 30% fall in every name at once is reported separately by the -10/-20/-30% stress test. The constraints cannot see positions held outside the app.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Portfolio & Risk tab shows the sized positions, the contracts for each, which constraint stopped the fill, totals for notional, margin and dollar delta, and the stress test. The Scout chat explains a size by naming the binding constraint and its value, never by asserting a probability of success.
 

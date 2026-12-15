@@ -196,8 +196,9 @@ def cmd_demo_core(args: argparse.Namespace) -> int:
     accounts = [args.account] if args.account else ["cash", "margin"]
     tickers = [t.upper() for t in args.tickers] or list(DEMO_TICKERS)
     md = MarketData.from_config(cfg)
-    print(f"# OptionsScout AI demo: {cfg.settings.data_mode} data, no LLM\n")
-    print(f"_Data as of {md.now():%Y-%m-%d %H:%M UTC}. Delayed data, for education only._\n")
+    print(f"# SecondRead-Options demo: {cfg.settings.data_mode} data, no LLM\n")
+    data_note = report.render_data_source(cfg.settings.data_mode)  # M3: fixtures are simulated
+    print(f"_Data as of {md.now():%Y-%m-%d %H:%M UTC}. {data_note}, for education only._\n")
     failures = 0
     for risk_name in profiles:
         for acct in accounts:
@@ -250,10 +251,10 @@ def cmd_demo(args: argparse.Namespace) -> int:
         "both": "Show me CSPs and LEAPS/PMCC ideas.",
     }[args.strategy]
     text = args.request or (
-        f"I have ${args.buying_power:,.0f} of buying power in a {args.account or 'margin'} "
+        f"I have ${args.buying_power:,.0f} of buying power in a {args.account or 'cash'} "
         f"account, {args.risk or 'balanced'} risk tolerance. {wants}"
     )
-    print(f"# OptionsScout AI demo: {cfg.settings.data_mode} data, LLM mode {deps.llm.mode}\n")
+    print(f"# SecondRead-Options demo: {cfg.settings.data_mode} data, LLM mode {deps.llm.mode}\n")
     print(f"> {text}\n")
     for update in stream_run(graph, initial_state(text), thread):
         for node in update:
@@ -276,7 +277,7 @@ def cmd_ask(deps: Any, question: str) -> int:
     final = answer_question(deps, question)
     answer = final.get("answer")
     verification = final.get("verification")
-    print(f"# OptionsScout AI: {question}\n")
+    print(f"# SecondRead-Options: {question}\n")
     print(answer.markdown if answer is not None else "(no answer)")
     print("\n## Sources\n" + render_sources(final.get("citations") or []))
     if verification is not None:
@@ -302,7 +303,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "demo", help="full agent pipeline on fixtures; prints the markdown report"
     )
     demo.add_argument("--request", default=None, help="free-text request")
-    demo.add_argument("--buying-power", type=float, default=1_000_000)
+    # T2: the demo persona is a $60k balanced cash account (the screener, portfolio and goal
+    # scenes); `--buying-power 25000 --risk conservative` is the trade-check persona
+    demo.add_argument("--buying-power", type=float, default=60_000)
     demo.add_argument("--risk", choices=["conservative", "balanced", "aggressive"])
     demo.add_argument("--account", choices=["cash", "margin", "portfolio_margin"])
     demo.add_argument(
@@ -317,7 +320,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     core = sub.add_parser(
         "demo-core", help="deterministic screeners/sizing/risk, every profile × account"
     )
-    core.add_argument("--buying-power", type=float, default=1_000_000)
+    core.add_argument("--buying-power", type=float, default=60_000)
     core.add_argument("--account-value", type=float, default=None)
     core.add_argument("--risk", choices=["conservative", "balanced", "aggressive"])
     core.add_argument("--account", choices=["cash", "margin", "portfolio_margin"])

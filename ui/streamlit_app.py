@@ -1,4 +1,4 @@
-"""OptionsScout multi-tab app: chat on Scout, a form on Setup, results, goals and education in seven tabs.
+"""SecondRead-Options multi-tab app: chat on Scout, a form on Setup, results, goals and education in seven tabs.
 
 Run: make ui  (or: streamlit run ui/streamlit_app.py)
 
@@ -18,7 +18,7 @@ for p in (_ROOT, _ROOT / "src"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-st.set_page_config(page_title="OptionsScout", page_icon="🔭", layout="wide")
+st.set_page_config(page_title="SecondRead-Options", layout="wide")
 
 from options_scout.config import load_env  # noqa: E402
 from options_scout.env import EnvConfigError, check_startup  # noqa: E402
@@ -73,7 +73,7 @@ except KnowledgeBaseEmptyError as exc:
     st.stop()
 
 session.banner()
-st.title("🔭 OptionsScout")
+st.title("SecondRead-Options")
 view = session.current()
 for tab, render in zip(st.tabs(list(session.TABS)), RENDERERS, strict=True):
     with tab:

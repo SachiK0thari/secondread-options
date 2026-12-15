@@ -1,10 +1,11 @@
-# OptionsScout AI: developer commands. Run `make help`.
+# SecondRead-Options: developer commands. Run `make help`.
 PY        ?= .venv/bin/python
 UV        ?= uv
 PORT_API  ?= 8000
 PORT_UI   ?= 8501
+PYTEST_N  ?= auto     # pytest-xdist workers; 0 runs the tests serially
 
-.PHONY: help install test test-cov test-live mutation lint fmt eval eval-check record-llm bench requirements requirements-check api ui mcp demo demo-core bottlenecks demo-video index clean check
+.PHONY: help install test test-cov test-live mutation lint fmt eval eval-check record-llm bench requirements requirements-check api ui mcp demo demo-core bottlenecks demo-video screenshots index clean check
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -15,11 +16,11 @@ install: ## create .venv and install all deps at the versions in requirements.tx
 	@test -f .env || cp .env.example .env
 	@echo "Installed. Edit .env if you want live data / an LLM key."
 
-test: ## unit + agent tests (offline, fixtures only)
-	$(PY) -m pytest
+test: ## unit + agent tests (offline, fixtures only), in parallel (PYTEST_N=0 runs them serially)
+	$(PY) -m pytest -n $(PYTEST_N) --dist worksteal
 
 test-cov: ## offline tests with coverage; fails below 85% on core/, rag/, agent/, bottleneck/ (COV_ARGS="--cov-report=xml" in CI)
-	$(PY) -m pytest --cov=options_scout --cov-report=term-missing:skip-covered $(COV_ARGS)
+	$(PY) -m pytest -n $(PYTEST_N) --dist worksteal --cov=options_scout --cov-report=term-missing:skip-covered $(COV_ARGS)
 	$(PY) -m coverage report --include='src/options_scout/core/*,src/options_scout/rag/*,src/options_scout/agent/*,src/options_scout/bottleneck/*' --skip-covered --fail-under=85
 
 test-live: ## integration tests that hit the network
@@ -80,6 +81,10 @@ bottlenecks: ## bottleneck board + thesis monitor in fixture mode, writes a snap
 demo-video: ## record the narrated demo video into build/demo_video/ (ElevenLabs key in .env; ARGS="--cut short" / "--no-tts")
 	@test -x .venv-video/bin/python || (python3 -m venv .venv-video && .venv-video/bin/pip install -q -r scripts/demo_video/requirements.txt && .venv-video/bin/playwright install chromium)
 	.venv-video/bin/python scripts/demo_video/record.py $(ARGS)
+
+screenshots: ## retake docs/screenshots/*.png from the offline synthetic-data app (no keys, no spend)
+	@test -x .venv-video/bin/python || (python3 -m venv .venv-video && .venv-video/bin/pip install -q -r scripts/demo_video/requirements.txt && .venv-video/bin/playwright install chromium)
+	.venv-video/bin/python scripts/demo_video/screenshots.py $(ARGS)
 
 index: ## regenerate knowledge/rules from PRD + config and rebuild data/knowledge.sqlite (offline, hash embedder)
 	$(PY) -m options_scout.rag.index

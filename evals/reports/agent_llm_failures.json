@@ -1,0 +1,72 @@
+{
+ "writer": "deepseek/deepseek-v4.1-flash",
+ "fallbacks": [
+  {
+   "run": 1,
+   "request": "$100k cash account, conservative. Only cash-secured puts. I like COST and NKE, skip TSLA.",
+   "narrative_source": "rules",
+   "failed_attempts": [
+    [
+     "check_citations: paragraph 3: quotation not found in the cited source: 'surging score is good'; paragraph 5: education paragraph without a citation"
+    ],
+    [
+     "check_numbers: 44 numbers checked, not grounded: paragraph 5: 'Three' is typed, not a slot, in \"\u2026Three positions were sized. CS\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter); paragraph 6: 'two' is typed, not a slot, in \"\u2026ng_not_followed and low_deployment: the two highest-ranked underlyin\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)"
+    ],
+    [
+     "check_numbers: 34 numbers checked, not grounded: paragraph 4: CSP-CSCO-2027-01-15-59P is not a candidate in this run's data (name only ids the payload lists); paragraph 5: CSP-CSCO-2027-01-15-59P is not a candidate in this run's data (name only ids the payload lists)",
+     "check_education_only: paragraph 4: short option CSP-CSCO-2027-01-15-59P described without its own realistic loss (the payload has no realistic loss for it); paragraph 5: short option CSP-CSCO-2027-01-15-59P described without its own realistic loss (the payload has no realistic loss for it)",
+     "check_suitability: bottleneck_easing_unflagged_conservative: CSP-CSCO-2027-01-15-59.5P carries the bottleneck_easing flag (new supply or decelerating prices in its layer) but the text does not say so in the same sentence"
+    ]
+   ],
+   "narrative_patches": [],
+   "model_errors": [
+    "report: LLM narrative failed compliance after 3 attempt(s); deterministic narrative used (passed=True)"
+   ]
+  },
+  {
+   "run": 2,
+   "request": "250k portfolio margin, aggressive, all strategies, watchlist AAPL MSFT SPY.",
+   "narrative_source": "mixed",
+   "failed_attempts": [
+    [
+     "check_citations: paragraph 6: screen_result sentence names nothing from this run (no slot, candidate id, run ticker or figure), so it is a general claim and needs a citation: 'The sizer flagged low deployment.'"
+    ],
+    [
+     "check_citations: paragraph 1: S1/S6/S2 does not support 'Buying power in this screen is split between two ways of taking on the same unde' (33% of its words occur in the source, need 50%); paragraph 7: screen_result sentence names nothing from this run (no slot, candidate id, run ticker or figure), so it is a general claim and needs a citation: 'The sizer left things behind.'"
+    ],
+    [
+     "check_citations: paragraph 1: S1/S6 does not support 'Buying power in this screen is allocated between two structures.' (33% of its words occur in the source, need 50%)"
+    ]
+   ],
+   "narrative_patches": [
+    "paragraph 1 of the model's text dropped (failed compliance)"
+   ],
+   "model_errors": [
+    "report: LLM narrative failed compliance after 3 attempt(s); 1 paragraph(s) dropped and 0 deterministic paragraph(s) added (passed=True)"
+   ]
+  },
+  {
+   "run": 4,
+   "request": "I've got about 75 grand in a margin account, moderate risk, PMCC ideas plus CSPs.",
+   "narrative_source": "mixed",
+   "failed_attempts": [
+    [
+     "check_numbers: 50 numbers checked, not grounded: paragraph 2: 'three' is typed, not a slot, in \"\u2026This run allocated buying power across three sleeves: {{allocation.cs\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)"
+    ],
+    [
+     "check_numbers: 47 numbers checked, not grounded: paragraph 5: 3% (slot risk.checks[max_loss_per_position].value) is a percent, not the maximum loss (fields: *max_loss)"
+    ],
+    [
+     "check_citations: paragraph 1: S1/S4/S3 does not support 'Buying power in this screen is split between two option strategies.' (43% of its words occur in the source, need 50%)"
+    ]
+   ],
+   "narrative_patches": [
+    "paragraph 1 of the model's text dropped (failed compliance)"
+   ],
+   "model_errors": [
+    "report: LLM narrative failed compliance after 3 attempt(s); 1 paragraph(s) dropped and 0 deterministic paragraph(s) added (passed=True)"
+   ]
+  }
+ ],
+ "no_report": []
+}

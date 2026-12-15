@@ -32,7 +32,7 @@ The app screens the first leg only, with a 30-45 DTE window, |delta| 0.15-0.30, 
 - **Tax of repeated assignment.** Each put assignment folds the premium into the share basis; each call assignment is a sale, usually short-term, and a put sold soon after a loss can trigger the wash-sale rule. The Tax & Accounts page in Learn covers these mechanics separately.
 - **Dividends and early assignment** on the call leg, and the plain possibility that a stock keeps falling through several cycles.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows cash-secured puts, which is the wheel's first spoke, and the Portfolio & Risk tab reports each put's **realistic loss**, the loss if the stock drops 30% at expiry, which is the number that matters if the wheel turns to step two. The holdings section lets a user record assigned shares, but the app does not screen covered calls against them and never suggests when to turn the wheel.
 

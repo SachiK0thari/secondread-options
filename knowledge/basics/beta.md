@@ -30,7 +30,7 @@ Beta is a historical average, and it is unstable. Estimated over two years of da
 
 Treating beta-weighted exposure as a precise forecast is the main error. The number is an estimate of an average relationship and carries wide uncertainty; the realised loss in any particular decline can be well above or below it.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Portfolio & Risk tab reports total dollar delta of the proposed positions and applies the **max dollar delta** constraint (0.8x, 1.0x or 1.5x account value for the conservative, balanced and aggressive profiles). The holdings section adds beta-weighted exposure of the user's existing shares against SPY, so the combined figure shows how much of the account's result depends on a single market move; the -10/-20/-30% stress test is the same question asked three ways. The Scout chat cites this document when explaining why two accounts of equal size can have very different stress-test losses.
 

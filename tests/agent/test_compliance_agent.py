@@ -127,16 +127,57 @@ def test_report_retries_then_falls_back_and_rechecks(
     assert "Audit trail:" in final["report_markdown"]
 
 
-def test_answer_fallback_sentence_after_exhausted_retries(
+def _always_advice(q: str, s: str, d: str, **kw: Any) -> Narrative:
+    return Narrative(
+        paragraphs=[
+            Paragraph(
+                mode="education", text="Buy the call now, guaranteed [S1].", written_by="model"
+            )
+        ]
+    )
+
+
+def test_answer_falls_back_to_the_deterministic_answer_after_exhausted_retries(
     deps: Deps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        deps.llm,
-        "answer_concept",
-        lambda q, s, d, **kw: Narrative(
-            paragraphs=[Paragraph(mode="education", text="Buy the call now, guaranteed [S1].")]
-        ),
-    )
+    """W-T4: a chat answer the model cannot get past Compliance is rewritten by the same writer
+    with the rule-based client (as a report falls back to its template narrative) and checked
+    again; the reader gets a checked answer rather than the fixed sentence."""
+    monkeypatch.setattr(deps.llm, "answer_concept", _always_advice)
+    graph = build_qa_graph(deps)
+    for _ in stream_run(graph, question_state("what is a LEAPS call"), "t-qa-rules"):
+        pass
+    final = graph.get_state(thread_config("t-qa-rules")).values
+    answer: Narrative = final["answer"]
+    assert "Buy the call" not in answer.markdown
+    assert FALLBACK_SENTENCE not in answer.markdown
+    assert all(p.written_by == "app" for p in answer.paragraphs)
+    assert answer.paragraphs[-1].text == deps.cfg.settings.disclaimer
+    assert final["citations"], "the deterministic answer cites its excerpts"
+    assert final["compliance"].passed and final["verification"].passed
+    budget = deps.cfg.settings.agent.max_explainer_retries + 1
+    log = final["audit_log"]
+    assert [e.passed for e in log] == [False] * budget + [True]
+    assert any("deterministic answer used (passed=True)" in e for e in final["errors"])
+
+
+def test_answer_fallback_sentence_when_the_deterministic_answer_fails_too(
+    deps: Deps, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from options_scout.llm import rules
+
+    monkeypatch.setattr(deps.llm, "answer_concept", _always_advice)
+    real = rules.handlers
+
+    def advice_handlers(cfg: AppConfig) -> dict[str, Any]:
+        out = real(cfg)
+        out["answer_concept"] = lambda user: Narrative(
+            paragraphs=[Paragraph(mode="education", text="Buy the call now [S1].")]
+        )
+        return out
+
+    # only the rule-based client built for the fallback sees this; deps.llm is already built
+    monkeypatch.setattr(rules, "handlers", advice_handlers)
     graph = build_qa_graph(deps)
     for _ in stream_run(graph, question_state("what is a LEAPS call"), "t-qa-fallback"):
         pass
@@ -146,7 +187,8 @@ def test_answer_fallback_sentence_after_exhausted_retries(
     assert answer.paragraphs[-1].text == deps.cfg.settings.disclaimer
     assert final["compliance"].passed and final["verification"].passed
     budget = deps.cfg.settings.agent.max_explainer_retries + 1
-    assert len(final["audit_log"]) == budget + 1 and final["audit_log"][-1].passed
+    # the model's attempts, the deterministic answer's failing check, the fixed sentence's pass
+    assert [e.passed for e in final["audit_log"]] == [False] * (budget + 1) + [True]
     assert final["citations"] == []
 
 

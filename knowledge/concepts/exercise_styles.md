@@ -31,7 +31,7 @@ A European-style cash-settled put would have neither early assignment nor a shar
 
 Writers sometimes assume a put cannot be assigned until expiration and are surprised by an early assignment after a sharp drop, with the shares then falling further before they notice. A writer who holds a short put through expiration with the stock near the strike faces **pin risk**: whether assignment happens depends on the closing price and on holders' instructions, and the result is not known until the weekend.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 Every contract in the Candidates tab is an American-style, physically settled equity or ETF option, and the Learn tab's *Assignment* and *Early assignment and dividends* documents build on that fact. The CSP screener's `exclude_earnings_before_expiry` rule and its delta band reduce, but cannot remove, the chance of early assignment; the Portfolio & Risk tab's realistic-loss figure treats assignment at a 30% lower price as the outcome to plan for.
 

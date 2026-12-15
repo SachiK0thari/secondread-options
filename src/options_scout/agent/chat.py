@@ -50,6 +50,7 @@ from options_scout.core.models import (
     ProfileParse,
     ScreeningReport,
 )
+from options_scout.core.report import SIMULATED_DATA_LABEL
 
 Status = str  # "completed" | "interrupted" | "handoff"
 OnUpdate = Callable[[str, dict[str, Any]], None]
@@ -400,6 +401,11 @@ def summary_numbers(rep: ScreeningReport, drop_pct: int = 30) -> dict[str, Any]:
     }
 
 
+def _data_note(data_mode: str) -> str:
+    """M3: the bundled market is synthetic, so the summary says so; live data is delayed."""
+    return f"{SIMULATED_DATA_LABEL}." if data_mode == "fixture" else "Market data is delayed."
+
+
 def screen_summary(rep: ScreeningReport, drop_pct: int = 30) -> str:
     n = summary_numbers(rep, drop_pct)
     return (
@@ -414,8 +420,8 @@ def screen_summary(rep: ScreeningReport, drop_pct: int = 30) -> str:
             else f"position(s), keeping {n['cash_reserve']:,} in reserve with a realistic loss of "
         )
         + f"{n['realistic_loss']:,} at a {n['decline_pct']}% decline. See the Candidates and "
-        f"Portfolio tabs for the tables and the Explanation for the cited narrative. Market data "
-        f"is delayed.\n\n"
+        f"Portfolio tabs for the tables and the Explanation for the cited narrative. "
+        f"{_data_note(rep.metadata.data_mode)}\n\n"
         f"{rep.disclaimer}"
     )
 

@@ -28,7 +28,7 @@ Exercise is not a taxable event for the holder. Publication 550 says that when y
 
 The one-year boundary is a cliff. An investor who sells a LEAPS a few days short of the anniversary converts what would have been a long-term gain into a short-term one, and nothing in the option's quote warns of this. The reverse trap is exercising near the anniversary in the belief that the clock has been met; exercise resets it. A LEAPS also decays: the time value paid up front is lost by expiry whatever the stock does, and a long-term loss is still a loss. Finally, if the LEAPS is the long leg of a poor man's covered call, the straddle rules in section 1092 eliminate the holding period of a LEAPS not yet held more than a year; it begins again only when no short call is open, and each new short call wipes it again, so monthly calls can keep the LEAPS short-term indefinitely; see *Qualified covered calls and the straddle rules*.
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows the expiration date and DTE of every LEAPS candidate. The holdings section in Portfolio & Risk records shares only, with no purchase dates, so the app cannot tell where a held LEAPS stands against the one-year mark; the broker's records can. The usual advice to roll a LEAPS below about 240 days is about the trade, not the tax year; the document *LEAPS: exercise versus sale* explains the difference.
 

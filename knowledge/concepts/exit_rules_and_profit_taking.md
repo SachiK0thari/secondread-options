@@ -32,7 +32,7 @@ The 50% rule is a convention, not a result; it caps each trade's gain while leav
 
 This app's job ends when a candidate is ranked, sized and explained. Managing an open position needs facts the app does not hold: the fill actually received, the current quote on the exact contract, the account's other positions and the holder's intent, and the app never connects to a brokerage. The product requirements list a "management mode" that would flag positions at 50% profit or under 21 DTE as a possible future feature; it is not part of the current app, and the Compliance agent's language policy means that even then the app would report a state, never say "close" or "roll".
 
-## Where this shows up in OptionsScout
+## Where this shows up in SecondRead-Options
 
 The Candidates tab shows puts to open with their premium at the mid, from which a reader can compute the 50% level themselves. The *Rolling* document in Learn covers the rule of thumb of rolling a LEAPS below about 240 DTE; the app does not track open positions, so it raises no time-based exit flag itself. The Scout chat answers questions about exit rules as education and does not evaluate a user's open position.
 
