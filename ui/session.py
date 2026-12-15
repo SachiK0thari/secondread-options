@@ -38,6 +38,12 @@ CFG: AppConfig = get_config()
 DISCLAIMER: str = CFG.settings.disclaimer
 DELAYED = "Market data is **delayed**, for education only."
 
+
+def data_label(data_mode: str) -> str:
+    """M3: the page banner names bundled data simulated; live data keeps the delayed wording."""
+    return f"**{SIMULATED_DATA_LABEL}**, for education only." if data_mode == "fixture" else DELAYED
+
+
 SOURCE_SAMPLE = f"{SIMULATED_DATA_LABEL} (offline)"
 SOURCE_MARKETDATA = "MarketData.app (paste your API token)"
 SOURCE_TRADIER = "Tradier (paste your API key)"
@@ -285,7 +291,7 @@ def current() -> View:
 
 # ------------------------------------------------------------------------------ formatting
 def banner() -> None:
-    st.warning(f"⚠️ {DISCLAIMER}  {DELAYED}")
+    st.warning(f"⚠️ {DISCLAIMER}  {data_label(CFG.settings.data_mode)}")
 
 
 def education_label() -> None:
@@ -296,7 +302,10 @@ def education_label() -> None:
 
 
 def money(x: float | None) -> str:
-    return "n/a" if x is None else f"${x:,.0f}"
+    """Whole dollars with the sign before the dollar sign: -$120, not $-120."""
+    if x is None:
+        return "n/a"
+    return ("-" if round(x) < 0 else "") + f"${abs(x):,.0f}"
 
 
 def md(text: str) -> str:

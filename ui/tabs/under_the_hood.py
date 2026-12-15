@@ -37,8 +37,9 @@ def bottleneck_source_rows(status: dict[str, str]) -> list[dict[str, str]]:
 def render(view: session.View) -> None:
     st.subheader("Under the hood")
     st.markdown(
-        "Orchestrator → 2 · Market Intelligence → 1 · Market Data (quality gate) → 3 · Strategy → "
-        "4 · Portfolio ↔ 5 · Risk → 6 · Education ↔ Compliance → report. Eight LangGraph subgraphs "
+        "A screen: Orchestrator → 2 · Market Intelligence → 1 · Market Data (quality gate) → "
+        "3 · Strategy → 8 · News Desk → 4 · Portfolio ↔ 5 · Risk → 6 · Education ↔ Compliance → "
+        "report. Twelve LangGraph subgraphs (the Orchestrator, ten specialists and Compliance) "
         "composed by one parent graph; **the LLM never does math**."
     )
     report = view.report

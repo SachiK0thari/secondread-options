@@ -169,7 +169,7 @@ def _figures(check: TradeCheck) -> None:
     rows = [
         {
             "Stock at expiry": f"-{r.drop_pct:.0f}% (${r.stock_price:,.2f})",
-            "P&L": f"${r.pnl:,.0f}",
+            "P&L": session.money(r.pnl),
             "Share of account": "n/a"
             if r.loss_pct_of_account is None
             else f"{r.loss_pct_of_account:.1f}%",

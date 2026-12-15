@@ -208,6 +208,6 @@ def render(view: session.View) -> None:
         money(report.portfolio.totals.cash_reserve),
     )
     st.success(
-        "Screen complete. The **Quality Screen**, **Candidates**, **Portfolio & Risk**, **Trends** "
-        "and **Under the hood** tabs hold the tables and charts; ask follow-up questions on **Scout**."
+        "Screen complete. The **Candidates**, **Portfolio & Goals** and **Under the hood** tabs "
+        "hold the tables and charts; ask follow-up questions on **Scout**."
     )

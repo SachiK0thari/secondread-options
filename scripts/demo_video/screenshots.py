@@ -21,6 +21,7 @@ SCREEN = (
     "Show me cash-secured puts. I have 60,000 in a cash account, balanced, "
     "and I'm a beginner. I like ELF."
 )
+TRADE = "sell 1 NKE 60 put, 30 days, $1.20. 25k conservative cash account"  # the M1 hero
 HOLDINGS = "I already own 100 KO at 55, 50 CSCO at 50 and 10 SPY."
 GOAL = "Can I make 400 a month from this account?"
 
@@ -75,6 +76,14 @@ def board(page: Page, name: str) -> None:
     idle(page)
 
 
+def section(page: Page, heading: str) -> None:
+    """Scroll a section of a stacked tab (R1: six tabs) to the top of the view."""
+    loc = page.get_by_role("heading", name=heading, exact=True).filter(visible=True).first
+    loc.evaluate("el => el.scrollIntoView({block: 'start'})")
+    page.mouse.wheel(0, -60)
+    page.wait_for_timeout(500)
+
+
 def shot(page: Page, name: str) -> None:
     page.mouse.move(VIEW_W - 5, VIEW_H - 5)  # no hover tooltips in the picture
     page.wait_for_timeout(300)
@@ -104,41 +113,55 @@ def main() -> int:
             page.get_by_role("tab", name="Scout").wait_for(timeout=180_000)
             idle(page)
 
+            tab(page, "Check a trade")
+            page.get_by_label("Your trade").fill(TRADE)
+            page.get_by_role("button", name="Read the trade").click()
+            idle(page)
+            shot(page, "trade-review")
+            page.get_by_role("button", name="Check this trade").click()
+            idle(page)
+            section(page, "Check a trade")
+            page.mouse.wheel(0, 380)  # the reply and its figures, below the pasted trade
+            page.wait_for_timeout(500)
+            shot(page, "trade-check")
+
             tab(page, "Scout")
             chat(page, SCREEN)
             msgs = page.locator('[data-testid="stChatMessage"]').filter(visible=True)
             msgs.last.evaluate("el => el.scrollIntoView({block: 'start'})")
             page.wait_for_timeout(500)
             shot(page, "scout")
-
-            tab(page, "Setup")
+            section(page, "Setup")
             shot(page, "setup")
 
-            tab(page, "Quality Screen")
-            shot(page, "quality")
-
             tab(page, "Candidates")
+            section(page, "Quality Screen")
+            shot(page, "quality")
+            section(page, "Candidates")
             shot(page, "candidates")
+            board(page, "News desk")
+            page.get_by_text("NKE · ", exact=False).filter(visible=True).first.click()
+            idle(page)
+            section(page, "News & signals")
+            shot(page, "trends")
+            board(page, "Bottlenecks")
+            section(page, "News & signals")
+            shot(page, "bottlenecks")
 
             tab(page, "Scout")
             chat(page, HOLDINGS)
-            tab(page, "Portfolio & Risk")
+            tab(page, "Portfolio & Goals")
+            section(page, "Portfolio & Risk")
             shot(page, "portfolio")
 
             tab(page, "Scout")
             chat(page, GOAL)
-            tab(page, "Goals")
+            tab(page, "Portfolio & Goals")
             scroll_to(page, "Verdict")
             shot(page, "goals")
 
             tab(page, "Learn")
             shot(page, "learn")
-
-            tab(page, "Trends & News")
-            board(page, "Consumer trends")
-            shot(page, "trends")
-            board(page, "Bottlenecks")
-            shot(page, "bottlenecks")
 
             tab(page, "Under the hood")
             shot(page, "under-the-hood")

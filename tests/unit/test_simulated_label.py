@@ -53,3 +53,17 @@ def test_chat_screen_summary_names_fixture_data_simulated() -> None:
     assert _data_note("fixture") == f"{SIMULATED_DATA_LABEL}."
     assert "delayed" not in _data_note("fixture")
     assert _data_note("live") == "Market data is delayed."
+
+
+def test_page_banner_names_fixture_data_simulated() -> None:
+    from ui.session import data_label
+
+    assert SIMULATED_DATA_LABEL in data_label("fixture") and "delayed" not in data_label("fixture")
+    assert data_label("live") == "Market data is **delayed**, for education only."
+
+
+def test_money_puts_the_sign_before_the_dollar() -> None:
+    from ui.session import money
+
+    assert money(-120) == "-$120" and money(1400.4) == "$1,400" and money(-0.2) == "$0"
+    assert money(None) == "n/a"
