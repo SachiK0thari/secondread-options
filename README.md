@@ -8,6 +8,8 @@
 
 > Educational screening tool. Not investment, tax or legal advice. Options involve significant risk, including loss exceeding the premium received on margin. Data may be delayed or inaccurate. The app never places trades and never connects to a brokerage.
 
+**Why:** in the FINRA Foundation's 2024 survey of US investors, 54% of those who had traded options got a basic call-option question wrong: what a $50-strike call is worth at expiry with the stock at $40. Only 22% answered $0. <sub>Source: Lin, Bumcrot, Valdes et al., [*Investors in the United States*](https://www.finrafoundation.org/InvestorReport2024), FINRA Investor Education Foundation, December 2025, p. 29.</sub>
+
 Data handling (market data, Reddit, X, keys, logs): [PRIVACY.md](PRIVACY.md). Licence: [MIT](LICENSE). How the capstone brief's six agents, prescribed layout and technology list map onto this repository: [docs/brief-mapping.md](docs/brief-mapping.md); how each rubric line maps to a feature and a test: [PRD.md section 18](PRD.md#18-rubric-map-read-side-by-side-with-the-brief).
 
 _Demo video: being re-recorded for this version; the scene list is [`scripts/demo_video/scenes.yaml`](scripts/demo_video/scenes.yaml). `make demo` prints the full report in about a second; `make ui` opens the nine-tab app (screenshots below)._
