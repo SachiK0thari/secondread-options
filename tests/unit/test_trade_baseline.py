@@ -9,6 +9,8 @@ import pytest
 from evals.trade_baseline import (
     DATASET,
     FIELDS,
+    FULL_SIZE,
+    PILOT_SIZE,
     Trade,
     extract,
     gold,
@@ -118,8 +120,10 @@ def test_score_skips_figures_that_do_not_apply() -> None:
 
 
 def test_trades_are_varied_and_text_carries_every_input() -> None:
+    pilot = make_trades(PILOT_SIZE)
+    assert len(pilot) == 20  # the T3 pilot, unchanged by R3
     trades = make_trades()
-    assert len(trades) == 20
+    assert len(trades) == FULL_SIZE and trades[:20] == pilot  # R3: the pilot plus generated ones
     assert {t.strategy for t in trades} == {"short_put", "covered_call", "long_call"}
     assert {t.account_type for t in trades} == {"cash", "margin", "IRA"}
     for t in trades:
@@ -127,8 +131,10 @@ def test_trades_are_varied_and_text_carries_every_input() -> None:
         for v in (t.ticker, f"{t.strike:,.2f}", f"{t.premium:.2f}", f"{t.dte} days"):
             assert v in text
         g = gold(t)
-        assert g["capital"] is not None and g["capital"] <= t.account_size
+        assert g["capital"] is not None and g["capital"] > 0
         assert 0 < t.premium < t.strike
+    # the pilot's trades all fit their accounts; R3 keeps some oversized ones on purpose
+    assert all(gold(t)["capital"] <= t.account_size for t in pilot)  # type: ignore[operator]
 
 
 def test_committed_dataset_matches_the_generator(tmp_path: Path) -> None:

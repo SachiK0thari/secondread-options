@@ -113,6 +113,18 @@ def long_call_legs(strike: float, price: float, contracts: int = 1) -> list[Leg]
     return [Leg("call", "long", strike, price, contracts)]
 
 
+def covered_call_legs(
+    stock_cost: float, strike: float, premium: float, contracts: int = 1
+) -> list[Leg]:
+    """Covered call: 100 shares per contract bought at ``stock_cost`` plus a short call.
+    Breakeven ``stock_cost - premium``; max loss ``(stock_cost - premium)·100`` (stock to zero);
+    max gain ``(strike - stock_cost + premium)·100`` (called away)."""
+    return [
+        Leg("stock", "long", stock_cost, 0.0, contracts),
+        Leg("call", "short", strike, premium, contracts),
+    ]
+
+
 def pmcc_legs(
     leaps_strike: float,
     leaps_price: float,

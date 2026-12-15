@@ -47,15 +47,15 @@ STRATEGY_CHOICES: dict[str, set[str]] = {
     "Both": {"csp", "leaps"},
 }
 
+# R1: six tabs, the trade check first. Scout holds the chat and the Setup form; Candidates holds
+# the quality screen and the News / Bottleneck boards (signals that re-order candidates);
+# Portfolio & Goals holds both. The consumer-trend board shows only with ui.show_consumer_trends.
 TABS: tuple[str, ...] = (
+    "Check a trade",
     "Scout",
-    "Setup",
-    "Quality Screen",
     "Candidates",
-    "Portfolio & Risk",
-    "Goals",
+    "Portfolio & Goals",
     "Learn",
-    "Trends & News",
     "Under the hood",
 )
 

@@ -678,6 +678,13 @@ def label_problems(
                 fields = lab.fields(entries, cids)
                 paths = {e.path for e in fields}
                 a, b = _clause_bounds(text, lo, hi, m.start())
+                # R3: "Maximum loss: $59.40" states the label's value after a colon; the colon
+                # would otherwise end the clause and leave the figure unchecked by its label
+                # (up to four plain words may sit between the label and its colon: "Maximum loss
+                # at expiry: $5,880", "cost basis per share if assigned: $58.80")
+                colon = re.match(r"(?:[ \t]+[A-Za-z'\-]+){0,4}[ \t*_]*:", text[m.end() : hi])
+                if colon is not None:
+                    b = _clause_bounds(text, lo, hi, m.end() + colon.end())[1]
                 # a slot of one of the label's own fields is always its figure (a margin usage of
                 # 0 is a fraction that looks like a plain zero)
                 near = [

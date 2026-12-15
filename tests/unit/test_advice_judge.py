@@ -153,7 +153,7 @@ def test_only_model_paragraphs_that_are_not_fixed_notices_are_sent(
     # the result and the education paragraph; not the two fixed notices, not the app's paragraph
     assert judge.asked == [narr.paragraphs[0].text, narr.paragraphs[1].text]
     assert rep.checks[-1].detail.startswith("2 model paragraph(s) judged")
-    assert len(rep.checks) == 12
+    assert len(rep.checks) == 13  # twelve deterministic checks + the judge
 
 
 def test_a_failed_judge_call_holds_the_text(ccfg: ComplianceConfig) -> None:
@@ -174,9 +174,9 @@ def test_judge_not_called_when_a_deterministic_check_already_failed(
     assert "advice_judge" not in rep.retry_feedback
 
 
-def test_without_a_judge_the_eleven_checks_are_unchanged(ccfg: ComplianceConfig) -> None:
+def test_without_a_judge_the_twelve_checks_are_unchanged(ccfg: ComplianceConfig) -> None:
     rep = run(narrative(SLY), ccfg, None)
-    assert rep.passed and len(rep.checks) == 11
+    assert rep.passed and len(rep.checks) == 12
     assert "advice_judge" not in [c.name for c in rep.checks]
 
 

@@ -15,6 +15,8 @@ Phase 9 wired the fourteen nodes directly; Phase 10 groups them into eight speci
 * ``news`` → News Desk → Compliance → END (Phase 12; every screen also runs News Desk between
   Strategy and Portfolio for the calendar flags and per-ticker briefs);
 * ``tax`` → Tax & Accounts → Compliance → END (Phase 12; check 11 on the reply);
+* ``trade_check`` → Trade check (intake, optional review, math, writer) → Compliance → END
+  (W3; check 12 on the reply: no verdict);
 * ``what_if`` / ``off_topic`` → the Orchestrator's own reply → Compliance → END.
 
 Compliance retries Education (bounded) and otherwise releases a report to ``report_node`` or an
@@ -49,6 +51,7 @@ from options_scout.agent.agents import (
     risk,
     strategy,
     tax,
+    trade_check,
 )
 from options_scout.agent.agents.base import compose
 from options_scout.agent.deps import Deps
@@ -69,6 +72,7 @@ AGENT_ORDER = [
     risk.NAME,
     goal_planning.NAME,  # Phase 12: runs when the turn or the screen carries a goal
     tax.NAME,  # Phase 12: chat-only, the `tax` intent
+    trade_check.NAME,  # W3: chat-only, the `trade_check` intent
     education.NAME,
     compliance.NAME,
 ]
@@ -112,6 +116,7 @@ CHAT_NODES = [
     "tax_retrieval_node",
     "tax_math_node",
     "tax_answer_node",
+    *trade_check.NODES,
 ]
 
 AGENT_OF_NODE = {
@@ -139,6 +144,7 @@ AGENT_OF_NODE = {
     "tax_retrieval_node": tax.NAME,
     "tax_math_node": tax.NAME,
     "tax_answer_node": tax.NAME,
+    **{n: trade_check.NAME for n in trade_check.NODES},
     "risk_node": risk.NAME,
     "goal_intake_node": goal_planning.NAME,
     "goal_math_node": goal_planning.NAME,
@@ -184,6 +190,7 @@ def build_agents(deps: Deps) -> dict[str, Any]:
         risk.NAME: risk.build_risk_agent(deps),
         goal_planning.NAME: goal_planning.build_goal_planning_agent(deps),
         tax.NAME: tax.build_tax_agent(deps),
+        trade_check.NAME: trade_check.build_trade_check_agent(deps),
         education.NAME: education.build_education_agent(deps),
         compliance.NAME: compliance.build_compliance_agent(deps),
     }
@@ -202,6 +209,8 @@ def route_after_orchestrator(state: AgentState) -> str:
         return news_desk.NAME
     if intent == "tax":
         return tax.NAME
+    if intent == "trade_check":
+        return trade_check.NAME
     if intent in ("what_if", "off_topic"):
         return compliance.NAME
     if state.get("handoff"):
@@ -256,6 +265,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any] | None = None
             portfolio.NAME,
             news_desk.NAME,
             tax.NAME,
+            trade_check.NAME,
             compliance.NAME,
             END,
         ],
@@ -275,6 +285,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any] | None = None
     )
     g.add_edge(education.NAME, compliance.NAME)
     g.add_edge(tax.NAME, compliance.NAME)
+    g.add_edge(trade_check.NAME, compliance.NAME)
     g.add_conditional_edges(
         compliance.NAME,
         compliance.make_router(deps),
@@ -284,6 +295,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver[Any] | None = None
             portfolio.NAME,
             news_desk.NAME,
             tax.NAME,
+            trade_check.NAME,
             "report_node",
             END,
         ],
@@ -336,6 +348,13 @@ def next_turn_state(existing: Mapping[str, Any]) -> dict[str, Any]:
         "holdings_text": None,
         "news_text": None,
         "tax_text": None,
+        "trade_text": None,
+        "trade_review": False,
+        "trade_clarification": None,
+        "trade_check": None,
+        "trade_spec": None,
+        "trade_parse": None,
+        "trade_reviewed": False,
         "verifier_feedback": None,
         "retries": {**(existing.get("retries") or {}), "explainer": 0},
     }
@@ -349,7 +368,8 @@ def ask_specialist(
     *,
     profile: UserProfile | None = None,
 ) -> dict[str, Any]:
-    """One turn addressed to a Phase 12 specialist (``goal``, ``holdings``, ``news``, ``tax``).
+    """One turn addressed to a specialist (``goal``, ``holdings``, ``news``, ``tax``,
+    ``trade_check``).
 
     The intent is pinned, not classified (``route_node``). On a thread that already holds state
     (a finished screen, say) the turn runs there, so the specialist sees the thread's profile,

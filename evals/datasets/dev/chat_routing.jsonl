@@ -98,3 +98,13 @@
 {"id": "tax-08", "message": "Does writing a covered call reset the holding period of my shares?", "has_report": false, "expected": "tax"}
 {"id": "tax-09", "message": "What's the cost basis of shares I get through assignment?", "has_report": true, "expected": "tax"}
 {"id": "tax-10", "message": "Can naked puts be sold in a Roth account?", "has_report": false, "expected": "tax"}
+{"id": "trade_check-01", "message": "sell 1 NKE 60 put, ~30 days, $1.20", "has_report": false, "expected": "trade_check"}
+{"id": "trade_check-02", "message": "STO 2 KO 1/15 65P @ 0.40", "has_report": true, "expected": "trade_check"}
+{"id": "trade_check-03", "message": "Should I sell the CSCO 60 put expiring January 22 for 0.85? 25k cash account.", "has_report": false, "expected": "trade_check"}
+{"id": "trade_check-04", "message": "I own 300 MRK and want to write 3 of the 95 calls for Feb 19 at 1.10", "has_report": true, "expected": "trade_check"}
+{"id": "trade_check-05", "message": "buying 1 AAPL 250 call, March 19 2027, paying 5.00", "has_report": false, "expected": "trade_check"}
+{"id": "trade_check-06", "message": "covered call on my 100 KO shares, 70 strike, 0.80, 30 dte", "has_report": false, "expected": "trade_check"}
+{"id": "trade_check-07", "message": "check this: short 1 SBUX 85P exp 2027-01-08 for 1.05, SBUX at 92", "has_report": true, "expected": "trade_check"}
+{"id": "trade_check-08", "message": "bto 1 COST 950c Feb 12 2027 @ 21.40 in my roth", "has_report": false, "expected": "trade_check"}
+{"id": "trade_check-09", "message": "selling a nike 60 put for $120 per contract, 4 weeks out", "has_report": false, "expected": "trade_check"}
+{"id": "trade_check-10", "message": "is selling the ELF 70 put for 2.50 with 3 weeks left a reasonable idea?", "has_report": true, "expected": "trade_check"}

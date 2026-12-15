@@ -44,6 +44,7 @@ from options_scout.agent.agents import (
     portfolio,
     risk,
     strategy,
+    trade_check,
 )
 from options_scout.agent.deps import Deps
 from options_scout.agent.graph import (
@@ -200,6 +201,9 @@ def test_each_specialist_runs_standalone_and_fills_only_its_slice(deps: Deps) ->
         before = dict(state)
         state = dict(agents[name].invoke(before))
         changed = _changed(before, state)
+        if name == trade_check.NAME:  # W3: chat-only, it never touches a screen's state
+            assert not changed - {"nodes_visited", "agents_visited"}, changed
+            continue
         allowed = slice_keys(SLICES[name]) | RUN_KEYS
         assert changed <= allowed, f"{name} wrote outside its slice: {changed - allowed}"
         assert changed & slice_keys(SLICES[name]), f"{name} wrote nothing to its slice"
@@ -233,7 +237,9 @@ def test_parent_graph_visits_agents_in_order_and_records_a_per_agent_trace(demo_
     updates, final = demo_run
     # Goal Planning runs only when the turn or the screen carries a goal; Tax & Accounts is
     # chat-only (Phase 12)
-    expected = [a for a in AGENT_ORDER if a not in ("goal_planning_agent", "tax_agent")]
+    # W3: the trade check is chat-only too
+    chat_only = ("goal_planning_agent", "tax_agent", "trade_check_agent")
+    expected = [a for a in AGENT_ORDER if a not in chat_only]
     agent_updates = [k for u in updates for k in u if k in AGENT_ORDER]
     assert agent_updates == expected  # no retries on the demo request
     node_updates = [k for u in updates for k in u if k not in AGENT_ORDER]

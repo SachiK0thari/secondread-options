@@ -61,6 +61,8 @@ def _text(r: Any) -> str:
         ("explain_term", {"term": "x" * 1_000_000}),
         ("explain_tax_term", {"term": "x" * 1_000}),
         ("plan_goal", {"goal": "x" * 5000}),
+        ("explain_trade", {"trade": "x" * 5000}),
+        ("explain_trade", {"trade": "sell 1 NKE 60 put", "balance": 1e12}),
         ("plan_goal", {"goal": "$400 a month", "balance": 1e12}),
         ("analyze_holdings", {"holdings": "AAPL 10\n" * 1000}),
         ("news_brief", {"tickers": ["../x"]}),

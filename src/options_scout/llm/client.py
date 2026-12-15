@@ -44,6 +44,7 @@ from options_scout.core.models import (
     SocialPost,
     SupportVerdict,
     TokenUsage,
+    TradeParse,
 )
 from options_scout.llm.prompts import Prompt, load_prompt
 
@@ -117,7 +118,7 @@ def _list_price(
 # ------------------------------------------------------------------------------- OpenRouter
 _DEFAULT_OPENROUTER_URL = "https://openrouter.ai/api/v1"
 _DETERMINISTIC_TASKS = frozenset(
-    {"parse_profile", "extract_entities", "route_message"}
+    {"parse_profile", "extract_entities", "route_message", "parse_trade"}
 )  # temperature 0
 
 
@@ -575,6 +576,30 @@ class LLMClient:
             payload=json.dumps(payload, indent=1, sort_keys=True, default=str),
             sources=sources or "(no sources retrieved)",
             disclaimer=disclaimer,
+        )
+
+    def parse_trade(self, message: str, today: str) -> TradeParse:
+        """Trade-check intake (W2); the regex stand-in ``rules.rule_parse_trade`` has the same
+        schema. ``today`` (ISO date) resolves a month and day with no year."""
+        return self._run(
+            "parse_trade",
+            self.models.extraction_model,
+            self._prompt("parse_trade"),
+            TradeParse,
+            message=message,
+            today=today,
+        )
+
+    def explain_trade(self, payload: dict[str, Any], sources: str) -> Narrative:
+        """Slot-mode paragraphs explaining a computed ``TradeCheck`` (W3): figures are
+        ``{{trade.…}}`` slots the app fills; no verdict."""
+        return self._run(
+            "explain_trade",
+            self.models.explanation_model,
+            self._prompt("explain_trade"),
+            Narrative,
+            payload=json.dumps(payload, indent=1, sort_keys=True, default=str),
+            sources=sources or "(no sources retrieved)",
         )
 
     def parse_holdings(self, message: str) -> HoldingsParse:

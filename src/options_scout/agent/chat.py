@@ -280,9 +280,11 @@ class ChatSession:
         # disclaimer must appear exactly once, at the end of the combined reply
         prefix = prefix.replace(self.deps.cfg.settings.disclaimer, "").strip()
         if interrupt is not None:
-            # the Orchestrator paused before its delta reached the parent state; only a screen
-            # (new or refined) ever pauses for human review
-            intent = intent or "new_screen"
+            # the Orchestrator paused before its delta reached the parent state; a screen (new
+            # or refined) pauses for profile review, a trade check for the trade as read (W3)
+            intent = intent or (
+                "trade_check" if interrupt.get("kind") == "trade_review" else "new_screen"
+            )
             text = (prefix + "\n\n" if prefix else "") + review_prompt(interrupt)
             report: ComplianceReport | None = self._check(
                 text, values, extra={"review": interrupt, "prefix": prefix}
@@ -301,6 +303,7 @@ class ChatSession:
             "holdings",
             "news",
             "tax",
+            "trade_check",
         )
         if intent in reply_intents and answer is not None:
             text = answer.markdown
@@ -441,6 +444,8 @@ def withheld_summary(rep: ScreeningReport) -> str:
 
 
 def review_prompt(interrupt: dict[str, Any]) -> str:
+    if interrupt.get("kind") == "trade_review":
+        return trade_review_prompt(interrupt)
     missing = ", ".join(str(f).replace("_", " ") for f in interrupt.get("needs_clarification", []))
     parsed = interrupt.get("parsed") or {}
     known = ", ".join(
@@ -451,6 +456,21 @@ def review_prompt(interrupt: dict[str, Any]) -> str:
     text = "**Please confirm your profile before the screen runs.**"
     if known:
         text += f" Understood so far: {known}."
+    if missing:
+        text += f" Still needed: {missing}."
+    return text
+
+
+def trade_review_prompt(interrupt: dict[str, Any]) -> str:
+    """W3: the trade as read, field by field, for the user to confirm or correct."""
+    parsed = interrupt.get("parsed") or {}
+    known = ", ".join(
+        f"{k.replace('_', ' ')} {v}" for k, v in parsed.items() if v not in (None, [], {})
+    )
+    text = "**Please confirm the trade before it is checked.**"
+    if known:
+        text += f" Read as: {known}."
+    missing = ", ".join(str(f) for f in interrupt.get("needs_clarification", []))
     if missing:
         text += f" Still needed: {missing}."
     return text

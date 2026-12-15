@@ -72,15 +72,16 @@ def _read(server: MCPServer[None], uri: str) -> Any:
 
 
 # ------------------------------------------------------------------------------ discovery
-def test_lists_the_ten_tools_and_the_knowledge_resources(server: MCPServer[None]) -> None:
+def test_lists_the_eleven_tools_and_the_knowledge_resources(server: MCPServer[None]) -> None:
     tools = _with_client(server, lambda c: c.list_tools())
     assert [t.name for t in tools.tools] == list(TOOL_NAMES)
-    assert len(TOOL_NAMES) == 10
+    assert len(TOOL_NAMES) == 11
     assert set(TOOL_NAMES[6:]) == {
         "plan_goal",
         "analyze_holdings",
         "news_brief",
         "explain_tax_term",
+        "explain_trade",
     }
     for t in tools.tools:
         assert t.description and t.input_schema.get("properties"), t.name
@@ -310,6 +311,37 @@ def test_plan_goal_rejects_arguments_that_would_be_ignored(
     )
     assert both.is_error and "carries its own profile" in both.content[0].text
     assert _call(server, "plan_goal", {"goal": "  "}).is_error
+
+
+def test_explain_trade_computes_the_figures_and_gives_no_verdict(server: MCPServer[None]) -> None:
+    r = _call(
+        server,
+        "explain_trade",
+        {
+            "trade": "sell 1 NKE 60 put, 30 days, $1.20",
+            "balance": 25000,
+            "risk": "conservative",
+        },
+    )
+    assert not r.is_error, r.content
+    got = r.structured_content
+    _checked(got)
+    assert got["trade"]["ticker"] == "NKE" and got["trade"]["strategy"] == "short_put"
+    check = got["check"]
+    # (60 - 1.20) x 100; the -30% stock at 44.80 loses (60 - 44.80 - 1.20) x 100
+    assert check["max_loss"] == pytest.approx(5880) and check["realistic_loss"] == pytest.approx(
+        1400
+    )
+    limit = next(x for x in check["limits"] if x["name"] == "max_loss_per_position")
+    assert limit["limit"] == pytest.approx(0.02) and limit["within"] is False
+    assert "$5,880" in got["answer_markdown"] and "above the limit" in got["answer_markdown"]
+    names = {c["name"]: c["passed"] for c in got["compliance"]["checks"]}
+    assert names["trade_reply"]
+    vague = _call(server, "explain_trade", {"trade": "sell a NKE put"}).structured_content
+    _checked(vague)
+    assert vague["check"] is None and "strike" in vague["clarification"]
+    assert _call(server, "explain_trade", {"trade": "  "}).is_error
+    assert _call(server, "explain_trade", {"trade": "x", "risk": "conservative"}).is_error
 
 
 def test_analyze_holdings_values_the_positions_and_drops_unknown_symbols(

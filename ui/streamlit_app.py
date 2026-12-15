@@ -1,4 +1,5 @@
-"""SecondRead-Options multi-tab app: chat on Scout, a form on Setup, results, goals and education in seven tabs.
+"""SecondRead-Options multi-tab app: the trade check first, then chat and setup, results, goals
+and education, in six tabs (R1).
 
 Run: make ui  (or: streamlit run ui/streamlit_app.py)
 
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import streamlit as st
 
@@ -43,19 +45,30 @@ from ui.tabs import (  # noqa: E402
     quality,
     scout,
     setup,
+    trade_check,
     trends,
     under_the_hood,
 )
 
+
+def _stacked(*renders: Any) -> Any:
+    """One tab that renders several sections one after another, divided."""
+
+    def render(view: session.View) -> None:
+        for i, r in enumerate(renders):
+            if i:
+                st.divider()
+            r(view)
+
+    return render
+
+
 RENDERERS = (
-    scout.render,
-    setup.render,
-    quality.render,
-    candidates.render,
-    portfolio.render,
-    goals.render,
+    trade_check.render,
+    _stacked(scout.render, setup.render),
+    _stacked(quality.render, candidates.render, trends.render),
+    _stacked(portfolio.render, goals.render),
     learn.render,
-    trends.render,
     under_the_hood.render,
 )
 

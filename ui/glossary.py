@@ -100,7 +100,7 @@ TERMS: dict[str, Term] = {
     "News": Term(
         None,
         "📰 marks a News Desk calendar flag: a dated event falls before this option expires "
-        "(see the Trends & News tab).",
+        "(see News & signals on the Candidates tab).",
     ),
     "Flags": Term(
         None,

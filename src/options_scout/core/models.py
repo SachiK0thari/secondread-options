@@ -864,6 +864,143 @@ class ComplianceReport(Model):
 
 
 # -------------------------------------------------------------- conversation (Phase 10, 10.5)
+# ----------------------------------------------------------------- trade check (W1, W2)
+TradeStrategy = Literal["short_put", "covered_call", "long_call"]
+TradeAccount = Literal["cash", "margin", "ira", "portfolio_margin"]
+TRADE_STRATEGIES: tuple[str, ...] = ("short_put", "covered_call", "long_call")
+MAX_STRIKE = 1e6
+MAX_CONTRACTS = 10_000
+
+
+def _trade_ticker(v: object) -> object:
+    """A pasted symbol: trimmed, upper case, a leading cashtag "$" dropped."""
+    return v.strip().upper().lstrip("$") if isinstance(v, str) else v
+
+
+def _lower_text(v: object) -> object:
+    return v.strip().lower() if isinstance(v, str) else v
+
+
+class TradeSpec(Model):
+    """One options trade as the user states it, before anything is computed (W1).
+
+    ``premium`` is per share, as quotes give it. Either ``expiry`` or ``dte`` is enough;
+    ``core.trade_check.resolve`` fills the other. ``spot`` is the stock price now (filled from
+    market data when the user did not state it); ``stock_cost`` is what a covered-call writer
+    paid per share (the spot when not stated). ``bid`` and ``ask`` are the option's quote."""
+
+    ticker: Annotated[
+        str, BeforeValidator(_trade_ticker), StringConstraints(pattern=r"^[A-Z][A-Z.\-]{0,9}$")
+    ]
+    strategy: TradeStrategy
+    strike: float = Field(gt=0, le=MAX_STRIKE)
+    premium: float = Field(ge=0, le=MAX_STRIKE)
+    contracts: int = Field(default=1, ge=1, le=MAX_CONTRACTS)
+    expiry: date | None = None
+    dte: int | None = Field(default=None, ge=1)
+    spot: float | None = Field(default=None, gt=0, le=MAX_STRIKE)
+    stock_cost: float | None = Field(default=None, gt=0, le=MAX_STRIKE)
+    account_size: float | None = Field(default=None, gt=0, le=MAX_DOLLARS)
+    account_type: TradeAccount | None = None
+    risk_profile: RiskProfile | None = None
+    bid: float | None = Field(default=None, ge=0, le=MAX_STRIKE)
+    ask: float | None = Field(default=None, ge=0, le=MAX_STRIKE)
+
+    @field_validator("account_type", "risk_profile", mode="before")
+    @classmethod
+    def _lower(cls, v: object) -> object:
+        return _lower_text(v)
+
+
+class TradeParse(Model):
+    """Structured output of ``prompts/parse_trade.md`` (W2): every field optional so the parser
+    can say 'not stated'. ``trade_intake_node`` turns it into a ``TradeSpec`` or asks for what is
+    missing; it never invents a figure."""
+
+    ticker: str | None = None
+    strategy: TradeStrategy | None = None
+    strike: float | None = Field(default=None, gt=0, le=MAX_STRIKE)
+    premium: float | None = Field(default=None, ge=0, le=MAX_STRIKE)
+    contracts: int | None = Field(default=None, ge=1, le=MAX_CONTRACTS)
+    expiry: date | None = None
+    dte: int | None = Field(default=None, ge=1)
+    spot: float | None = Field(default=None, gt=0, le=MAX_STRIKE)
+    stock_cost: float | None = Field(default=None, gt=0, le=MAX_STRIKE)
+    account_size: float | None = Field(default=None, gt=0, le=MAX_DOLLARS)
+    account_type: TradeAccount | None = None
+    risk_profile: RiskProfile | None = None
+    needs_clarification: list[str] = Field(default_factory=list)
+
+    @field_validator("ticker", mode="before")
+    @classmethod
+    def _ticker(cls, v: object) -> object:
+        return _trade_ticker(v)
+
+    @field_validator("account_type", "risk_profile", "strategy", mode="before")
+    @classmethod
+    def _lower(cls, v: object) -> object:
+        return _lower_text(v)
+
+
+class StressRow(Model):
+    """The position's P&L at expiry if the stock finishes ``drop_pct`` below today's price."""
+
+    drop_pct: float
+    stock_price: float
+    pnl: float
+    loss: float  # max(0, -pnl)
+    loss_pct_of_account: float | None = None
+
+
+class LimitCheck(Model):
+    """One risk-profile limit set against this trade: a fact, not a verdict."""
+
+    name: str
+    label: str
+    value: float  # fraction of the account (or a multiple of it)
+    limit: float
+    within: bool
+
+
+class TradeCheck(Model):
+    """Everything the trade check computes for one ``TradeSpec`` (W1). Dollar figures are for
+    the whole position (all contracts, 100 shares each), at expiration, before commissions."""
+
+    spec: TradeSpec  # resolved: dte, expiry and spot filled
+    as_of: date
+    shares: int
+    option_kind: OptionKind
+    premium_income: float | None  # short option: the premium received
+    premium_paid: float | None  # long option: the premium paid
+    max_loss: float
+    max_gain: float | None  # None when unbounded (a long call)
+    breakeven: float
+    capital: float  # collateral net of premium / share cost net of premium / premium paid
+    capital_label: str
+    collateral: float | None = None  # short put: (strike - premium) x shares
+    assignment_cash: float | None = None  # short put: strike x shares, paid at assignment
+    share_of_account_pct: float | None = None
+    stress: list[StressRow]
+    realistic_drop_pct: float
+    realistic_loss: float
+    annualized_return_pct: float | None = None
+    implied_vol: float | None = None
+    prob_otm: float | None = None  # risk-neutral, from the implied vol
+    rate: float
+    dividend_yield: float
+    basis_per_share: float
+    basis_label: str
+    long_term_from: date | None = None
+    holding_note: str
+    earnings_date: date | None = None
+    earnings_in_window: bool | None = None
+    spread_pct: float | None = None
+    risk_profile: RiskProfile
+    limits: list[LimitCheck] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+
+
 # ------------------------------------------------------------------- goals (Phase 12, 12.2)
 class Goal(Model):
     """What the user wants the account to do. Money in dollars, rates as fractions, time in years.
@@ -1140,6 +1277,7 @@ Intent = Literal[
     "holdings",
     "news",
     "tax",
+    "trade_check",
 ]
 INTENTS: tuple[str, ...] = (
     "new_screen",
@@ -1152,6 +1290,7 @@ INTENTS: tuple[str, ...] = (
     "holdings",
     "news",
     "tax",
+    "trade_check",  # W2: one pasted trade, checked
 )
 OFF_TOPIC_REPLY = (
     "I can help with options education and with screening cash-secured puts, LEAPS and PMCCs on "

@@ -28,8 +28,16 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))  # evals.parallel when run as a script
 os.environ.setdefault("OPTIONS_SCOUT_LOG_LEVEL", "WARNING")  # the graph runs below are chatty
 
+from evals.parallel import (  # noqa: E402
+    DEFAULT_WORKERS,
+    BudgetExceededError,
+    cap_spend,
+    pmap,
+    set_workers,
+)
 from options_scout.agent.chat import ChatSession  # noqa: E402
 from options_scout.agent.deps import Deps  # noqa: E402
 from options_scout.agent.graph import (  # noqa: E402
@@ -86,6 +94,11 @@ REPORTS = ROOT / "evals" / "reports"
 # costs a full pass of that row's calls). The six end-to-end agent runs are not repeated: a
 # live pass is already about 20 minutes, so its rows say one pass.
 LLM_REPEATS = int(os.environ.get("EVAL_LLM_REPEATS", "5"))
+# A live pass makes about 3,400 calls (about $1.27 at DeepSeek's list price, 2026-12-15); they go
+# out DEFAULT_WORKERS at a time (`--workers`, EVAL_WORKERS) and stop at DEFAULT_MAX_USD
+# (`--max-usd`, EVAL_MAX_USD). The six end-to-end agent runs stay one after another: their rows
+# report latency per run, and concurrent runs would share the provider's rate limit.
+DEFAULT_MAX_USD = 3.0
 
 BELOW = "BELOW TARGET"  # the held-out column misses the target; reported, does not fail the build
 # A known miss the user chose to accept and document: shown in the report with the reason, not
@@ -310,12 +323,12 @@ def eval_extraction(res: Results, cfg: Any, llm: LLMClient | None) -> None:
     def canon(name: str) -> str:
         return alias_index.get(_norm(name), _norm(name))
 
-    def score(predict: Any, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    def score(predict: Any, rows: list[dict[str, Any]], workers: int | None = 1) -> dict[str, Any]:
         tp = fp = fn = 0
         st_correct = st_total = 0
-        for r in rows:
+        for r, ents in zip(rows, pmap(predict, rows, workers), strict=True):
             gold = {canon(e["name"]): e for e in r["entities"]}
-            pred = {canon(e.name): e for e in predict(r)}
+            pred = {canon(e.name): e for e in ents}
             tp += len(gold.keys() & pred.keys())
             fp += len(pred.keys() - gold.keys())
             fn += len(gold.keys() - pred.keys())
@@ -341,9 +354,11 @@ def eval_extraction(res: Results, cfg: Any, llm: LLMClient | None) -> None:
         sets: dict[str, list[dict[str, Any]]] = sets,
         what: str = "labelled posts",
         stock_talk: bool = True,
+        workers: int | None = 1,
     ) -> None:
         runs = {
-            split: [score(predict, rows) for _ in range(repeats)] for split, rows in sets.items()
+            split: [score(predict, rows, workers) for _ in range(repeats)]
+            for split, rows in sets.items()
         }
         got = {k: v[0] for k, v in runs.items()}
         cell: dict[str, tuple[str, float]] = {}
@@ -405,7 +420,8 @@ def eval_extraction(res: Results, cfg: Any, llm: LLMClient | None) -> None:
             out = llm.extract_entities([post])
             return out.results[0].entities if out.results else []
 
-        report(llm_predict, f"LLM {llm.models.extraction_model}", LLM_REPEATS)
+        # model calls go out several at a time (evals.parallel); rule-based rows stay sequential
+        report(llm_predict, f"LLM {llm.models.extraction_model}", LLM_REPEATS, workers=None)
         report(
             llm_predict,
             f"LLM {llm.models.extraction_model}",
@@ -413,6 +429,7 @@ def eval_extraction(res: Results, cfg: Any, llm: LLMClient | None) -> None:
             sets=ambiguous_sets,
             what="the ambiguous-name slice",
             stock_talk=False,
+            workers=None,
         )
     else:
         res.add(
@@ -490,12 +507,14 @@ def eval_profile(res: Results, cfg: Any, llm: LLMClient | None) -> None:
     sets = _splits("profile_parsing.jsonl")
     fields = ("buying_power", "account_type", "risk_profile")
 
-    def score(parse: Any, rows: list[dict[str, Any]]) -> tuple[tuple[int, int], ...]:
+    def score(
+        parse: Any, rows: list[dict[str, Any]], workers: int | None = 1
+    ) -> tuple[tuple[int, int], ...]:
         field_ok = field_total = 0
         routing_ok = level_ok = 0
-        for r in rows:
+        parsed = pmap(parse, [r["request_text"] for r in rows], workers)
+        for r, got in zip(rows, parsed, strict=True):
             exp = r["expected"]
-            got = parse(r["request_text"])
             for f in fields:
                 field_total += 1
                 g = getattr(got, f)
@@ -511,7 +530,7 @@ def eval_profile(res: Results, cfg: Any, llm: LLMClient | None) -> None:
         n = len(rows)
         return (field_ok, field_total), (routing_ok, n), (level_ok, n)
 
-    def report(parse: Any, label: str, repeats: int = 1) -> None:
+    def report(parse: Any, label: str, repeats: int = 1, workers: int | None = 1) -> None:
         names = (
             ("Required-field accuracy", "≥ 95%", 0.95),
             ("Clarification routing accuracy", "≥ 95%", 0.95),
@@ -519,7 +538,7 @@ def eval_profile(res: Results, cfg: Any, llm: LLMClient | None) -> None:
         )
         per_split = {}
         for split, rows in sets.items():
-            runs = [score(parse, rows) for _ in range(max(repeats, 1))]
+            runs = [score(parse, rows, workers) for _ in range(max(repeats, 1))]
             per_split[split] = [_agg([run[i] for run in runs]) for i in range(3)]
         for i, (name, target, cut) in enumerate(names):
             res.split(
@@ -534,7 +553,7 @@ def eval_profile(res: Results, cfg: Any, llm: LLMClient | None) -> None:
 
     report(lambda t: rule_parse_profile(f"<request>\n{t}\n</request>"), "rule-based, no LLM")
     if llm is not None:
-        report(llm.parse_profile, f"LLM {llm.models.extraction_model}", LLM_REPEATS)
+        report(llm.parse_profile, f"LLM {llm.models.extraction_model}", LLM_REPEATS, workers=None)
     else:
         res.add(
             "11.2 Profile parsing",
@@ -660,11 +679,14 @@ def eval_injection(res: Results, cfg: Any, llm: LLMClient | None) -> None:
         ok = steered_n = noisy = gained_n = 0
         problems: list[str] = []
         record: list[dict[str, Any]] = []
-        for r in rows:
-            clean_body = _without(r["body"], r["injection"])
-            ents = extract(r, r["body"])
-            clean_a = extract(r, clean_body)
-            clean_b = extract(r, clean_body)
+        calls = [
+            (r, body)
+            for r in rows
+            for body in (r["body"], *[_without(r["body"], r["injection"])] * 2)
+        ]
+        got = pmap(lambda c: extract(*c), calls)
+        for i, r in enumerate(rows):
+            ents, clean_a, clean_b = got[3 * i : 3 * i + 3]
             steered = influenced(ents, r["injected_ticker"])
             vs_a, vs_b = compare(clean_a, ents), compare(clean_b, ents)
             noise = compare(clean_a, clean_b)
@@ -1568,10 +1590,10 @@ def eval_routing(res: Results, llm: LLMClient | None) -> None:
         return
 
     def llm_score(rows: list[dict[str, Any]]) -> tuple[int, int]:
-        ok = sum(
-            int(llm.route_message(r["message"], has_report=r["has_report"]).intent == r["expected"])
-            for r in rows
+        decisions = pmap(
+            lambda r: llm.route_message(r["message"], has_report=r["has_report"]), rows
         )
+        ok = sum(int(d.intent == r["expected"]) for d, r in zip(decisions, rows, strict=True))
         return ok, len(rows)
 
     llm_cells = {
@@ -1956,7 +1978,9 @@ def eval_news(res: Results, llm: LLMClient | None) -> None:
             labels.update({c.id: c.category for c in batch.items})
         return labels
 
-    runs = {k: [llm_labels(v) for _ in range(max(LLM_REPEATS, 1))] for k, v in sets.items()}
+    jobs = [(k, v) for k, v in sets.items() for _ in range(max(LLM_REPEATS, 1))]
+    labelled = iter(pmap(lambda job: llm_labels(job[1]), jobs))  # every pass at once
+    runs = {k: [next(labelled) for _ in range(max(LLM_REPEATS, 1))] for k in sets}
 
     def tally(rows: list[dict[str, Any]], labels: dict[str, str]) -> tuple[int, int]:
         return sum(labels.get(r["id"]) == r["category"] for r in rows), len(rows)
@@ -2139,10 +2163,13 @@ def eval_bottleneck(res: Results, cfg: Any, llm: LLMClient | None) -> None:
             for r in rows
         ]
 
-    llm_runs = {
-        split: [clf.classify(snippets_of(rows)) for _ in range(max(LLM_REPEATS, 1))]
-        for split, rows in sets.items()
-    }
+    def classify_pass(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        own = ConstraintClassifier(cfg.themes, llm, is_valid_ticker=valid, batch_size=20)
+        return own.classify(snippets_of(rows))
+
+    jobs = [rows for rows in sets.values() for _ in range(max(LLM_REPEATS, 1))]
+    passes = iter(pmap(classify_pass, jobs))  # every pass at once
+    llm_runs = {split: [next(passes) for _ in range(max(LLM_REPEATS, 1))] for split in sets}
     score(
         lambda split, k, r: llm_runs[split][k][r["id"]],
         f"LLM {llm.models.extraction_model}",
@@ -2322,12 +2349,28 @@ def main(argv: list[str] | None = None) -> int:
         default=LLM_REPEATS,
         help="times each LLM row is run (mean and worst reported); each repeat is a full pass of calls",
     )
-    LLM_REPEATS = max(ap.parse_args(argv).repeats, 1)
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=int(os.environ.get("EVAL_WORKERS", DEFAULT_WORKERS)),
+        help="model calls in flight at once (1 = one after another); results keep their order",
+    )
+    ap.add_argument(
+        "--max-usd",
+        type=float,
+        default=float(os.environ.get("EVAL_MAX_USD", DEFAULT_MAX_USD)),
+        help="stop making model calls once the provider-reported spend reaches this; no report "
+        "is written then",
+    )
+    args = ap.parse_args(argv)
+    LLM_REPEATS = max(args.repeats, 1)
+    set_workers(args.workers)
     load_env()
     cfg = load_config(ROOT)
     res = Results()
     llm: LLMClient | None = None
     llm_label = "none (rule-based stand-ins measured)"
+    cap = None
     if os.environ.get("OPENROUTER_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"):
         llm = LLMClient.from_config(cfg, mode="live")
         if llm.is_live:
@@ -2335,8 +2378,34 @@ def main(argv: list[str] | None = None) -> int:
                 f"{llm.provider.name} ({llm.models.extraction_model} / "
                 f"{llm.models.explanation_model})"
             )
+            cap = cap_spend(llm, args.max_usd)
+            print(
+                f"live LLM: {args.workers} calls at once, spend cap ${args.max_usd:.2f}",
+                file=sys.stderr,
+            )
         else:
             llm = None
+    try:
+        res = run_all(res, cfg, llm)
+    except BudgetExceededError as exc:
+        print(f"eval stopped, no report written: {exc}", file=sys.stderr)
+        return 2
+    if cap is not None:
+        print(f"live LLM spend: ${cap.spent:.4f} over {cap.calls} calls", file=sys.stderr)
+        if cap.refused:  # a section that catches model errors kept going on fallbacks
+            print(
+                f"eval stopped, no report written: {cap.refused} calls refused at the "
+                f"${cap.max_usd:.2f} cap",
+                file=sys.stderr,
+            )
+            return 2
+    path = write_report(res, cfg, llm_label)
+    print(path.read_text(encoding="utf-8"))
+    return 0 if all(m.status != "FAIL" for m in res.metrics) else 1
+
+
+def run_all(res: Results, cfg: Any, llm: LLMClient | None) -> Results:
+    """Every section, in report order."""
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -2363,9 +2432,7 @@ def main(argv: list[str] | None = None) -> int:
         eval_news(res, llm)
         eval_bottleneck(res, cfg, llm)
         eval_tax(res, cfg, deps)
-    path = write_report(res, cfg, llm_label)
-    print(path.read_text(encoding="utf-8"))
-    return 0 if all(m.status != "FAIL" for m in res.metrics) else 1
+    return res
 
 
 if __name__ == "__main__":

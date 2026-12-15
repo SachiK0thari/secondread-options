@@ -5,7 +5,7 @@ PORT_API  ?= 8000
 PORT_UI   ?= 8501
 PYTEST_N  ?= auto     # pytest-xdist workers; 0 runs the tests serially
 
-.PHONY: help install test test-cov test-live mutation lint fmt eval eval-check record-llm bench requirements requirements-check api ui mcp demo demo-core bottlenecks demo-video screenshots index clean check
+.PHONY: help install test test-cov test-live mutation lint fmt eval eval-check trade-eval record-llm bench requirements requirements-check api ui mcp demo demo-core bottlenecks demo-video screenshots index clean check
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -41,8 +41,11 @@ fmt: ## auto-format
 
 check: lint test ## lint + test
 
-eval: ## run the eval suite (incl. the full test suite with coverage), write evals/reports/latest.md, re-render the doc numbers
+eval: ## run the eval suite (incl. the full test suite with coverage), write evals/reports/latest.md, re-render the doc numbers (live: EVAL_WORKERS calls at once, default 8; stops at EVAL_MAX_USD, default $3)
 	$(PY) evals/run_evals.py; status=$$?; $(PY) scripts/render_doc_numbers.py; exit $$status
+
+trade-eval: ## R3 trade-check eval offline: 210-trade gold set, checker on the replies on file, rule parser (no spend)
+	$(PY) -m evals.trade_eval
 
 eval-check: ## fail when evals/reports/latest.md is older than the code, prompts or datasets it describes
 	$(PY) scripts/check_eval_report.py

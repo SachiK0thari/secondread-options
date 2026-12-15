@@ -46,6 +46,7 @@ SPECIALIST_TEXT: dict[Intent, str] = {
     "holdings": "holdings_text",
     "news": "news_text",
     "tax": "tax_text",
+    "trade_check": "trade_text",
 }
 
 
@@ -145,6 +146,8 @@ def make(deps: Deps) -> Callable[[AgentState], dict[str, Any]]:
             out["news_text"] = message
         elif intent == "tax":
             out["tax_text"] = message
+        elif intent == "trade_check":
+            out["trade_text"] = message
         elif intent == "what_if":
             proposed = apply_changes(profile, decision.profile_changes)
             try:

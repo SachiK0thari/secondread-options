@@ -362,7 +362,7 @@ def _hype(view: session.View) -> None:
     st.caption(
         f"The consumer-trend signal carries {CFG.settings.ranking.weights.social:.0%} of the ranking "
         "and only re-orders stocks that already passed the quality gate; stock-tip chatter is a "
-        "penalty, not a signal. See the Trends tab for this run's evidence."
+        "penalty, not a signal. The consumer-trend board is hidden by default (ui.show_consumer_trends)."
     )
 
 

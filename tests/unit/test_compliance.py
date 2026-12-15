@@ -482,6 +482,7 @@ def test_run_compliance_report_and_feedback(ccfg: ComplianceConfig) -> None:
         "goal_narrative",  # Phase 12 check 9; trivially passing without a goal plan
         "news_grounding",  # Phase 12 check 10; trivially passing without headlines
         "tax_reply",  # Phase 12 check 11; trivially passing without a tax reply
+        "trade_reply",  # W3 check 12; trivially passing without a trade reply
     ]
     assert rep.retry_feedback == "" and len(rep.audit_id) == 10 and rep.text_kind == "report"
     assert isinstance(rep.verification, VerificationResult) and rep.verification.passed

@@ -651,3 +651,27 @@ def test_an_id_from_the_run_passes(cid: str) -> None:
 
 def test_education_paragraphs_are_left_to_check_3() -> None:
     assert _ids("CSP-CSCO-2026-11-20-35P is a put [S1].", "education") == []
+
+
+# ------------------------------------------------------------------ R3: "label: value" form
+def test_a_label_before_a_colon_owns_the_figure_after_it() -> None:
+    """R3 (found by the trade eval): "Maximum loss: $59.40" put the figure in a separate clause,
+    so a per-share number matching another field passed; the label now owns it, also with a few
+    words before the colon, but not across a parenthesis."""
+    from options_scout.config import get_config
+    from options_scout.core.grounding import ground_narrative
+    from options_scout.core.models import Narrative, Paragraph
+
+    cfg = get_config().compliance.grounding
+    payload = {"trade": {"max_loss": 5880, "breakeven": 58.8, "collateral": 5880, "premium": 1.2,
+                         "basis_per_share": 58.8, "strike": 60}}  # fmt: skip
+
+    def problems(text: str) -> list[str]:
+        n = Narrative(paragraphs=[Paragraph(mode="screen_result", text=text)])
+        return ground_narrative(n, payload, cfg=cfg).problems
+
+    assert problems("Maximum loss: $58.80.")  # the breakeven's value, under the wrong label
+    assert problems("Maximum loss at expiry: $58.80.")
+    assert problems("Cost basis per share if assigned: $5,880.")
+    assert not problems("Maximum loss: $5,880. Breakeven: $58.80.")
+    assert not problems("Collateral (strike less premium): $5,880.")

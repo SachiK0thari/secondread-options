@@ -10,6 +10,7 @@ import html
 import json
 import re
 from collections.abc import Callable
+from datetime import date
 from functools import lru_cache
 from typing import Any
 
@@ -40,6 +41,7 @@ from options_scout.core.models import (
     RouteDecision,
     Strategy,
     SupportVerdict,
+    TradeParse,
 )
 from options_scout.social.resolution import BrandMap
 
@@ -1453,6 +1455,542 @@ def rule_answer_tax(user_prompt: str) -> Narrative:
 
 
 # ------------------------------------------------------------------------ intent routing
+# ---------------------------------------------------------------- trade check (W2)
+_MONTHS = {
+    m: i + 1
+    for i, names in enumerate(
+        (
+            ("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"),
+            ("may",), ("jun", "june"), ("jul", "july"), ("aug", "august"),
+            ("sep", "sept", "september"), ("oct", "october"), ("nov", "november"),
+            ("dec", "december"),
+        )
+    )
+    for m in names
+}  # fmt: skip
+_NUM_WORDS = {
+    "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}  # fmt: skip
+_TRADE_STOP = {
+    "PUT", "PUTS", "CALL", "CALLS", "STO", "BTO", "STC", "BTC", "DTE", "IRA", "ROTH", "CSP",
+    "CSPS", "CC", "CCS", "OTM", "ITM", "ATM", "USD", "IV", "ETF", "LEAPS", "PMCC", "EOD",
+    "I", "A", "P", "C", "AM", "PM", "MY", "ME", "SO", "IF", "IS", "IT", "AT", "ON", "OF", "OR",
+    "TO", "FOR", "THE", "AND", "SELL", "BUY", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL",
+    "AUG", "SEP", "SEPT", "OCT", "NOV", "DEC", "OK", "HI", "X", "K", "TOTAL", "NOW", "PER",
+    "EST", "PST", "ET", "PT", "US", "GTC", "LMT", "MKT", "NAKED", "SHORT", "LONG", "WRITE",
+}  # fmt: skip
+_KNOWN_TICKERS = set(_COMPANY_TICKERS.values())
+_NUM_RE = r"\$?(\d{1,6}(?:,\d{3})*(?:\.\d+)?|\.\d+)"
+_TODAY = re.compile(r"Today(?:'s date)?:\s*(\d{4}-\d{2}-\d{2})")
+_OPT_WORD = re.compile(r"\b(?:puts?|calls?)\b|\b\d+(?:\.\d+)?\s*[pc]\b", re.IGNORECASE)
+_SHORT_VERB = re.compile(
+    r"\b(?:sell|sells|sold|selling|sto|write|writes|writing|wrote|short|shorting|cash[- ]secured|"
+    r"csps?|covered|collect(?:ing)?|credit)\b",
+    re.IGNORECASE,
+)
+_LONG_VERB = re.compile(
+    r"\b(?:buy|buys|bought|buying|bto|long|purchase|purchasing|debit|pay(?:ing)? (?:a |about )?\$?\d)\b",
+    re.IGNORECASE,
+)
+_COVERED = re.compile(
+    r"\bcovered[- ]calls?\b|\bcalls?\b[^.]{0,40}\bagainst\b|\b(?:my|own|owning|hold|holding|"
+    r"bought|buy|have)\s+(?:\d[\d,]*\s+)?(?:shares|stock)\b|\b\d[\d,]*\s+shares\b|\bbuy[- ]write\b",
+    re.IGNORECASE,
+)
+_STRIKE_PATTERNS = (
+    re.compile(r"\bstrike(?:\s+price)?(?:\s+(?:of|at|is|=))?\s*:?\s*" + _NUM_RE, re.IGNORECASE),
+    re.compile(_NUM_RE + r"\s*[- ]?strike\b", re.IGNORECASE),
+    re.compile(r"(?<![\d/.])" + _NUM_RE + r"\s*([pc])\b", re.IGNORECASE),
+    re.compile(r"(?<![\d/.])" + _NUM_RE + r"\s+(?:puts?|calls?)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:puts?|calls?)\s+(?:at|@)\s+(?:the\s+)?" + _NUM_RE + r"(?!\s*(?:per|/|a\b|each))",
+        re.IGNORECASE,
+    ),
+)
+_PREMIUM_PATTERNS = (
+    re.compile(
+        r"\b(?:premium|credit|debit|mid|limit|lmt)(?:\s+(?:of|is|at|=|price))?\s*:?\s*(?:about\s+|~\s*)?"
+        + _NUM_RE
+        + r"(\s*(?:per|/|a)\s*(?:contract|share|sh)\b)?",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:\bfor|@|\bcollect(?:ing)?|\breceive|\bget(?:ting)?|\bpay(?:ing)?|\bpaid|\bcosts?)\s+"
+        r"(?:a\s+(?:credit|debit)\s+of\s+|about\s+|around\s+|~\s*)?"
+        + _NUM_RE
+        + r"(\s*(?:per|/|a)\s*(?:contract|share|sh)\b|\s*(?:in\s+)?total\b)?",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bat\s+(?:about\s+|~\s*)?" + _NUM_RE + r"(\s*(?:per|/|a)\s*(?:contract|share|sh)\b)?",
+        re.IGNORECASE,
+    ),
+)
+_SPOT_PATTERNS = (
+    re.compile(
+        r"\b[A-Z]{1,5}\s+(?:is\s+)?(?:at|@)\s+(?:around\s+|about\s+|~\s*)?"
+        + _NUM_RE
+        + r"(?!\s*(?:strike|[pc]\b|puts?|calls?|per|/|a\s+contract))"
+    ),
+    re.compile(
+        r"\b(?:trades?|trading|is trading|currently(?: trades)?|sits|is at|is now|now at|last|"
+        r"spot|share price|stock price|stock is|stock at|price is|underlying(?: is| at)?)"
+        r"\s*(?:at|@|of|is|around|about|near|:|=)?\s*(?:around\s+|about\s+|~\s*)?" + _NUM_RE,
+        re.IGNORECASE,
+    ),
+)
+_COST_PATTERNS = (
+    re.compile(
+        r"\b(?:bought|purchased|paid|cost basis|basis|avg(?:\.|erage)?(?: cost| price)?|cost)"
+        r"\s*(?:of|at|is|was|:|=|for)?\s*(?:around\s+|about\s+|~\s*)?"
+        + _NUM_RE
+        + r"(?!\s*(?:per\s+contract|dte|days?))",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b\d[\d,]*\s+shares\s+(?:of\s+\$?[A-Za-z.]+\s+)?(?:at|@)\s+" + _NUM_RE, re.IGNORECASE
+    ),
+)
+_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_MONTH_DAY = re.compile(
+    r"\b(" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?"
+    r"(?:,?\s+'?(\d{4}|\d{2})\b)?",
+    re.IGNORECASE,
+)
+_DAY_MONTH = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+("
+    + "|".join(sorted(_MONTHS, key=len, reverse=True))
+    + r")\b\.?(?:,?\s+'?(\d{4}|\d{2})\b)?",
+    re.IGNORECASE,
+)
+_SLASH = re.compile(r"(?<![\d$.])(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?(?![\d/])")
+_DTE = re.compile(
+    r"(?:~\s*|about\s+|around\s+|in\s+)?\b(\d{1,4})\s*(?:-\s*)?(?:dte\b|days?\b(?!\s+ago)|d\b(?=\s*(?:expir|out|to)))",
+    re.IGNORECASE,
+)
+_WEEKS = re.compile(
+    r"\b(\d{1,2}|one|two|three|four|five|six)\s*(?:-\s*)?weeks?\b(?!\s+ago)", re.IGNORECASE
+)
+_TRADE_ACCOUNT_WORDS = re.compile(
+    r"\b(?:account|acct|portfolio|buying power|bp|ira|roth|net liq(?:uidation)?)\b", re.IGNORECASE
+)
+_TRADE_RISK = re.compile(r"\b(conservative|balanced|moderate|aggressive)\b", re.IGNORECASE)
+
+
+def _num(raw: str) -> float:
+    return float(raw.replace(",", ""))
+
+
+def _today_of(user_prompt: str) -> date:
+    m = _TODAY.search(user_prompt)
+    return date.fromisoformat(m.group(1)) if m else date.today()
+
+
+def _year(raw: str | None, month: int, day: int, today: date) -> date | None:
+    try:
+        if raw:
+            y = int(raw)
+            return date(y + 2000 if y < 100 else y, month, day)
+        d = date(today.year, month, day)
+        return d if d >= today else date(today.year + 1, month, day)
+    except ValueError:
+        return None
+
+
+def _expiry_in(text: str, today: date) -> date | None:
+    """The trade's expiry: a stated date after 'exp…' first, else the first date in the text that
+    is not today's (the baseline texts say '…from today, 2026-12-14')."""
+    found: list[tuple[int, date]] = []
+    for m in _ISO.finditer(text):
+        try:
+            found.append((m.start(), date(int(m.group(1)), int(m.group(2)), int(m.group(3)))))
+        except ValueError:
+            continue
+    for m in _MONTH_DAY.finditer(text):
+        d = _year(m.group(3), _MONTHS[m.group(1).lower()], int(m.group(2)), today)
+        if d:
+            found.append((m.start(), d))
+    for m in _DAY_MONTH.finditer(text):
+        d = _year(m.group(3), _MONTHS[m.group(2).lower()], int(m.group(1)), today)
+        if d:
+            found.append((m.start(), d))
+    for m in _SLASH.finditer(text):
+        mo, dy = int(m.group(1)), int(m.group(2))
+        if 1 <= mo <= 12:
+            d = _year(m.group(3), mo, dy, today)
+            if d:
+                found.append((m.start(), d))
+    found = [(i, d) for i, d in sorted(found) if d != today]
+    if not found:
+        return None
+    exp = re.search(r"\bexp", text, re.IGNORECASE)
+    if exp:
+        after = [d for i, d in found if i >= exp.start()]
+        if after:
+            return after[0]
+    return found[0][1]
+
+
+def _dte_in(text: str) -> int | None:
+    m = _DTE.search(text)
+    if m:
+        return int(m.group(1)) or None
+    w = _WEEKS.search(text)
+    if w:
+        n = w.group(1).lower()
+        weeks = int(n) if n.isdigit() else _NUM_WORDS.get(n, 0)
+        return 7 * weeks or None
+    return None
+
+
+def _ticker_in(text: str) -> tuple[str | None, int]:
+    """The traded symbol and where it is: a cashtag, a capitalised symbol, a company name, or a
+    known symbol typed in lower case."""
+    m = re.search(r"\$([A-Za-z]{1,5})\b", text)
+    if m:
+        return m.group(1).upper(), m.start()
+    for m in re.finditer(r"\b[A-Z]{1,5}(?:\.[A-Z])?\b", text):
+        t = m.group(0)
+        if t not in _TRADE_STOP and t not in _JARGON:
+            return t, m.start()
+    low = text.lower()
+    for name, t in _COMPANY_TICKERS.items():
+        i = low.find(name)
+        if i >= 0 and re.search(rf"\b{re.escape(name)}\b", low):
+            return t, i
+    # a known symbol in lower case only where a strike follows it ("nke 60 put"), so the words
+    # "cost" and "target" in a sentence are never read as COST and TGT
+    for m in re.finditer(r"\b([a-z]{1,5})\s+\$?\d", text):
+        t = m.group(1).upper()
+        if t in _KNOWN_TICKERS and t not in _TRADE_STOP:
+            return t, m.start()
+    return None, -1
+
+
+def _strike_in(text: str, ticker_at: int) -> tuple[float | None, str | None]:
+    """The strike and, when the form says so ('60P', '70 calls'), the option kind."""
+    for pat in _STRIKE_PATTERNS:
+        for m in pat.finditer(text):
+            if m.start() < ticker_at - 40:
+                continue  # a number well before the symbol is a count, not the strike
+            value = _num(m.group(1))
+            tail = m.group(0).lower()
+            kind = (
+                "put"
+                if re.search(r"(?:\d\s*p\b|puts?)", tail)
+                else ("call" if re.search(r"(?:\d\s*c\b|calls?)", tail) else None)
+            )
+            if value <= 0:
+                continue
+            if re.search(r"\d\s*(?:puts?|calls?)\b", tail) and _is_count(text, m.start(), value):
+                continue
+            return value, kind
+    return None, None
+
+
+def _is_count(text: str, start: int, value: float) -> bool:
+    """'sell 2 puts on NKE' / 'sold two calls': the number in front of puts or calls is a
+    contract count when a verb is right before it and the symbol comes after."""
+    before = text[max(0, start - 14) : start].lower()
+    after = text[start : start + 40]
+    return (
+        value.is_integer()
+        and value <= 50
+        and bool(re.search(r"(?:sell|sold|buy|bought|sto|bto|write|short|long)\s*$", before))
+        and bool(re.search(r"\b(?:on|of|in)\b", after))
+    )
+
+
+def _contracts_in(text: str, ticker_at: int) -> int | None:
+    low = text.lower()
+    for pat in (
+        r"\b(\d{1,4})\s*(?:x\s+)?contracts?\b",
+        r"\bx\s?(\d{1,4})\b",
+        r"\b(\d{1,4})\s?x\b",
+        r"\b(?:sell|sold|selling|buy|bought|buying|sto|bto|write|writing|short|long)(?:\s+to\s+open)?"
+        r"\s+(\d{1,4}|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\b(?!\s*(?:shares|%|-?\s*(?:dte|days?)))",
+        r"\b(\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:cash[- ]secured\s+|covered\s+)?"
+        r"(?:puts|calls)\s+(?:on|of|in)\b",
+    ):
+        m = re.search(pat, low)
+        if m:
+            raw = m.group(1)
+            n = int(raw) if raw.isdigit() else _NUM_WORDS.get(raw)
+            if n and (ticker_at < 0 or m.start() <= ticker_at + 12 or "contract" in m.group(0)):
+                return n
+    shares = re.search(r"\b(\d[\d,]*)\s+(?:[a-z]{1,5}\s+)?shares\b", low)
+    if shares:
+        n = int(shares.group(1).replace(",", "")) // 100
+        return n or None
+    return None
+
+
+def _premium_in(text: str, strike: float | None, contracts: int) -> float | None:
+    for pat in _PREMIUM_PATTERNS:
+        for m in pat.finditer(text):
+            before = text[max(0, m.start() - 30) : m.start()].lower()
+            if pat is _PREMIUM_PATTERNS[2] and re.search(
+                r"(?:trades?|trading|is|stock|shares?(?: of \$?\w+)?|bought|currently|price|now|strike)\s*$",
+                before,
+            ):
+                continue  # "trades at 64", "shares at 62", "bought at 55": not the premium
+            tail_after = text[m.end() : m.end() + 12].lower()
+            if re.match(
+                r"\s*(?:strike|[- ]strike|\s*[pc]\b|\s*(?:puts?|calls?)\b|%|\s*shares)", tail_after
+            ):
+                continue
+            value = _num(m.group(1))
+            unit = (m.group(2) or "").lower()
+            if "contract" in unit:
+                value /= 100
+            elif "total" in unit:
+                value /= 100 * max(contracts, 1)
+            if strike is not None and value == strike:
+                continue
+            return value
+    return None
+
+
+_BARE_DECIMAL = re.compile(
+    r"(?<![\w/.$-])\$?(\d{0,4}\.\d{1,2})(?![\d%/]|\.\d)(?!\s*(?:shares|dte|days?|strike|[pc]\b|puts?|calls?|%))",
+    re.IGNORECASE,
+)
+
+
+def _bare_premium(text: str, used: set[float], strike: float | None) -> float | None:
+    """'sell 1 NKE 60 put, 30 days, $1.20': a lone decimal that is not the strike, the stock
+    price or the share cost, and is below the strike, is the premium (the last one wins)."""
+    found = [
+        _num(m.group(1))
+        for m in _BARE_DECIMAL.finditer(text)
+        if _num(m.group(1)) not in used and (strike is None or _num(m.group(1)) < strike)
+    ]
+    return found[-1] if found else None
+
+
+def _first(patterns: tuple[re.Pattern[str], ...], text: str) -> float | None:
+    for pat in patterns:
+        m = pat.search(text)
+        if m:
+            return _num(m.group(1))
+    return None
+
+
+def rule_parse_trade(user_prompt: str) -> TradeParse:
+    """Regex stand-in for ``parse_trade`` (W2): 'sell 1 NKE 60 put Jan 16 for 1.20',
+    'STO 2 NKE 1/15 60P @ 0.60', 'covered call on my 100 KO, 70 strike, 30 dte, .80'. Every
+    field it cannot read is left out; it never guesses a figure."""
+    text = _tag(user_prompt, "message") or user_prompt
+    text = text.replace("−", "-").replace(" ", " ")
+    today = _today_of(user_prompt)
+    low = text.lower()
+    ticker, at = _ticker_in(text)
+    strike, kind = _strike_in(text, at)
+    if kind is None and _OPT_WORD.search(text):
+        word = re.search(r"\b(puts?|calls?)\b|\d\s*([pc])\b", low)
+        if word:
+            kind = "put" if (word.group(1) or word.group(2) or "").startswith("p") else "call"
+    strategy = None
+    short = bool(_SHORT_VERB.search(low))
+    long_ = bool(_LONG_VERB.search(low))
+    if kind == "put" and (short or not long_):
+        strategy = "short_put" if short else None
+    elif kind == "call":
+        if _COVERED.search(text) and short:
+            strategy = "covered_call"
+        elif long_ and not short:
+            strategy = "long_call"
+    contracts = _contracts_in(text, at)
+    expiry = _expiry_in(text, today)
+    dte = None if expiry is not None else _dte_in(text)
+    premium = _premium_in(text, strike, contracts or 1)
+    spot = _first(_SPOT_PATTERNS, text)
+    cost = _first(_COST_PATTERNS, text) if strategy == "covered_call" else None
+    if premium is None:
+        premium = _bare_premium(text, {v for v in (strike, spot, cost) if v is not None}, strike)
+    if (
+        spot is not None
+        and strike is not None
+        and spot == strike
+        and not re.search(r"\b(?:trades?|trading|currently|spot|stock)\b", low)
+    ):
+        spot = None
+    account: float | None = None
+    undated = re.sub(r"(?<![$\d,.])(?:19|20)\d{2}\b(?!\s*(?:k|,\d))", " ", text)  # years
+    for m in _TRADE_ACCOUNT_WORDS.finditer(undated):
+        text_for_amount = undated
+        for seg in (
+            text_for_amount[m.end() : m.end() + 30],
+            text_for_amount[max(0, m.start() - 30) : m.start()],
+        ):
+            a = _parse_amount(seg)
+            if a is not None:
+                account = a
+                break
+        if account is not None:
+            break
+    acct: str | None = None
+    if re.search(r"\b(?:ira|roth|401k)\b", low):
+        acct = "ira"
+    elif re.search(r"\bportfolio margin\b", low):
+        acct = "portfolio_margin"
+    elif re.search(r"\bmargin\b", low):
+        acct = "margin"
+    elif re.search(r"\bcash (?:account|acct)\b|\bin cash\b", low):
+        acct = "cash"
+    risk = _TRADE_RISK.search(low)
+    risk_name = risk.group(1).lower() if risk else None
+    if risk_name == "moderate":
+        risk_name = "balanced"
+    parsed = TradeParse(
+        ticker=ticker,
+        strategy=strategy,
+        strike=strike,
+        premium=premium,
+        contracts=contracts,
+        expiry=expiry,
+        dte=dte,
+        spot=spot,
+        stock_cost=cost,
+        account_size=account,
+        account_type=acct,
+        risk_profile=risk_name,
+    )
+    needs = []
+    if not parsed.ticker:
+        needs.append("ticker")
+    if parsed.strategy is None:
+        needs.append("strategy")
+    if parsed.strike is None:
+        needs.append("strike")
+    if parsed.premium is None:
+        needs.append("premium")
+    if parsed.expiry is None and parsed.dte is None:
+        needs.append("expiry or days to expiry")
+    return parsed.model_copy(update={"needs_clarification": needs})
+
+
+def is_trade_message(message: str) -> bool:
+    """A message that states one specific option trade: a symbol, a strike, a put or call, and a
+    premium or an expiry. Questions about puts in general, about a run, or about tax name no
+    strike and stay with their own agents."""
+    if not _OPT_WORD.search(message):
+        return False
+    p = rule_parse_trade(f"<message>\n{message}\n</message>")
+    return bool(p.ticker and p.strike and (p.premium is not None or p.expiry or p.dte))
+
+
+def rule_explain_trade(user_prompt: str) -> Narrative:
+    """Deterministic trade-check reply in slots (W3): every figure is a ``{{trade.…}}`` slot that
+    ``render_narrative`` fills, so this writer and the model take the same checked path. It
+    states the trade as read, the loss figures first, the profile limit beside the realistic
+    loss, and never a verdict. A clarification comes back as a notice."""
+    payload = _payload_from(user_prompt)
+    sources = parse_sources_block(user_prompt)
+    paras: list[Paragraph] = []
+    if payload.get("clarification"):
+        paras.append(Paragraph(mode="notice", text="{{clarification}}"))
+        paras.append(Paragraph(mode="notice", text="{{ disclaimer }}"))
+        return Narrative(paragraphs=paras)
+    t = payload.get("trade") or {}
+    strat = t.get("strategy")
+
+    def has(key: str) -> bool:
+        return t.get(key) is not None
+
+    read = (
+        "**Trade as read:** {{trade.strategy_text}} on {{trade.ticker}}, {{trade.contracts}} "
+        "contract(s) of {{trade.shares}} shares in all, strike {{trade.strike|money}}, premium "
+        "{{trade.premium|money}} per share, expiring {{trade.expiry}} ({{trade.dte}} days). "
+        "Stock price used: {{trade.spot|money}}."
+    )
+    if strat == "covered_call":
+        read += " Share cost used: {{trade.stock_cost|money}}."
+    paras.append(Paragraph(mode="screen_result", text=read))
+    loss = "**What it can lose.** Maximum loss at expiry: {{trade.max_loss|money}}"
+    loss += {
+        "short_put": " if {{trade.ticker}} goes to zero after assignment.",
+        "covered_call": " if {{trade.ticker}} goes to zero.",
+        "long_call": ", the premium paid, if {{trade.ticker}} finishes at or below the strike.",
+    }.get(str(strat), ".")
+    loss += " Breakeven at expiry: {{trade.breakeven|money}}."
+    if strat == "short_put":
+        loss += (
+            " Collateral (strike less premium): {{trade.collateral|money}}; cash paid at "
+            "assignment: {{trade.assignment_cash|money}}."
+        )
+    elif strat == "covered_call":
+        loss += " Capital tied up ({{trade.capital_label}}): {{trade.capital|money}}."
+    else:
+        loss += " Premium paid: {{trade.premium_paid|money}}."
+    if has("share_of_account_pct"):
+        loss += " That capital is {{trade.share_of_account_pct}}% of the {{trade.account_size|money}} account."
+    paras.append(Paragraph(mode="screen_result", text=loss))
+    stress = t.get("stress") or []
+    if stress:
+        rows = "; ".join(
+            f"{{{{trade.stress[{r['shock']}].shock}}}} move, the stock at "
+            f"{{{{trade.stress[{r['shock']}].stock_price|money}}}}: P&L "
+            f"{{{{trade.stress[{r['shock']}].pnl|money}}}}"
+            for r in stress
+        )
+        text = f"**If the stock falls by expiry:** {rows}."
+        text += (
+            " Realistic loss (the stock {{trade.realistic_drop_pct}}% lower at expiry): "
+            "{{trade.realistic_loss|money}}"
+        )
+        if has("realistic_loss_pct_of_account"):
+            text += ", {{trade.realistic_loss_pct_of_account}}% of the account."
+        else:
+            text += "."
+        paras.append(Paragraph(mode="screen_result", text=text))
+    limits = t.get("limits") or []
+    if limits:
+        parts = [
+            f"{{{{trade.limits[{lim['name']}].label}}}}: {{{{trade.limits[{lim['name']}].value_pct}}}}% "
+            f"against a limit of {{{{trade.limits[{lim['name']}].limit_pct}}}}%, "
+            f"{{{{trade.limits[{lim['name']}].status}}}} the limit"
+            for lim in limits
+        ]
+        paras.append(
+            Paragraph(
+                mode="screen_result",
+                text="**Against the {{trade.risk_profile}} profile's limits:** "
+                + "; ".join(parts)
+                + ". These are the limits the screener applies to its own candidates; the "
+                "decision stays with you.",
+            )
+        )
+    income = []
+    if has("premium_income"):
+        income.append("Premium received: {{trade.premium_income|money}}")
+    if has("max_gain"):
+        income.append("maximum gain at expiry: {{trade.max_gain|money}}")
+    if has("annualized_return_pct"):
+        income.append("annualised return on the capital: {{trade.annualized_return_pct}}%")
+    if has("implied_vol_pct"):
+        income.append("implied volatility: {{trade.implied_vol_pct}}%")
+    if has("prob_otm_pct"):
+        income.append(
+            "model probability of expiring out of the money at that volatility: "
+            "{{trade.prob_otm_pct}}% (risk-neutral, not a forecast)"
+        )
+    if income:
+        income[0] = income[0][0].upper() + income[0][1:]
+        text = "**What it earns and the odds the premium implies.** " + "; ".join(income) + "."
+        paras.append(Paragraph(mode="screen_result", text=text))
+    basis = "**At expiry:** {{trade.basis_label}}: {{trade.basis_per_share|money}}. {{trade.holding_note}}"
+    paras.append(Paragraph(mode="screen_result", text=basis))
+    warnings = t.get("warnings") or []
+    if warnings:
+        slots = " ".join(f"{{{{trade.warnings[{i}]}}}}." for i in range(len(warnings)))
+        paras.append(Paragraph(mode="notice", text=f"**Warnings.** {slots}"))
+    paras.extend(education_paragraphs(sources, limit=2))
+    paras.append(Paragraph(mode="notice", text="{{ disclaimer }}"))
+    return Narrative(paragraphs=paras)
+
+
 _OFF_TOPIC = re.compile(
     r"\b(weather|joke|poem|recipe|movie|song|football|soccer|basketball|election|president|"
     r"bitcoin|crypto|ethereum|forex|real estate|mortgage|lottery|horoscope|translate|capital of|"
@@ -1547,6 +2085,10 @@ def rule_route(user_prompt: str) -> RouteDecision:
             reason=reason,
         )
 
+    if is_trade_message(message):
+        # W2: one specific contract (symbol, strike, put or call, premium or expiry) is checked,
+        # even when phrased "should I ...": the reply gives figures and never a verdict
+        return decide("trade_check", "one specific option trade to check")
     if _OFF_TOPIC.search(low) and not (_CONCEPT.search(low) and _PROFILE_WORDS.search(low)):
         return decide("off_topic", "off-topic keyword or advice request")
     if is_holdings_message(message) and not is_goal_message(message):
@@ -1624,6 +2166,8 @@ def handlers(cfg: AppConfig) -> dict[str, Callable[[str], BaseModel]]:
         "parse_holdings": rule_parse_holdings,
         "classify_news": rule_classify_news,
         "answer_tax": rule_answer_tax,
+        "parse_trade": rule_parse_trade,
+        "explain_trade": rule_explain_trade,
         "classify_bottleneck": _bottleneck_handler(cfg),
     }
 

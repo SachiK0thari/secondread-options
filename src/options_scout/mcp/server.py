@@ -78,6 +78,8 @@ from options_scout.core.models import (
     ScreeningReport,
     TaxFacts,
     Ticker,
+    TradeCheck,
+    TradeSpec,
     UserProfile,
 )
 from options_scout.core.quality import check_quality
@@ -143,6 +145,7 @@ TOOL_NAMES: tuple[str, ...] = (
     "analyze_holdings",
     "news_brief",
     "explain_tax_term",
+    "explain_trade",  # W3 (R2)
 )
 INSTRUCTIONS = (
     "SecondRead-Options is an educational options screener, not an adviser and not a broker. "
@@ -310,6 +313,15 @@ class NewsBriefResult(SpecialistReply):
     briefs: list[NewsBrief] = Field(default_factory=list)
     flags: list[NewsFlag] = Field(default_factory=list)
     sources: dict[str, str] = Field(default_factory=dict)
+
+
+class TradeExplanation(SpecialistReply):
+    """Trade check (W3): the trade as read, every computed figure, and the checked reply. A
+    trade the text does not fully state comes back as ``clarification`` with no figures."""
+
+    trade: TradeSpec | None = None
+    check: TradeCheck | None = None
+    clarification: str | None = None
 
 
 class TaxExplanation(SpecialistReply):
@@ -667,6 +679,42 @@ def plan_goal_sync(
     )
 
 
+def explain_trade_sync(
+    rt: Runtime,
+    trade: str,
+    *,
+    balance: float | None,
+    risk: RiskProfile | None,
+    account: AccountType | None,
+    thread_id: str | None,
+) -> TradeExplanation:
+    trade = trade.strip()
+    if not trade:
+        raise ToolError("trade must not be empty")
+    profile: UserProfile | None = None
+    if _thread(thread_id):
+        if balance is not None or risk is not None or account is not None:
+            raise ToolError(
+                "a thread_id carries its own profile; leave out balance, risk and account"
+            )
+    elif balance is not None:
+        profile = UserProfile(
+            buying_power=balance,
+            account_value=balance,
+            account_type=account or "cash",
+            risk_profile=risk or "balanced",
+        )
+    elif risk is not None or account is not None:
+        raise ToolError("risk and account describe an account: give its balance as well")
+    thread, values, errors = specialist_turn(rt, "trade_check", trade, thread_id, profile)
+    return TradeExplanation(
+        **_reply(thread, values, errors),
+        trade=values.get("trade_spec"),
+        check=values.get("trade_check"),
+        clarification=values.get("trade_clarification"),
+    )
+
+
 def analyze_holdings_sync(rt: Runtime, holdings: str, thread_id: str | None) -> HoldingsResult:
     holdings = holdings.strip()
     if not holdings:
@@ -1002,6 +1050,41 @@ def create_server(deps: Deps | None = None) -> MCPServer[None]:
         the wash-sale window, Section 1256 status); no liability and no rate is ever computed.
         Education, not tax advice: the reply carries the tax disclaimer."""
         return await _in_thread(lambda: explain_tax_term_sync(rt, term, thread_id))
+
+    @server.tool()
+    async def explain_trade(
+        trade: str = Field(
+            max_length=MAX_TEXT,
+            description=(
+                "one options trade in plain words or broker shorthand, e.g. 'sell 1 NKE 60 put "
+                "expiring Jan 15 for 1.20', 'STO 2 KO 1/15 70C @ .80 against my shares', 'buy 1 "
+                "AAPL 250 call, March 19, 5.00'"
+            ),
+        ),
+        balance: Balance | None = Field(
+            default=None, description="account value in dollars when no thread_id is given"
+        ),
+        risk: RiskProfile | None = Field(
+            default=None, description="with balance; balanced when omitted"
+        ),
+        account: AccountType | None = Field(
+            default=None, description="with balance; cash when omitted"
+        ),
+        thread_id: ThreadId | None = Field(
+            default=None, description="a screen_options thread_id: use that screen's profile"
+        ),
+    ) -> TradeExplanation:
+        """A second opinion on ONE short put, covered call or long call: the trade as read, its
+        maximum loss, breakeven, collateral or cost and share of the account, the P&L if the
+        stock finishes 10/20/30% lower, the realistic loss against the risk profile's limits,
+        the annualised return, the implied volatility and risk-neutral probability of expiring
+        out of the money, and the cost basis on assignment or exercise. Every figure is computed
+        in Python; the reply is checked by Compliance and never says whether to place the trade."""
+        return await _in_thread(
+            lambda: explain_trade_sync(
+                rt, trade, balance=balance, risk=risk, account=account, thread_id=thread_id
+            )
+        )
 
     for collection in COLLECTIONS:
         add_collection(server, rt, collection)

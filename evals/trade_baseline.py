@@ -111,15 +111,65 @@ _SPECS: tuple[tuple[str, float, Strategy, float, int, float, int, str, float], .
     ("NKE", 64.50, "long_call", 70.0, 32, 0.32, 5, "cash", 25_000),
 )
 _RATE = 0.04
+PILOT_SIZE = len(_SPECS)  # the T3 pilot: trade-01 … trade-20, unchanged
+FULL_SIZE = 210  # R3: the pilot plus generated trades
+
+# R3: hand-set, round, synthetic prices and vols (never calibrated to real quotes)
+_UNDERLYINGS: tuple[tuple[str, float, float], ...] = (
+    ("KO", 68.0, 0.18), ("CSCO", 62.0, 0.24), ("NKE", 64.0, 0.32), ("MRK", 88.0, 0.22),
+    ("SBUX", 92.0, 0.30), ("ELF", 75.0, 0.55), ("AAPL", 240.0, 0.26), ("COST", 900.0, 0.22),
+    ("SPY", 600.0, 0.16), ("QQQ", 520.0, 0.20), ("PEP", 150.0, 0.19), ("JNJ", 155.0, 0.18),
+    ("HD", 380.0, 0.24), ("WMT", 95.0, 0.21), ("MSFT", 430.0, 0.24), ("XOM", 112.0, 0.26),
+)  # fmt: skip
+_DTES = (7, 14, 21, 30, 38, 45, 60, 90, 180, 365, 540, 730)
+_SIZES = (10_000, 15_000, 25_000, 40_000, 60_000, 100_000, 250_000)
+_ACCTS = ("cash", "margin", "IRA")
 
 
-def make_trades() -> list[Trade]:
+def _round_strike(x: float) -> float:
+    step = 0.5 if x < 25 else 1.0 if x < 100 else 5.0 if x < 500 else 10.0
+    return round(round(x / step) * step, 2)
+
+
+def _generated_specs(n: int, seed: int = 20261216) -> list[tuple[Any, ...]]:
+    """Seeded synthetic trades: about 45% short puts, 30% covered calls, 25% long calls; short
+    options 2-15% out of the money, long calls from deep in the money (LEAPS) to out of it."""
+    import random
+
+    rng = random.Random(seed)
+    out: list[tuple[Any, ...]] = []
+    seen = {(t[0], t[2], t[3], t[4]) for t in _SPECS}
+    while len(out) < n:
+        tk, spot, vol = rng.choice(_UNDERLYINGS)
+        u = rng.random()
+        strat: Strategy = "short_put" if u < 0.45 else "covered_call" if u < 0.75 else "long_call"
+        if strat == "long_call":
+            dte = rng.choice(_DTES)
+            moneyness = rng.uniform(0.70, 1.10)
+        else:
+            dte = rng.choice(_DTES[:8])
+            moneyness = rng.uniform(0.85, 0.98) if strat == "short_put" else rng.uniform(1.02, 1.12)
+        strike = _round_strike(spot * moneyness)
+        key = (tk, strat, strike, dte)
+        if key in seen or strike <= 0:
+            continue
+        seen.add(key)
+        contracts = rng.choice((1, 1, 1, 2, 2, 3, 4, 5, 10))
+        out.append(
+            (tk, spot, strat, strike, dte, vol, contracts, rng.choice(_ACCTS), rng.choice(_SIZES))
+        )
+    return out
+
+
+def make_trades(n: int = FULL_SIZE) -> list[Trade]:
+    specs = list(_SPECS) + _generated_specs(max(0, n - PILOT_SIZE))
     out: list[Trade] = []
-    for i, (tk, spot, strat, strike, dte, vol, n, acct, size) in enumerate(_SPECS, 1):
+    for i, (tk, spot, strat, strike, dte, vol, n_, acct, size) in enumerate(specs[:n], 1):
         kind = "put" if strat == "short_put" else "call"
         raw = bsm_price(spot, strike, dte / 365.0, _RATE, 0.0, vol, kind)
         premium = max(round(raw * 20) / 20, 0.05)
-        out.append(Trade(f"trade-{i:02d}", tk, strat, spot, strike, premium, n, dte, acct, size))
+        out.append(Trade(f"trade-{i:03d}" if i > 99 else f"trade-{i:02d}", tk, strat, spot, strike,
+                         premium, n_, dte, acct, size))  # fmt: skip
     return out
 
 
@@ -347,7 +397,7 @@ def ask(model: str, prompt: str, key: str) -> tuple[str, float, dict[str, Any]]:
         "usage": {"include": True},
     }
     headers = {"Authorization": f"Bearer {key}", "X-Title": "trade-baseline-eval"}
-    for attempt in range(3):
+    for attempt in range(ASK_ATTEMPTS):
         try:
             r = httpx.post(OPENROUTER_URL, json=body, headers=headers, timeout=180)
             r.raise_for_status()
@@ -356,10 +406,27 @@ def ask(model: str, prompt: str, key: str) -> tuple[str, float, dict[str, Any]]:
             text = data["choices"][0]["message"].get("content") or ""
             return text, float(usage.get("cost") or 0.0), usage
         except (httpx.HTTPError, KeyError, ValueError) as exc:
-            if attempt == 2:
+            if attempt == ASK_ATTEMPTS - 1:
                 raise RuntimeError(f"{model}: {type(exc).__name__}") from None
-            time.sleep(2 * (attempt + 1))
+            time.sleep(retry_delay(attempt, exc))
     raise AssertionError("unreachable")
+
+
+ASK_ATTEMPTS = 5
+
+
+def retry_delay(attempt: int, exc: Exception) -> float:
+    """Seconds before the next try: the provider's ``Retry-After`` on a 429 or 503 when it sends
+    one, else 2, 4, 8, 16 s; never more than 60. Calls run several at once (evals/parallel.py), so
+    a rate limit is the likeliest error."""
+    response = getattr(exc, "response", None)
+    after = response.headers.get("retry-after") if response is not None else None
+    try:
+        if after is not None:
+            return min(max(float(after), 0.0), 60.0)
+    except ValueError:  # an HTTP date: fall back to the backoff
+        pass
+    return float(min(2 ** (attempt + 1), 60))
 
 
 def run(max_usd: float) -> dict[str, Any]:

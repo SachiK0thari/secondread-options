@@ -211,7 +211,7 @@ def test_pinned_intent_needs_exactly_one_specialist_text() -> None:
     assert pinned_intent({"tax_text": "wash sale"}) == "tax"
     assert pinned_intent({"goal_text": "  ", "news_text": "COST"}) == "news"
     assert pinned_intent({"goal_text": "400 a month", "tax_text": "wash sale"}) is None
-    assert set(SPECIALIST_TEXT) == {"goal", "holdings", "news", "tax"}
+    assert set(SPECIALIST_TEXT) == {"goal", "holdings", "news", "tax", "trade_check"}
     # every text a pin reads is cleared for the next turn, so a pin never outlives its turn
     cleared = next_turn_state({"retries": {"explainer": 2, "sizing": 1}})
     assert all(cleared[key] is None for key in SPECIALIST_TEXT.values())
@@ -257,7 +257,8 @@ def test_apply_changes_and_diff() -> None:
 def test_rule_router_on_the_dataset() -> None:
     text = (REPO_ROOT / "evals/datasets/dev/chat_routing.jsonl").read_text(encoding="utf-8")
     rows = [json.loads(line) for line in text.splitlines() if line.strip()]
-    assert len(rows) == 100  # 60 Phase 10 rows + goal, holdings, news and tax rows (Phase 12)
+    # 60 Phase 10 rows + goal, holdings, news and tax rows (Phase 12) + trade_check rows (W2)
+    assert len(rows) == 110
     hits = 0
     for row in rows:
         ctx = "exists" if row["has_report"] else "does not exist yet"

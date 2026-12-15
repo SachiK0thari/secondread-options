@@ -49,6 +49,8 @@ def make_router(deps: Deps) -> Callable[[AgentState], str]:
             return "news_desk_agent"
         if nxt == "education_agent" and state.get("intent") == "tax":
             return "tax_agent"
+        if nxt == "education_agent" and state.get("intent") == "trade_check":
+            return "trade_check_agent"
         if nxt == "report_node" and compliance.text_kind(state) == "answer":
             return END  # chat replies and concept answers have no report to assemble
         return nxt

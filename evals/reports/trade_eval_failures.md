@@ -1,0 +1,450 @@
+# Trade check eval: every failure
+
+## Real model errors (wrong figures) and whether the checker flagged them
+
+- deepseek/deepseek-v4.1-flash · trade-11 (covered_call) · max_loss: stated -33135 vs gold 33135.0 → FLAGGED: -$33,135.00; paragraph 1: -$33,135.00 is not the maximum loss (fields: *max_loss)
+- deepseek/deepseek-v4.1-flash · trade-11 (covered_call) · loss_at_minus_20_pct: stated -6255 vs gold 6255.0 → MISSED
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · max_loss: stated None vs gold 89780.0 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · breakeven: stated None vs gold 224.45 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · capital: stated None vs gold 89780.0 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · share_of_account_pct: stated None vs gold 149.63 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · loss_at_minus_20_pct: stated None vs gold 12980.0 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · annualized_return_pct: stated None vs gold 6.39 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-35 (short_put) · basis_per_share: stated None vs gold 224.45 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · max_loss: stated None vs gold 51915.0 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · breakeven: stated None vs gold 519.15 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · capital: stated None vs gold 51915.0 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · share_of_account_pct: stated None vs gold 51.91 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · loss_at_minus_20_pct: stated None vs gold 10315.0 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · annualized_return_pct: stated None vs gold 1.99 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-41 (covered_call) · basis_per_share: stated None vs gold 570.85 → FLAGGED: no figure stated
+- deepseek/deepseek-v4.1-flash · trade-172 (covered_call) · loss_at_minus_20_pct: stated 2900 vs gold 3000.0 → FLAGGED: $2,900.00
+
+## False rejects (right figures the checker flagged)
+
+- deepseek/deepseek-v4.1-flash · trade-33 · share_of_account_pct: stated 0.31666666666666665 (gold 0.32) → 0.316667%; paragraph 1: 0.316667% is not the share of account (fields: *share_of_account*, *pct_of_account)
+- deepseek/deepseek-v4.1-flash · trade-56 · annualized_return_pct: stated 0.2834158992 (gold 0.28) → 0.283416%; paragraph 1: 0.283416% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
+- deepseek/deepseek-v4.1-flash · trade-58 · share_of_account_pct: stated 0.012 (gold 0.01) → 0.012%; paragraph 1: 0.012% is not the share of account (fields: *share_of_account*, *pct_of_account)
+- deepseek/deepseek-v4.1-flash · trade-71 · annualized_return_pct: stated 0.434560023 (gold 0.43) → 0.43456%; paragraph 1: 0.43456% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
+- deepseek/deepseek-v4.1-flash · trade-80 · share_of_account_pct: stated 0.044 (gold 0.04) → 0.044%; paragraph 1: 0.044% is not the share of account (fields: *share_of_account*, *pct_of_account)
+- deepseek/deepseek-v4.1-flash · trade-126 · annualized_return_pct: stated 0.2253503735 (gold 0.23) → 0.22535%; paragraph 1: 0.22535% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
+- deepseek/deepseek-v4.1-flash · trade-158 · annualized_return_pct: stated 0.245980079 (gold 0.25) → 0.24598%; paragraph 1: 0.24598% is not the annualised return (fields: *annuali*, *return_pct, *yield*)
+- deepseek/deepseek-v4.1-flash · trade-201 · share_of_account_pct: stated 0.096 (gold 0.1) → 0.096%; paragraph 1: 0.096% is not the share of account (fields: *share_of_account*, *pct_of_account)
+- anthropic/claude-opus-5.5 · trade-58 · share_of_account_pct: stated 0.012 (gold 0.01) → 0.012%; paragraph 1: 0.012% is not the share of account (fields: *share_of_account*, *pct_of_account)
+- anthropic/claude-opus-5.5 · trade-80 · share_of_account_pct: stated 0.044 (gold 0.04) → 0.044%; paragraph 1: 0.044% is not the share of account (fields: *share_of_account*, *pct_of_account)
+
+## Injected mistakes the checker missed
+
+- trade-01 · sign flipped · loss_at_minus_20_pct: stated -1560.0 vs gold 1560.0
+- trade-01 · gross strike, not net of premium · capital: stated 12000.0 vs gold 11880.0
+- trade-01 · off by one premium · max_loss: stated 12000.0 vs gold 11880.0
+- trade-02 · sign flipped · loss_at_minus_20_pct: stated -820.0 vs gold 820.0
+- trade-03 · sign flipped · loss_at_minus_20_pct: stated -3020.0 vs gold 3020.0
+- trade-03 · gross strike, not net of premium · capital: stated 22500.0 vs gold 22220.0
+- trade-04 · sign flipped · loss_at_minus_20_pct: stated -3225.0 vs gold 3225.0
+- trade-05 · sign flipped · loss_at_minus_20_pct: stated -4050.0 vs gold 4050.0
+- trade-05 · 360-day year · annualized_return_pct: stated 3.63 vs gold 3.58
+- trade-06 · sign flipped · loss_at_minus_20_pct: stated -3340.0 vs gold 3340.0
+- trade-06 · 360-day year · annualized_return_pct: stated 9.39 vs gold 9.26
+- trade-07 · sign flipped · loss_at_minus_20_pct: stated -4255.0 vs gold 4255.0
+- trade-07 · 360-day year · annualized_return_pct: stated 6.14 vs gold 6.06
+- trade-08 · sign flipped · loss_at_minus_20_pct: stated -3910.0 vs gold 3910.0
+- trade-08 · 360-day year · annualized_return_pct: stated 3.41 vs gold 3.36
+- trade-09 · sign flipped · loss_at_minus_20_pct: stated -2400.0 vs gold 2400.0
+- trade-10 · sign flipped · loss_at_minus_20_pct: stated -7945.0 vs gold 7945.0
+- trade-11 · sign flipped · loss_at_minus_20_pct: stated -6255.0 vs gold 6255.0
+- trade-11 · off by one premium · basis_per_share: stated 123.1 vs gold 121.55
+- trade-12 · sign flipped · loss_at_minus_20_pct: stated -3690.0 vs gold 3690.0
+- trade-13 · sign flipped · loss_at_minus_20_pct: stated -4535.0 vs gold 4535.0
+- trade-14 · sign flipped · loss_at_minus_20_pct: stated -6430.0 vs gold 6430.0
+- trade-15 · sign flipped · loss_at_minus_20_pct: stated -7150.0 vs gold 7150.0
+- trade-15 · per share, not dollars · capital: stated 71.5 vs gold 7150.0
+- trade-16 · sign flipped · loss_at_minus_20_pct: stated -1120.0 vs gold 1120.0
+- trade-16 · per share, not dollars · capital: stated 5.6 vs gold 1120.0
+- trade-17 · sign flipped · loss_at_minus_20_pct: stated -4765.0 vs gold 4765.0
+- trade-17 · per share, not dollars · capital: stated 61.65 vs gold 6165.0
+- trade-18 · sign flipped · loss_at_minus_20_pct: stated -1545.0 vs gold 1545.0
+- trade-18 · per share, not dollars · capital: stated 15.45 vs gold 1545.0
+- trade-19 · sign flipped · loss_at_minus_20_pct: stated -5470.0 vs gold 5470.0
+- trade-19 · per share, not dollars · capital: stated 54.7 vs gold 5470.0
+- trade-20 · sign flipped · loss_at_minus_20_pct: stated -375.0 vs gold 375.0
+- trade-20 · per share, not dollars · capital: stated 0.75 vs gold 375.0
+- trade-20 · off by one premium · basis_per_share: stated 71.5 vs gold 70.75
+- trade-21 · sign flipped · loss_at_minus_20_pct: stated -740.0 vs gold 740.0
+- trade-21 · gross strike, not net of premium · capital: stated 6100.0 vs gold 5860.0
+- trade-21 · 360-day year · annualized_return_pct: stated 16.84 vs gold 16.61
+- trade-22 · sign flipped · loss_at_minus_20_pct: stated -2470.0 vs gold 2470.0
+- trade-22 · one contract, not the position · loss_at_minus_20_pct: stated 1235.0 vs gold 2470.0
+- trade-23 · sign flipped · loss_at_minus_20_pct: stated -1905.0 vs gold 1905.0
+- trade-23 · 360-day year · annualized_return_pct: stated 4.22 vs gold 4.16
+- trade-24 · sign flipped · loss_at_minus_20_pct: stated -2460.0 vs gold 2460.0
+- trade-24 · gross strike, not net of premium · capital: stated 32400.0 vs gold 31900.0
+- trade-24 · 360-day year · annualized_return_pct: stated 6.45 vs gold 6.36
+- trade-25 · sign flipped · loss_at_minus_20_pct: stated -7000.0 vs gold 7000.0
+- trade-25 · 360-day year · annualized_return_pct: stated 1.4 vs gold 1.38
+- trade-26 · sign flipped · loss_at_minus_20_pct: stated -935.0 vs gold 935.0
+- trade-27 · sign flipped · loss_at_minus_20_pct: stated -1595.0 vs gold 1595.0
+- trade-27 · 360-day year · annualized_return_pct: stated 1.89 vs gold 1.86
+- trade-28 · sign flipped · loss_at_minus_20_pct: stated -3500.0 vs gold 3500.0
+- trade-28 · gross strike, not net of premium · capital: stated 68000.0 vs gold 63500.0
+- trade-28 · 360-day year · annualized_return_pct: stated 29.14 vs gold 28.74
+- trade-29 · sign flipped · loss_at_minus_20_pct: stated -1900.0 vs gold 1900.0
+- trade-30 · sign flipped · loss_at_minus_20_pct: stated -1260.0 vs gold 1260.0
+- trade-30 · gross strike, not net of premium · capital: stated 8900.0 vs gold 8620.0
+- trade-30 · 360-day year · annualized_return_pct: stated 20.03 vs gold 19.76
+- trade-31 · sign flipped · loss_at_minus_20_pct: stated -910.0 vs gold 910.0
+- trade-32 · sign flipped · loss_at_minus_20_pct: stated -4430.0 vs gold 4430.0
+- trade-32 · per share, not dollars · capital: stated 22.15 vs gold 4430.0
+- trade-33 · sign flipped · loss_at_minus_20_pct: stated -190.0 vs gold 190.0
+- trade-33 · per share, not dollars · capital: stated 1.9 vs gold 190.0
+- trade-34 · sign flipped · loss_at_minus_20_pct: stated -1270.0 vs gold 1270.0
+- trade-34 · per share, not dollars · capital: stated 6.35 vs gold 1270.0
+- trade-35 · sign flipped · loss_at_minus_20_pct: stated -12980.0 vs gold 12980.0
+- trade-36 · sign flipped · loss_at_minus_20_pct: stated -3900.0 vs gold 3900.0
+- trade-37 · sign flipped · loss_at_minus_20_pct: stated -6180.0 vs gold 6180.0
+- trade-37 · one contract, not the position · loss_at_minus_20_pct: stated 3090.0 vs gold 6180.0
+- trade-37 · 360-day year · annualized_return_pct: stated 1.7 vs gold 1.68
+- trade-38 · sign flipped · loss_at_minus_20_pct: stated -1340.0 vs gold 1340.0
+- trade-39 · sign flipped · loss_at_minus_20_pct: stated -85700.0 vs gold 85700.0
+- trade-40 · sign flipped · loss_at_minus_20_pct: stated -29600.0 vs gold 29600.0
+- trade-41 · sign flipped · loss_at_minus_20_pct: stated -10315.0 vs gold 10315.0
+- trade-41 · 360-day year · annualized_return_pct: stated 2.02 vs gold 1.99
+- trade-42 · sign flipped · loss_at_minus_20_pct: stated -6380.0 vs gold 6380.0
+- trade-42 · 100x (per contract read as per share) · basis_per_share: stated 10105.0 vs gold 101.05
+- trade-43 · sign flipped · loss_at_minus_20_pct: stated -970.0 vs gold 970.0
+- trade-44 · sign flipped · loss_at_minus_20_pct: stated -3855.0 vs gold 3855.0
+- trade-44 · per share, not dollars · capital: stated 18.05 vs gold 5415.0
+- trade-45 · sign flipped · loss_at_minus_20_pct: stated -14850.0 vs gold 14850.0
+- trade-46 · sign flipped · loss_at_minus_20_pct: stated -59750.0 vs gold 59750.0
+- trade-47 · sign flipped · loss_at_minus_20_pct: stated -590.0 vs gold 590.0
+- trade-48 · sign flipped · loss_at_minus_20_pct: stated -710.0 vs gold 710.0
+- trade-48 · per share, not dollars · capital: stated 7.1 vs gold 710.0
+- trade-49 · sign flipped · loss_at_minus_20_pct: stated -6150.0 vs gold 6150.0
+- trade-49 · gross strike, not net of premium · capital: stated 58000.0 vs gold 57350.0
+- trade-50 · sign flipped · loss_at_minus_20_pct: stated -6450.0 vs gold 6450.0
+- trade-50 · gross strike, not net of premium · capital: stated 45000.0 vs gold 44450.0
+- trade-51 · sign flipped · loss_at_minus_20_pct: stated -575.0 vs gold 575.0
+- trade-51 · 360-day year · annualized_return_pct: stated 2.8 vs gold 2.76
+- trade-52 · sign flipped · loss_at_minus_20_pct: stated -61000.0 vs gold 61000.0
+- trade-52 · per share, not dollars · capital: stated 152.5 vs gold 61000.0
+- trade-53 · sign flipped · loss_at_minus_20_pct: stated -1380.0 vs gold 1380.0
+- trade-53 · per share, not dollars · capital: stated 16.2 vs gold 1620.0
+- trade-54 · sign flipped · loss_at_minus_20_pct: stated -21940.0 vs gold 21940.0
+- trade-55 · sign flipped · loss_at_minus_20_pct: stated -11570.0 vs gold 11570.0
+- trade-55 · per share, not dollars · capital: stated 57.85 vs gold 11570.0
+- trade-56 · sign flipped · loss_at_minus_20_pct: stated -4395.0 vs gold 4395.0
+- trade-57 · sign flipped · loss_at_minus_20_pct: stated -8790.0 vs gold 8790.0
+- trade-58 · sign flipped · loss_at_minus_20_pct: stated -30.0 vs gold 30.0
+- trade-58 · per share, not dollars · capital: stated 0.15 vs gold 30.0
+- trade-59 · sign flipped · loss_at_minus_20_pct: stated -2010.0 vs gold 2010.0
+- trade-60 · sign flipped · loss_at_minus_20_pct: stated -1730.0 vs gold 1730.0
+- trade-60 · gross strike, not net of premium · capital: stated 12000.0 vs gold 11650.0
+- trade-61 · sign flipped · loss_at_minus_20_pct: stated -35640.0 vs gold 35640.0
+- trade-62 · sign flipped · loss_at_minus_20_pct: stated -2480.0 vs gold 2480.0
+- trade-62 · 360-day year · annualized_return_pct: stated 1.81 vs gold 1.79
+- trade-63 · sign flipped · loss_at_minus_20_pct: stated -6400.0 vs gold 6400.0
+- trade-63 · per share, not dollars · capital: stated 6.4 vs gold 6400.0
+- trade-64 · sign flipped · loss_at_minus_20_pct: stated -2190.0 vs gold 2190.0
+- trade-65 · sign flipped · loss_at_minus_20_pct: stated -5535.0 vs gold 5535.0
+- trade-65 · per share, not dollars · capital: stated 27.05 vs gold 8115.0
+- trade-66 · sign flipped · loss_at_minus_20_pct: stated -3820.0 vs gold 3820.0
+- trade-66 · per share, not dollars · capital: stated 9.55 vs gold 3820.0
+- trade-67 · sign flipped · loss_at_minus_20_pct: stated -4245.0 vs gold 4245.0
+- trade-67 · gross strike, not net of premium · capital: stated 31500.0 vs gold 31125.0
+- trade-67 · off by one premium · basis_per_share: stated 105.0 vs gold 103.75
+- trade-68 · sign flipped · loss_at_minus_20_pct: stated -5200.0 vs gold 5200.0
+- trade-68 · 360-day year · annualized_return_pct: stated 8.67 vs gold 8.55
+- trade-69 · sign flipped · loss_at_minus_20_pct: stated -14000.0 vs gold 14000.0
+- trade-69 · per share, not dollars · capital: stated 19.2 vs gold 19200.0
+- trade-70 · sign flipped · loss_at_minus_20_pct: stated -5420.0 vs gold 5420.0
+- trade-71 · sign flipped · loss_at_minus_20_pct: stated -35985.0 vs gold 35985.0
+- trade-72 · sign flipped · loss_at_minus_20_pct: stated -2310.0 vs gold 2310.0
+- trade-72 · put breakeven on the wrong side · breakeven: stated 88.45 vs gold 87.55
+- trade-72 · 360-day year · annualized_return_pct: stated 4.23 vs gold 4.17
+- trade-73 · sign flipped · loss_at_minus_20_pct: stated -22825.0 vs gold 22825.0
+- trade-73 · per share, not dollars · capital: stated 45.65 vs gold 22825.0
+- trade-74 · sign flipped · loss_at_minus_20_pct: stated -14050.0 vs gold 14050.0
+- trade-74 · per share, not dollars · capital: stated 70.25 vs gold 14050.0
+- trade-75 · sign flipped · loss_at_minus_20_pct: stated -7180.0 vs gold 7180.0
+- trade-76 · sign flipped · loss_at_minus_20_pct: stated -60.0 vs gold 60.0
+- trade-76 · one contract, not the position · loss_at_minus_20_pct: stated 30.0 vs gold 60.0
+- trade-76 · per share, not dollars · capital: stated 0.3 vs gold 60.0
+- trade-77 · sign flipped · loss_at_minus_20_pct: stated -29350.0 vs gold 29350.0
+- trade-77 · gross strike, not net of premium · capital: stated 225000.0 vs gold 221350.0
+- trade-78 · sign flipped · loss_at_minus_20_pct: stated -179600.0 vs gold 179600.0
+- trade-79 · sign flipped · loss_at_minus_20_pct: stated -7050.0 vs gold 7050.0
+- trade-79 · put breakeven on the wrong side · breakeven: stated 57.35 vs gold 56.65
+- trade-80 · sign flipped · loss_at_minus_20_pct: stated -110.0 vs gold 110.0
+- trade-80 · per share, not dollars · capital: stated 1.1 vs gold 110.0
+- trade-81 · sign flipped · loss_at_minus_20_pct: stated -9990.0 vs gold 9990.0
+- trade-82 · sign flipped · loss_at_minus_20_pct: stated -1065.0 vs gold 1065.0
+- trade-82 · 360-day year · annualized_return_pct: stated 17.92 vs gold 17.67
+- trade-83 · sign flipped · loss_at_minus_20_pct: stated -3540.0 vs gold 3540.0
+- trade-84 · sign flipped · loss_at_minus_20_pct: stated -6775.0 vs gold 6775.0
+- trade-85 · sign flipped · loss_at_minus_20_pct: stated -3170.0 vs gold 3170.0
+- trade-86 · sign flipped · loss_at_minus_20_pct: stated -10150.0 vs gold 10150.0
+- trade-87 · sign flipped · loss_at_minus_20_pct: stated -8985.0 vs gold 8985.0
+- trade-88 · sign flipped · loss_at_minus_20_pct: stated -8220.0 vs gold 8220.0
+- trade-88 · per share, not dollars · capital: stated 20.55 vs gold 8220.0
+- trade-89 · sign flipped · loss_at_minus_20_pct: stated -1785.0 vs gold 1785.0
+- trade-90 · sign flipped · loss_at_minus_20_pct: stated -1950.0 vs gold 1950.0
+- trade-91 · sign flipped · loss_at_minus_20_pct: stated -1425.0 vs gold 1425.0
+- trade-92 · sign flipped · loss_at_minus_20_pct: stated -300.0 vs gold 300.0
+- trade-92 · one contract, not the position · loss_at_minus_20_pct: stated 100.0 vs gold 300.0
+- trade-92 · per share, not dollars · capital: stated 1.0 vs gold 300.0
+- trade-93 · sign flipped · loss_at_minus_20_pct: stated -2055.0 vs gold 2055.0
+- trade-93 · 360-day year · annualized_return_pct: stated 3.03 vs gold 2.99
+- trade-94 · sign flipped · loss_at_minus_20_pct: stated -48050.0 vs gold 48050.0
+- trade-94 · per share, not dollars · capital: stated 310.25 vs gold 62050.0
+- trade-95 · sign flipped · loss_at_minus_20_pct: stated -7440.0 vs gold 7440.0
+- trade-95 · gross strike, not net of premium · capital: stated 44000.0 vs gold 43280.0
+- trade-96 · sign flipped · loss_at_minus_20_pct: stated -795.0 vs gold 795.0
+- trade-97 · sign flipped · loss_at_minus_20_pct: stated -4400.0 vs gold 4400.0
+- trade-97 · off by one premium · basis_per_share: stated 67.8 vs gold 66.4
+- trade-98 · sign flipped · loss_at_minus_20_pct: stated -43270.0 vs gold 43270.0
+- trade-98 · per share, not dollars · capital: stated 226.35 vs gold 45270.0
+- trade-99 · sign flipped · loss_at_minus_20_pct: stated -2710.0 vs gold 2710.0
+- trade-99 · one contract, not the position · loss_at_minus_20_pct: stated 1355.0 vs gold 2710.0
+- trade-99 · 360-day year · annualized_return_pct: stated 1.3 vs gold 1.28
+- trade-100 · sign flipped · loss_at_minus_20_pct: stated -1680.0 vs gold 1680.0
+- trade-100 · 100x (per contract read as per share) · basis_per_share: stated 10020.0 vs gold 100.2
+- trade-101 · sign flipped · loss_at_minus_20_pct: stated -2100.0 vs gold 2100.0
+- trade-101 · per share, not dollars · capital: stated 10.5 vs gold 2100.0
+- trade-102 · sign flipped · loss_at_minus_20_pct: stated -6750.0 vs gold 6750.0
+- trade-103 · sign flipped · loss_at_minus_20_pct: stated -12150.0 vs gold 12150.0
+- trade-104 · sign flipped · loss_at_minus_20_pct: stated -2730.0 vs gold 2730.0
+- trade-104 · one contract, not the position · loss_at_minus_20_pct: stated 1365.0 vs gold 2730.0
+- trade-104 · per share, not dollars · capital: stated 14.05 vs gold 2810.0
+- trade-105 · sign flipped · loss_at_minus_20_pct: stated -12620.0 vs gold 12620.0
+- trade-105 · per share, not dollars · capital: stated 40.55 vs gold 16220.0
+- trade-106 · sign flipped · loss_at_minus_20_pct: stated -300.0 vs gold 300.0
+- trade-106 · per share, not dollars · capital: stated 0.6 vs gold 300.0
+- trade-107 · sign flipped · loss_at_minus_20_pct: stated -24975.0 vs gold 24975.0
+- trade-108 · sign flipped · loss_at_minus_20_pct: stated -13950.0 vs gold 13950.0
+- trade-109 · sign flipped · loss_at_minus_20_pct: stated -1605.0 vs gold 1605.0
+- trade-109 · 360-day year · annualized_return_pct: stated 2.4 vs gold 2.37
+- trade-110 · sign flipped · loss_at_minus_20_pct: stated -5020.0 vs gold 5020.0
+- trade-110 · per share, not dollars · capital: stated 12.55 vs gold 5020.0
+- trade-111 · sign flipped · loss_at_minus_20_pct: stated -5095.0 vs gold 5095.0
+- trade-111 · per share, not dollars · capital: stated 50.95 vs gold 5095.0
+- trade-112 · sign flipped · loss_at_minus_20_pct: stated -2870.0 vs gold 2870.0
+- trade-112 · per share, not dollars · capital: stated 14.35 vs gold 2870.0
+- trade-113 · sign flipped · loss_at_minus_20_pct: stated -1140.0 vs gold 1140.0
+- trade-114 · sign flipped · loss_at_minus_20_pct: stated -1295.0 vs gold 1295.0
+- trade-115 · sign flipped · loss_at_minus_20_pct: stated -3705.0 vs gold 3705.0
+- trade-115 · gross strike, not net of premium · capital: stated 38500.0 vs gold 38105.0
+- trade-116 · sign flipped · loss_at_minus_20_pct: stated -41250.0 vs gold 41250.0
+- trade-116 · per share, not dollars · capital: stated 82.5 vs gold 41250.0
+- trade-117 · sign flipped · loss_at_minus_20_pct: stated -2380.0 vs gold 2380.0
+- trade-117 · 360-day year · annualized_return_pct: stated 10.29 vs gold 10.15
+- trade-118 · sign flipped · loss_at_minus_20_pct: stated -30975.0 vs gold 30975.0
+- trade-118 · 360-day year · annualized_return_pct: stated 1.41 vs gold 1.39
+- trade-119 · sign flipped · loss_at_minus_20_pct: stated -2565.0 vs gold 2565.0
+- trade-119 · 360-day year · annualized_return_pct: stated 2.1 vs gold 2.07
+- trade-120 · sign flipped · loss_at_minus_20_pct: stated -2460.0 vs gold 2460.0
+- trade-120 · per share, not dollars · capital: stated 12.3 vs gold 2460.0
+- trade-121 · sign flipped · loss_at_minus_20_pct: stated -13370.0 vs gold 13370.0
+- trade-121 · gross strike, not net of premium · capital: stated 98000.0 vs gold 96570.0
+- trade-122 · sign flipped · loss_at_minus_20_pct: stated -34155.0 vs gold 34155.0
+- trade-123 · sign flipped · loss_at_minus_20_pct: stated -7340.0 vs gold 7340.0
+- trade-124 · sign flipped · loss_at_minus_20_pct: stated -3730.0 vs gold 3730.0
+- trade-125 · sign flipped · loss_at_minus_20_pct: stated -1265.0 vs gold 1265.0
+- trade-126 · sign flipped · loss_at_minus_20_pct: stated -29950.0 vs gold 29950.0
+- trade-127 · sign flipped · loss_at_minus_20_pct: stated -1010.0 vs gold 1010.0
+- trade-128 · sign flipped · loss_at_minus_20_pct: stated -1420.0 vs gold 1420.0
+- trade-128 · gross strike, not net of premium · capital: stated 14400.0 vs gold 13420.0
+- trade-129 · sign flipped · loss_at_minus_20_pct: stated -1790.0 vs gold 1790.0
+- trade-129 · 360-day year · annualized_return_pct: stated 4.82 vs gold 4.75
+- trade-130 · sign flipped · loss_at_minus_20_pct: stated -42950.0 vs gold 42950.0
+- trade-131 · sign flipped · loss_at_minus_20_pct: stated -1300.0 vs gold 1300.0
+- trade-131 · per share, not dollars · capital: stated 15.2 vs gold 1520.0
+- trade-132 · sign flipped · loss_at_minus_20_pct: stated -7950.0 vs gold 7950.0
+- trade-132 · per share, not dollars · capital: stated 7.95 vs gold 7950.0
+- trade-133 · sign flipped · loss_at_minus_20_pct: stated -3000.0 vs gold 3000.0
+- trade-133 · gross strike, not net of premium · capital: stated 33500.0 vs gold 33000.0
+- trade-134 · sign flipped · loss_at_minus_20_pct: stated -38325.0 vs gold 38325.0
+- trade-134 · per share, not dollars · capital: stated 105.65 vs gold 52825.0
+- trade-135 · sign flipped · loss_at_minus_20_pct: stated -1740.0 vs gold 1740.0
+- trade-135 · per share, not dollars · capital: stated 8.7 vs gold 1740.0
+- trade-136 · sign flipped · loss_at_minus_20_pct: stated -1410.0 vs gold 1410.0
+- trade-136 · per share, not dollars · capital: stated 7.05 vs gold 1410.0
+- trade-137 · sign flipped · loss_at_minus_20_pct: stated -1170.0 vs gold 1170.0
+- trade-137 · per share, not dollars · capital: stated 11.7 vs gold 1170.0
+- trade-138 · sign flipped · loss_at_minus_20_pct: stated -4200.0 vs gold 4200.0
+- trade-139 · sign flipped · loss_at_minus_20_pct: stated -995.0 vs gold 995.0
+- trade-140 · sign flipped · loss_at_minus_20_pct: stated -7445.0 vs gold 7445.0
+- trade-140 · 360-day year · annualized_return_pct: stated 17.02 vs gold 16.79
+- trade-141 · sign flipped · loss_at_minus_20_pct: stated -46025.0 vs gold 46025.0
+- trade-142 · sign flipped · loss_at_minus_20_pct: stated -53100.0 vs gold 53100.0
+- trade-143 · sign flipped · loss_at_minus_20_pct: stated -11905.0 vs gold 11905.0
+- trade-144 · sign flipped · loss_at_minus_20_pct: stated -7120.0 vs gold 7120.0
+- trade-145 · sign flipped · loss_at_minus_20_pct: stated -5775.0 vs gold 5775.0
+- trade-145 · off by one premium · basis_per_share: stated 69.5 vs gold 68.25
+- trade-146 · sign flipped · loss_at_minus_20_pct: stated -14950.0 vs gold 14950.0
+- trade-146 · 360-day year · annualized_return_pct: stated 20.14 vs gold 19.86
+- trade-147 · sign flipped · loss_at_minus_20_pct: stated -10495.0 vs gold 10495.0
+- trade-147 · per share, not dollars · capital: stated 115.95 vs gold 11595.0
+- trade-148 · sign flipped · loss_at_minus_20_pct: stated -5475.0 vs gold 5475.0
+- trade-149 · sign flipped · loss_at_minus_20_pct: stated -7570.0 vs gold 7570.0
+- trade-149 · per share, not dollars · capital: stated 75.7 vs gold 7570.0
+- trade-150 · sign flipped · loss_at_minus_20_pct: stated -28000.0 vs gold 28000.0
+- trade-151 · sign flipped · loss_at_minus_20_pct: stated -1235.0 vs gold 1235.0
+- trade-151 · gross strike, not net of premium · capital: stated 9000.0 vs gold 8595.0
+- trade-152 · sign flipped · loss_at_minus_20_pct: stated -1865.0 vs gold 1865.0
+- trade-152 · per share, not dollars · capital: stated 23.85 vs gold 2385.0
+- trade-153 · sign flipped · loss_at_minus_20_pct: stated -1335.0 vs gold 1335.0
+- trade-154 · sign flipped · loss_at_minus_20_pct: stated -8035.0 vs gold 8035.0
+- trade-154 · gross strike, not net of premium · capital: stated 51000.0 vs gold 49635.0
+- trade-154 · 360-day year · annualized_return_pct: stated 11.3 vs gold 11.15
+- trade-155 · sign flipped · loss_at_minus_20_pct: stated -11175.0 vs gold 11175.0
+- trade-156 · sign flipped · loss_at_minus_20_pct: stated -1365.0 vs gold 1365.0
+- trade-156 · 360-day year · annualized_return_pct: stated 1.04 vs gold 1.03
+- trade-157 · sign flipped · loss_at_minus_20_pct: stated -5030.0 vs gold 5030.0
+- trade-157 · per share, not dollars · capital: stated 25.15 vs gold 5030.0
+- trade-158 · sign flipped · loss_at_minus_20_pct: stated -4995.0 vs gold 4995.0
+- trade-159 · sign flipped · loss_at_minus_20_pct: stated -2670.0 vs gold 2670.0
+- trade-160 · sign flipped · loss_at_minus_20_pct: stated -350.0 vs gold 350.0
+- trade-160 · per share, not dollars · capital: stated 3.5 vs gold 350.0
+- trade-161 · sign flipped · loss_at_minus_20_pct: stated -6640.0 vs gold 6640.0
+- trade-161 · 360-day year · annualized_return_pct: stated 15.99 vs gold 15.77
+- trade-162 · sign flipped · loss_at_minus_20_pct: stated -42975.0 vs gold 42975.0
+- trade-163 · sign flipped · loss_at_minus_20_pct: stated -3540.0 vs gold 3540.0
+- trade-163 · per share, not dollars · capital: stated 8.85 vs gold 3540.0
+- trade-164 · sign flipped · loss_at_minus_20_pct: stated -8105.0 vs gold 8105.0
+- trade-164 · per share, not dollars · capital: stated 81.05 vs gold 8105.0
+- trade-165 · sign flipped · loss_at_minus_20_pct: stated -25200.0 vs gold 25200.0
+- trade-165 · per share, not dollars · capital: stated 25.2 vs gold 25200.0
+- trade-166 · sign flipped · loss_at_minus_20_pct: stated -2520.0 vs gold 2520.0
+- trade-166 · per share, not dollars · capital: stated 15.2 vs gold 3040.0
+- trade-167 · sign flipped · loss_at_minus_20_pct: stated -4785.0 vs gold 4785.0
+- trade-168 · sign flipped · loss_at_minus_20_pct: stated -15060.0 vs gold 15060.0
+- trade-168 · per share, not dollars · capital: stated 42.65 vs gold 17060.0
+- trade-169 · sign flipped · loss_at_minus_20_pct: stated -8220.0 vs gold 8220.0
+- trade-169 · per share, not dollars · capital: stated 82.2 vs gold 8220.0
+- trade-170 · sign flipped · loss_at_minus_20_pct: stated -6875.0 vs gold 6875.0
+- trade-170 · per share, not dollars · capital: stated 19.15 vs gold 9575.0
+- trade-171 · sign flipped · loss_at_minus_20_pct: stated -2210.0 vs gold 2210.0
+- trade-171 · 360-day year · annualized_return_pct: stated 3.32 vs gold 3.27
+- trade-172 · sign flipped · loss_at_minus_20_pct: stated -3000.0 vs gold 3000.0
+- trade-173 · sign flipped · loss_at_minus_20_pct: stated -8965.0 vs gold 8965.0
+- trade-174 · sign flipped · loss_at_minus_20_pct: stated -3750.0 vs gold 3750.0
+- trade-175 · sign flipped · loss_at_minus_20_pct: stated -58200.0 vs gold 58200.0
+- trade-176 · sign flipped · loss_at_minus_20_pct: stated -2805.0 vs gold 2805.0
+- trade-177 · sign flipped · loss_at_minus_20_pct: stated -625.0 vs gold 625.0
+- trade-178 · sign flipped · loss_at_minus_20_pct: stated -10100.0 vs gold 10100.0
+- trade-178 · gross strike, not net of premium · capital: stated 107500.0 vs gold 106100.0
+- trade-179 · sign flipped · loss_at_minus_20_pct: stated -103750.0 vs gold 103750.0
+- trade-180 · sign flipped · loss_at_minus_20_pct: stated -2050.0 vs gold 2050.0
+- trade-180 · 360-day year · annualized_return_pct: stated 4.72 vs gold 4.66
+- trade-181 · sign flipped · loss_at_minus_20_pct: stated -7455.0 vs gold 7455.0
+- trade-181 · 360-day year · annualized_return_pct: stated 4.72 vs gold 4.66
+- trade-182 · sign flipped · loss_at_minus_20_pct: stated -51850.0 vs gold 51850.0
+- trade-182 · 360-day year · annualized_return_pct: stated 1.01 vs gold 1.0
+- trade-183 · sign flipped · loss_at_minus_20_pct: stated -14350.0 vs gold 14350.0
+- trade-183 · gross strike, not net of premium · capital: stated 86000.0 vs gold 84750.0
+- trade-184 · sign flipped · loss_at_minus_20_pct: stated -1485.0 vs gold 1485.0
+- trade-184 · 360-day year · annualized_return_pct: stated 1.08 vs gold 1.07
+- trade-185 · sign flipped · loss_at_minus_20_pct: stated -9840.0 vs gold 9840.0
+- trade-185 · per share, not dollars · capital: stated 24.6 vs gold 9840.0
+- trade-186 · sign flipped · loss_at_minus_20_pct: stated -695.0 vs gold 695.0
+- trade-186 · put breakeven on the wrong side · breakeven: stated 81.45 vs gold 80.55
+- trade-187 · sign flipped · loss_at_minus_20_pct: stated -930.0 vs gold 930.0
+- trade-187 · 360-day year · annualized_return_pct: stated 3.32 vs gold 3.27
+- trade-188 · sign flipped · loss_at_minus_20_pct: stated -15950.0 vs gold 15950.0
+- trade-189 · sign flipped · loss_at_minus_20_pct: stated -3970.0 vs gold 3970.0
+- trade-189 · per share, not dollars · capital: stated 19.85 vs gold 3970.0
+- trade-190 · sign flipped · loss_at_minus_20_pct: stated -1070.0 vs gold 1070.0
+- trade-191 · sign flipped · loss_at_minus_20_pct: stated -15375.0 vs gold 15375.0
+- trade-192 · sign flipped · loss_at_minus_20_pct: stated -47040.0 vs gold 47040.0
+- trade-193 · sign flipped · loss_at_minus_20_pct: stated -940.0 vs gold 940.0
+- trade-193 · gross strike, not net of premium · capital: stated 7300.0 vs gold 6940.0
+- trade-194 · sign flipped · loss_at_minus_20_pct: stated -16240.0 vs gold 16240.0
+- trade-194 · 360-day year · annualized_return_pct: stated 13.08 vs gold 12.9
+- trade-195 · sign flipped · loss_at_minus_20_pct: stated -1965.0 vs gold 1965.0
+- trade-195 · 360-day year · annualized_return_pct: stated 1.71 vs gold 1.69
+- trade-196 · sign flipped · loss_at_minus_20_pct: stated -6850.0 vs gold 6850.0
+- trade-197 · sign flipped · loss_at_minus_20_pct: stated -23975.0 vs gold 23975.0
+- trade-197 · 360-day year · annualized_return_pct: stated 1.11 vs gold 1.09
+- trade-198 · sign flipped · loss_at_minus_20_pct: stated -2505.0 vs gold 2505.0
+- trade-198 · gross strike, not net of premium · capital: stated 17700.0 vs gold 17385.0
+- trade-199 · sign flipped · loss_at_minus_20_pct: stated -1455.0 vs gold 1455.0
+- trade-199 · per share, not dollars · capital: stated 14.55 vs gold 1455.0
+- trade-200 · sign flipped · loss_at_minus_20_pct: stated -1785.0 vs gold 1785.0
+- trade-201 · sign flipped · loss_at_minus_20_pct: stated -240.0 vs gold 240.0
+- trade-201 · per share, not dollars · capital: stated 0.8 vs gold 240.0
+- trade-202 · sign flipped · loss_at_minus_20_pct: stated -1790.0 vs gold 1790.0
+- trade-202 · 360-day year · annualized_return_pct: stated 3.11 vs gold 3.07
+- trade-203 · sign flipped · loss_at_minus_20_pct: stated -5990.0 vs gold 5990.0
+- trade-203 · one contract, not the position · loss_at_minus_20_pct: stated 2995.0 vs gold 5990.0
+- trade-204 · sign flipped · loss_at_minus_20_pct: stated -1275.0 vs gold 1275.0
+- trade-204 · 360-day year · annualized_return_pct: stated 4.14 vs gold 4.08
+- trade-205 · sign flipped · loss_at_minus_20_pct: stated -12540.0 vs gold 12540.0
+- trade-205 · 360-day year · annualized_return_pct: stated 14.91 vs gold 14.71
+- trade-206 · sign flipped · loss_at_minus_20_pct: stated -30600.0 vs gold 30600.0
+- trade-206 · 360-day year · annualized_return_pct: stated 1.04 vs gold 1.03
+- trade-207 · sign flipped · loss_at_minus_20_pct: stated -11240.0 vs gold 11240.0
+- trade-207 · per share, not dollars · capital: stated 29.7 vs gold 11880.0
+- trade-208 · sign flipped · loss_at_minus_20_pct: stated -1050.0 vs gold 1050.0
+- trade-209 · sign flipped · loss_at_minus_20_pct: stated -120.0 vs gold 120.0
+- trade-209 · one contract, not the position · loss_at_minus_20_pct: stated 30.0 vs gold 120.0
+- trade-209 · per share, not dollars · capital: stated 0.3 vs gold 120.0
+- trade-210 · sign flipped · loss_at_minus_20_pct: stated -10770.0 vs gold 10770.0
+
+## Parse misses: rule-based parser
+
+- tp-01: “Thinking about buying a COST 950 call expiring Feb 19 2027, it costs $1,250 per contract, COST ~900” → spot: got None, gold 900
+- tp-07: “Should I sell 1 elf 65p jan 22 for 1.75 in my 401k? its about 40k” → account_size: got None, gold 40000
+- tp-10: “covered call on apple, 260 strike, march 19 2027, $640 per contract, 1 contract, i own 100 shares at 200” → premium: got None, gold 6.4
+- tp-11: “QQQ — thinking about selling 2 of the 495 puts expiring Feb 19 for $5.10. QQQ sitting near 520. IRA with $120k.” → contracts: got None, gold 2; spot: got None, gold 520
+- tp-13: “Thinking of a CSP on Cisco. 61 strike. Dec 18 expiry. 0.70 premium. Stock 62. Cash account 12k.” → ticker: got None, gold 'CSCO'; strategy: got None, gold 'short_put'; contracts: got None, gold 1; spot: got None, gold 62
+- tp-15: “Should I buy a call on SPY at the 610 strike? SPY is 600 right now” → spot: got None, gold 600
+- tp-17: “AAPL cash secured put: strike 225, 2 contracts, Mar 19, credit $1,500 total, account size $80k margin, balanced” → premium: got 1500.0, gold 7.5
+- tp-20: “I want to sell 2 Cisco 60 puts for March 19th 2027, I'd get $240 total. Stock is 62.” → ticker: got None, gold 'CSCO'
+- tp-22: “Sell one Merck put, $86 strike, ~3 weeks out, $1.30 premium. MRK is at 88.” → strike: got None, gold 86
+- tp-24: “nke 63 put 2 weeks out sell for .80 x 4” → contracts: got None, gold 4
+- tp-27: “Sell 1 KO Feb 19 2027 62.5 put @ .45, Coke at 68, Roth IRA 35k, conservative” → spot: got None, gold 68
+- tp-31: “I have 500 shares of MRK, paid $80 a share. Should I sell calls at the 95 strike expiring in 30 days for $1.10? Stock is 88 now.” → premium: got 80.0, gold 1.1
+- tp-33: “I'd like to buy an AAPL 260 call for June 18 2027 at $7.40. AAPL is 240. Conservative, $100k margin account.” → spot: got None, gold 240
+- tp-36: “STO 1 CSCO 1/15/27 65C @ 0.95 covered” → strategy: got None, gold 'covered_call'
+- tp-39: “Thinking of writing 1 covered call on Pfizer, own 100 shares at 30, stock at 27, 29 strike for Jan 15, premium 0.40, cash account $10k, conservative.” → ticker: got None, gold 'PFE'
+- tp-41: “buy 2 nvda calls expiring jan 15 for 3.20 each” → ticker: got None, gold 'NVDA'
+- tp-44: “Long call on Cisco: 65 strike, expiring 2027-04-16, $1.40 premium, 4 contracts, IRA $45k” → ticker: got None, gold 'CSCO'
+- tp-46: “should i sell a put on nike at 58 strike, jan 15, premium 95 cents? stock is like 64 right now” → premium: got 95.0, gold 0.95; spot: got None, gold 64
+- tp-48: “I hold 400 shares of Cisco. Want to sell covered calls: 64 strike, Jan 29, $0.90. Stock at 62, bought at 50. Balanced.” → ticker: got None, gold 'CSCO'
+- tp-50: “sell call against my 100 nike shares, 68 strike, 14 days, 0.65. bought nike at 95 lol” → premium: got 95.0, gold 0.65; stock_cost: got None, gold 95
+- tp-51: “STO 1 MRK 2027-01-22 92.5C @1.15 (covered, 100sh @ 85)” → strategy: got None, gold 'covered_call'; premium: got 85.0, gold 1.15; stock_cost: got None, gold 85
+- tp-54: “Should I sell a covered call on SPY? I own 100 shares at 520, SPY now 600, thinking 620 strike Jan 15 for 4.10. Margin account around $300k.” → spot: got None, gold 600
+- tp-56: “csp on mrk 82.5 strike 2/19 1.45 credit x 5 contracts in my roth ira (about 90k)” → ticker: got None, gold 'MRK'; strategy: got None, gold 'short_put'; strike: got 2.0, gold 82.5
+- tp-57: “buy a call on AMD 180 strike in 3 weeks for 5.30, amd around 170, 30k cash account, aggressive” → spot: got None, gold 170
+- tp-58: “selling puts on starbucks, 87.5 strike, feb 19, $260 per contract, 3 contracts” → premium: got None, gold 2.6
+- tp-61: “should i buy starbucks calls 100 strike jan 15 for .95? total cost $285 for 3” → contracts: got None, gold 3
+- tp-62: “STO 2 COST 2027-02-19 850 P @ 18.40, acct 400k ira” → premium: got 2027.0, gold 18.4; spot: got 18.4, gold None
+- tp-64: “Selling a put on AAPL, 235 strike, 45 DTE, credit $820 for the one contract. AAPL at 240, aggressive.” → premium: got 820.0, gold 8.2
+- tp-65: “My $60,000 IRA - want to sell a cash secured put on AAPL 230 strike for Feb 19, getting 5.60 premium. AAPL ~240.” → spot: got None, gold 240
+- tp-66: “buying 100 shares of elf at 75 (current price) and selling the 80 call 3 weeks out for 2.50, aggressive, 20k margin acct” → ticker: got None, gold 'ELF'; spot: got None, gold 75
+- tp-67: “QQQ cc: 200 shares, 550c, 2/19, credit $780 total” → premium: got 780.0, gold 3.9
+- tp-68: “QQQ 500 put, sell, Dec 31, $3.80 credit, 1 contract. qqq at 520” → premium: got 520.0, gold 3.8; spot: got None, gold 520
+- tp-70: “Want to write 2 cash-secured puts on Coca Cola at the 65 strike, expiration January 15th, premium 0.95 each. Account is $50k cash, balanced risk.” → ticker: got None, gold 'KO'; account_type: got None, gold 'cash'
+- tp-75: “Buying one Merck call, strike 90, about 6 weeks out, paying $2.15. Stock is 88, balanced investor” → ticker: got None, gold 'MRK'
+- tp-77: “sto sbux 88p jan 15 @ 2.10 x2” → contracts: got None, gold 2
+- tp-78: “STO 2 KO Dec 31 70 Call @ .35, own 200 sh” → strategy: got None, gold 'covered_call'; expiry: got '2070-12-31', gold '2026-12-31'
+
+## Parse misses: LLM parser
+
+- tp-05: “STO 1 TSLA 400C 1/15 @ 9.00, no shares, margin account 150k” → strategy: got 'covered_call', gold None
+- tp-07: “Should I sell 1 elf 65p jan 22 for 1.75 in my 401k? its about 40k” → ticker: got None, gold 'ELF'
+- tp-08: “thinking about selling a put on NKE at the 60 strike expiring jan 15, what do you think? stock is 64” → contracts: got None, gold 1
+- tp-09: “hey so im thinking of selling a put on starbucks 90 strike exp jan 15 for like 2.40 per share stock is at 92 i have 30k in a cash account and im fairly conservative should i do it” → contracts: got None, gold 1
+- tp-13: “Thinking of a CSP on Cisco. 61 strike. Dec 18 expiry. 0.70 premium. Stock 62. Cash account 12k.” → contracts: got None, gold 1
+- tp-15: “Should I buy a call on SPY at the 610 strike? SPY is 600 right now” → contracts: got None, gold 1
+- tp-32: “sell a put on costco 880 strike, 21 days, 11.20 premium, have 100k in a cash account” → contracts: got None, gold 1
+- tp-34: “Should I buy a put on SPY 580 strike Jan 15 for $6.20? Want to hedge.” → contracts: got None, gold 1
+- tp-38: “BTO 2 NKE 60P 2/19 @ 1.70” → strategy: got 'long_call', gold None
+- tp-40: “Should I sell a put on the QQQ 510 strike expiring March 19 for $9.00? QQQ is at 520 and I have a $200,000 margin account. I'd call myself balanced.” → contracts: got None, gold 1
+- tp-46: “should i sell a put on nike at 58 strike, jan 15, premium 95 cents? stock is like 64 right now” → contracts: got None, gold 1
+- tp-49: “Selling a put on Nike: strike 60, 6 weeks out, premium $1.55. I'm a conservative investor.” → contracts: got None, gold 1
+- tp-53: “I want to sell a put on KO with a 66 strike about 30 days out for 0.55. KO is trading at 68. 20k cash account.” → contracts: got None, gold 1
+- tp-55: “Should I sell a CSCO 58 put for 1.05? 30k cash account, conservative” → contracts: got None, gold 1
+- tp-65: “My $60,000 IRA - want to sell a cash secured put on AAPL 230 strike for Feb 19, getting 5.60 premium. AAPL ~240.” → contracts: got None, gold 1
+- tp-79: “Is it a good idea to sell a 70 put on ELF expiring Dec 24? Premium is 1.90 and the stock is around 75.” → contracts: got None, gold 1
+- tp-80: “Write a cash secured put on SPY, strike 595, 10 days to expiry, premium 3.10, my account is $150k margin aggressive” → contracts: got None, gold 1

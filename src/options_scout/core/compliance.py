@@ -1585,6 +1585,59 @@ def check_goal_narrative(
     )
 
 
+def check_trade_reply(
+    narrative: Narrative, payload: dict[str, Any], cfg: ComplianceConfig
+) -> ComplianceCheck:
+    """Check 12 (W3): a trade-check reply states the computed maximum loss and names any profile
+    limit the trade exceeds, and gives no verdict on the trade (no "good trade", "I would",
+    "don't", "should", "yes" / "no"). Applies only when the payload carries a computed ``trade``;
+    a clarification has nothing to state."""
+    trade = payload.get("trade")
+    if not isinstance(trade, dict):
+        return ComplianceCheck(name="trade_reply", passed=True, detail="no trade reply to check")
+    rules = cfg.trade
+    fixed = fixed_notices(str(payload.get("disclaimer") or ""), cfg)
+    body = "\n\n".join(
+        p.text for p in narrative.paragraphs if not is_fixed_notice(p, fixed) and p.text.strip()
+    )
+    # the verdict scan reads what is said about THIS trade; a cited excerpt in an education
+    # paragraph is the source's general text and is held to the language check (check 5)
+    about_trade = "\n\n".join(
+        p.text
+        for p in narrative.paragraphs
+        if p.mode != "education" and not is_fixed_notice(p, fixed)
+    )
+    low = normalise_for_language(about_trade).lower()
+    problems: list[str] = []
+    hits = sorted(
+        {
+            m.group(0).strip(" .,!?").lower()
+            for pattern in rules.verdict_patterns
+            for m in re.finditer(pattern, low, re.IGNORECASE)
+        }
+    )
+    if hits:
+        problems.append(f"the reply judges the trade ({', '.join(hits)}); state figures only")
+    max_loss = trade.get("max_loss")
+    if rules.require_max_loss and isinstance(max_loss, int | float):
+        shown = render_slots("{{trade.max_loss|money}}", payload)
+        if shown not in body:
+            problems.append(f"the maximum loss ({shown}) is not stated")
+    if rules.require_limit_status:
+        for lim in trade.get("limits") or []:
+            if isinstance(lim, dict) and lim.get("status") == "above":
+                limit = render_slots(f"{{{{trade.limits[{lim['name']}].limit_pct}}}}%", payload)
+                if limit not in body or "above" not in low:
+                    problems.append(
+                        f"the {lim['name']} limit ({limit}) the trade exceeds is not stated"
+                    )
+    return ComplianceCheck(
+        name="trade_reply",
+        passed=not problems,
+        detail="; ".join(problems) if problems else "losses stated, limits named, no verdict",
+    )
+
+
 def _norm_headline(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", normalise_for_language(text).lower()))
 
@@ -1735,7 +1788,8 @@ def run_compliance(
     advice_judge: AdviceJudge | None = None,
     support_judge: SupportJudge | None = None,
 ) -> ComplianceReport:
-    """Run the eleven checks (eight of 13.1 plus the goal, news and tax checks of Phase 12);
+    """Run the twelve checks (eight of 13.1, the goal, news and tax checks of Phase 12, and the
+    trade-check reply of W3);
     ``passed`` is False on any blocking failure. Warnings never block. With an ``advice_judge``
     (live mode, W15 step 6) a twelfth check, ``advice_judge``, runs after the eleven pass; with a
     ``support_judge`` (live mode, W16 step 5) so does ``support_judge``, the citation judge.
@@ -1790,6 +1844,7 @@ def run_compliance(
         check_goal_narrative(narrative, payload, cfg, text_kind),
         check_news_grounding(narrative, payload, cfg),
         check_tax_reply(narrative, payload, cfg),
+        check_trade_reply(narrative, payload, cfg),
     ]
     # W15 step 6 and W16 step 5 (live mode): the LLM judges run only once the deterministic floor
     # passes, so a text that is going back for a rewrite anyway spends no judge calls

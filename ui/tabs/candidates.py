@@ -21,7 +21,6 @@ from options_scout.core.screeners import (
     FLAG_CATALYST_INSIDE_DTE,
 )
 from ui import charts, glossary, session, theme
-from ui.components import market_strip
 from ui.session import CFG, pct
 
 # the three strategy-fit flags of PRD 4A.8 in plain language (Phase 11, step 11.6)
@@ -180,7 +179,7 @@ def render(view: session.View) -> None:
     if report is None:
         st.info("Run a screen to see option candidates on the stocks that passed the gate.")
         return
-    market_strip.render(view)
+    # R1: the Quality section above, in the same tab, already shows the market strip
     level = reader_level(report)
     st.caption(LEVEL_CAPTIONS[level])
     rules = CFG.rules
@@ -286,8 +285,8 @@ def render(view: session.View) -> None:
         supply_constraint_text(c.flags) for c in [*report.csp_candidates, *report.leaps_candidates]
     ):
         st.caption(
-            "*Supply constraint* marks the bottleneck board's strategy-fit notes (Trends & News → "
-            "Bottlenecks): a tight layer the company sells into, a constraint that is easing (the "
+            "*Supply constraint* marks the bottleneck board's strategy-fit notes (News & signals → "
+            "Bottlenecks, below): a tight layer the company sells into, a constraint that is easing (the "
             "method's reason not to sell puts once supply is arriving), or a catalyst inside the "
             "contract's window. They are notes, never filters."
         )

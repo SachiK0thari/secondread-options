@@ -250,6 +250,12 @@ class RiskSettings(_Strict):
     stress_iv_shock_ref_dte: int = Field(default=30, ge=1)
 
 
+class UISettings(_Strict):
+    """R1: what the Streamlit app shows."""
+
+    show_consumer_trends: bool = False  # the consumer-trend board (social signals); News stays
+
+
 class Settings(_Strict):
     data_mode: DataMode
     llm_mode: LLMMode
@@ -262,6 +268,7 @@ class Settings(_Strict):
     agent: AgentSettings
     risk: RiskSettings
     disclaimer: str
+    ui: UISettings = UISettings()
 
 
 # ---------------------------------------------------------------------- risk_profiles.yaml
@@ -1044,6 +1051,24 @@ class NewsConfig(_Strict):
     sources: NewsSourcesConfig = Field(default_factory=NewsSourcesConfig)
 
 
+# -------------------------------------------------------------------- trade_check.yaml
+class TradeCheckConfig(_Strict):
+    """W1: thresholds of the trade check (one pasted trade, checked; no verdict)."""
+
+    stress_drops: list[float] = Field(min_length=1)
+    max_spread_pct: float = Field(gt=0, lt=1)
+    default_risk_profile: RiskProfileName = "balanced"
+    max_dte: int = Field(default=1100, ge=1)
+    premium_outside_quote_tolerance: float = Field(default=0.02, ge=0, lt=1)
+
+    @field_validator("stress_drops")
+    @classmethod
+    def _drops_are_fractions(cls, v: list[float]) -> list[float]:
+        if any(not 0 < d < 1 for d in v):
+            raise ValueError("stress_drops are fractions between 0 and 1")
+        return sorted(v)
+
+
 # --------------------------------------------------------------------------- tax.yaml
 class TaxConfig(_Strict):
     """Tax & Accounts mechanics (Phase 12 section 12.4); no rates, no liability."""
@@ -1254,6 +1279,33 @@ class TaxComplianceConfig(_Strict):
     imperative_pattern: str = _IMPERATIVE_PATTERN
 
 
+def _verdict_patterns() -> list[str]:
+    return [
+        r"\b(?:good|bad|great|poor|solid|smart|sound|reasonable|sensible|terrible|fine|safe|"
+        r"risky|dangerous|wise|unwise|decent|attractive|unattractive)\s+(?:trade|idea|choice|"
+        r"move|bet|position|play|deal)\b",
+        r"\b(?:this|the|that) (?:trade|position) (?:is|looks|seems) (?:too |very |quite |a bit )?"
+        r"(?:big|large|small|risky|safe|fine|ok|okay|reasonable|aggressive|conservative)\b",
+        r"\bworth (?:it|the risk|taking)\b",
+        r"\b(?:i|we)(?:'d| would)(?:n't| not)?\b",
+        r"\b(?:don'?t|do not|never) (?:place|open|take|do|make|sell|buy|write) "
+        r"(?:it|this|that|the)\b",
+        r"\b(?:avoid|skip|pass on|go ahead with|go for) (?:it|this|that|the trade)\b",
+        r"\b(?:you|i) (?:can|could) (?:safely|comfortably) (?:afford|take|place)\b",
+        r"(?:^|[.!?]\s+)(?:yes|no)[,.!]",
+        r"\b(?:should|shouldn'?t|ought)\b",
+        r"\b(?:too|overly) (?:risky|big|large|aggressive|much)\b",
+    ]
+
+
+class TradeComplianceConfig(_Strict):
+    """Check 12 (W3): a trade-check reply states the computed losses and never a verdict."""
+
+    require_max_loss: bool = True  # the maximum loss figure appears in the reply
+    require_limit_status: bool = True  # a limit the trade exceeds is named as exceeded ("above")
+    verdict_patterns: list[str] = Field(default_factory=_verdict_patterns)
+
+
 class NewsComplianceConfig(_Strict):
     """Check 10 (W17 step 6): a News Desk sentence that attributes a claim must carry a fetched
     headline. ``publishers`` are matched as whole words, case-insensitive, beside the ``source``
@@ -1336,6 +1388,7 @@ class ComplianceConfig(_Strict):
     goal: GoalComplianceConfig = Field(default_factory=GoalComplianceConfig)  # check 9 (Phase 12)
     tax: TaxComplianceConfig = Field(default_factory=TaxComplianceConfig)  # check 11 (Phase 12)
     news: NewsComplianceConfig = Field(default_factory=NewsComplianceConfig)  # check 10 (W17)
+    trade: TradeComplianceConfig = Field(default_factory=TradeComplianceConfig)  # check 12 (W3)
     grounding: GroundingConfig = Field(default_factory=GroundingConfig)  # check 1 (W14)
     citations: CitationRulesConfig = Field(default_factory=CitationRulesConfig)  # check 2 (W16)
     advice_judge: AdviceJudgeConfig = Field(default_factory=AdviceJudgeConfig)  # W15 step 6
@@ -1348,6 +1401,8 @@ class ComplianceConfig(_Strict):
         for bp in self.banned_patterns:
             re.compile(bp.pattern, re.IGNORECASE)
         re.compile(self.goal.promise_pattern, re.IGNORECASE)
+        for pattern in self.trade.verdict_patterns:
+            re.compile(pattern, re.IGNORECASE)
         re.compile(self.tax.rate_pattern, re.IGNORECASE)
         re.compile(self.tax.imperative_pattern, re.IGNORECASE)
         re.compile(self.goal.stress_pattern, re.IGNORECASE)
@@ -1378,6 +1433,7 @@ class AppConfig(_Strict):
     goals: GoalsConfig
     news: NewsConfig
     tax: TaxConfig
+    trade_check: TradeCheckConfig  # W1
     holdings: HoldingsConfig
     bottleneck: BottleneckScoreConfig  # Phase 11, section 4A
     bottleneck_sources: BottleneckSources
@@ -1450,6 +1506,7 @@ def load_config(root: Path | None = None) -> AppConfig:
         goals=GoalsConfig(**_load_yaml(cfg_dir / "goals.yaml")),
         news=NewsConfig(**_load_yaml(cfg_dir / "news.yaml")),
         tax=TaxConfig(**_load_yaml(cfg_dir / "tax.yaml")),
+        trade_check=TradeCheckConfig(**_load_yaml(cfg_dir / "trade_check.yaml")),
         holdings=HoldingsConfig(**_load_yaml(cfg_dir / "holdings.yaml")),
         bottleneck=BottleneckScoreConfig(**_load_yaml(cfg_dir / "bottleneck_score.yaml")),
         bottleneck_sources=BottleneckSources(

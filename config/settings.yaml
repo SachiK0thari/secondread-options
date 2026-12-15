@@ -144,3 +144,6 @@ disclaimer: >-
   Educational screening tool. Not investment, tax or legal advice. Options involve
   significant risk, including loss exceeding the premium received on margin. Data may be
   delayed or inaccurate.
+
+ui:
+  show_consumer_trends: false   # R1: the consumer-trend board is hidden; News desk and Bottlenecks stay

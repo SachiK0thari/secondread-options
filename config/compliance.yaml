@@ -162,7 +162,7 @@ grounding:
       fields: ["*breakeven", "*break_even*"]
     - label: premium
       pattern: "\\bpremiums?\\b"
-      fields: ["*.premium", "*premium_income", "*.mid", "*max_gain", "*premium_per_contract"]
+      fields: ["*.premium", "*premium_income", "*premium_paid", "*.mid", "*max_gain", "*premium_per_contract"]
     - label: collateral
       pattern: "\\bcollateral\\b"
       fields: ["*capital_used", "*csp_dollars", "*short_put_notional", "*assignment_cash", "*collateral*"]
@@ -173,6 +173,16 @@ grounding:
       pattern: "\\b(?:probability|chance|likelihood|odds)\\b"
       fields: ["*prob*", "*.pop"]
       require_field: true
+    # W3: the trade check's own figures (narrow phrases; bare "basis" stays unlabelled)
+    - label: capital
+      pattern: "\\bcapital tied up\\b|\\bnet cost of the shares\\b"
+      fields: ["*.capital", "*capital_used", "*collateral*", "*assignment_cash"]
+    - label: share of account
+      pattern: "\\bshare of (?:the|your) account\\b"
+      fields: ["*share_of_account*", "*pct_of_account"]
+    - label: basis per share
+      pattern: "\\b(?:cost\\s+)?basis\\s+per\\s+share\\b|\\beffective sale price\\b"
+      fields: ["*basis_per_share"]
     - label: annualised return
       pattern: "\\bannuali[sz]ed\\s+(?:return|yield)\\b|\\bannual\\s+return\\b"
       fields: ["*annuali*", "*return_pct", "*yield*"]

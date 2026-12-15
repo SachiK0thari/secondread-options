@@ -46,6 +46,9 @@ from options_scout.core.models import (
     TaxFacts,
     TickerSnapshot,
     TokenUsage,
+    TradeCheck,
+    TradeParse,
+    TradeSpec,
     TrendSignal,
     UserProfile,
     VerificationResult,
@@ -92,6 +95,8 @@ class AgentState(TypedDict, total=False):
     holdings_text: str | None  # Phase 12 (12.4): the chat turn that lists holdings
     news_text: str | None  # Phase 12 (12.5): the chat turn that asks about news
     tax_text: str | None  # Phase 12 (12.6): the chat turn that asks about tax or accounts
+    trade_text: str | None  # W3: the chat turn that pastes one trade
+    trade_review: bool  # W3: show the parsed trade back (interrupt) before computing
     # intake
     parsed: ProfileParse | None
     profile: UserProfile | None
@@ -127,6 +132,12 @@ class AgentState(TypedDict, total=False):
     goal_clarification: str | None  # what the goal text did not state
     # Tax & Accounts (Phase 12, 12.6)
     tax_facts: TaxFacts | None
+    # Trade check (W3)
+    trade_parse: TradeParse | None
+    trade_spec: TradeSpec | None
+    trade_check: TradeCheck | None
+    trade_clarification: str | None
+    trade_reviewed: bool
     # Education (Phase 10: retrieval + tagged narrative + concept answers)
     explain_payload: dict[str, Any] | None
     sources: list[Chunk]  # the [S1]…[Sn] chunks the narrative/answer may cite
@@ -178,6 +189,8 @@ class OrchestratorSlice(BaseModel):
     holdings_text: str | None = None
     news_text: str | None = None
     tax_text: str | None = None
+    trade_text: str | None = None
+    trade_review: bool = False
     parsed: ProfileParse | None = None
     profile: UserProfile | None = None
     profile_complete: bool = False
@@ -250,6 +263,16 @@ class TaxSlice(BaseModel):
     tax_facts: TaxFacts | None = None
 
 
+class TradeCheckSlice(BaseModel):
+    """Owned by the Trade check (W3): the trade as read, as confirmed, and its computed figures."""
+
+    trade_parse: TradeParse | None = None
+    trade_spec: TradeSpec | None = None
+    trade_check: TradeCheck | None = None
+    trade_clarification: str | None = None
+    trade_reviewed: bool = False
+
+
 class EducationSlice(BaseModel):
     """Owned by Education (#6): retrieved sources, the tagged narrative or answer, citations."""
 
@@ -301,6 +324,7 @@ SLICES: dict[str, type[BaseModel]] = {
     "risk_agent": RiskSlice,
     "goal_planning_agent": GoalPlanningSlice,
     "tax_agent": TaxSlice,
+    "trade_check_agent": TradeCheckSlice,
     "education_agent": EducationSlice,
     "compliance_agent": ComplianceSlice,
 }

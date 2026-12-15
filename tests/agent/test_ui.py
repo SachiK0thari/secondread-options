@@ -13,15 +13,12 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[2] / "ui" / "streamlit_app.py"
-TABS = [
+TABS = [  # R1: six tabs, the trade check first
+    "Check a trade",
     "Scout",
-    "Setup",
-    "Quality Screen",
     "Candidates",
-    "Portfolio & Risk",
-    "Goals",
+    "Portfolio & Goals",
     "Learn",
-    "Trends & News",
     "Under the hood",
 ]
 DISCLAIMER_START = "Educational screening tool"
@@ -63,7 +60,7 @@ def _chat(at: AppTest, text: str) -> AppTest:
 
 
 # ------------------------------------------------------------------------------- no report
-def test_nine_tabs_render_with_no_report() -> None:
+def test_six_tabs_render_with_no_report() -> None:
     at = _app(120)
     assert [t.label for t in at.tabs] == TABS
     assert len(at.chat_input) == 1
@@ -150,13 +147,15 @@ def test_both_strategies_fill_every_tab() -> None:
     assert any("Margin account" in c.value for c in at.caption)
     checks = next(df for df in at.dataframe if "Check" in df.value.columns)
     assert len(checks.value) >= 5
-    # Candidates: strike ladder selector; Trends: component selector; Under the hood: trace
+    # Candidates: strike ladder selector; Under the hood: trace. R1: the consumer-trend board
+    # (and its component selector) is off unless ui.show_consumer_trends is set
     assert any(s.label == "Strike ladder for" for s in at.selectbox)
-    assert any(s.label == "Score components for" for s in at.selectbox)
+    assert not any(s.label == "Score components for" for s in at.selectbox)
     assert any(m.label == "Specialists run" and m.value == "9" for m in at.metric)  # + News Desk
     nodes = next(df for df in at.dataframe if "node" in df.value.columns)
     assert "compliance_node" in nodes.value["node"].tolist()
-    assert any(e.label.startswith("Evidence posts") for e in at.expander)
+    # R1: the evidence posts belong to the consumer-trend board, off by default
+    assert not any(e.label.startswith("Evidence posts") for e in at.expander)
     assert any(b.label == "Download JSON" for b in at.download_button)
 
 
@@ -255,11 +254,11 @@ def test_learn_pages_bind_to_a_screened_candidate() -> None:
 # ------------------------------------------------------------------------------- goals (12.3)
 def test_goals_tab_plans_a_goal_from_the_chat() -> None:
     at = _app(120)
-    goals_tab = next(t for t in at.tabs if t.label == "Goals")
+    goals_tab = next(t for t in at.tabs if t.label == "Portfolio & Goals")
     assert any("No goal yet" in i.value for i in goals_tab.info)
     assert at.radio(key="goal_kind").options == ["Monthly income", "Grow to a balance", "FIRE"]
     at = _chat(at, "I have 60k, can I make $400 a month from this account?")
-    goals_tab = next(t for t in at.tabs if t.label == "Goals")
+    goals_tab = next(t for t in at.tabs if t.label == "Portfolio & Goals")
     metrics = {m.label: m.value for m in goals_tab.metric}
     assert metrics["Verdict"] in ("fits", "stretch", "does not fit")
     assert metrics["Required return"] == "8.0%"
@@ -270,12 +269,12 @@ def test_goals_tab_plans_a_goal_from_the_chat() -> None:
 # ---------------------------------------------------------------------------- holdings (12.4)
 def test_portfolio_tab_analyses_holdings_from_the_form() -> None:
     at = _app(120)
-    portfolio_tab = next(t for t in at.tabs if t.label == "Portfolio & Risk")
+    portfolio_tab = next(t for t in at.tabs if t.label == "Portfolio & Goals")
     assert any("No holdings on this thread yet" in c.value for c in portfolio_tab.caption)
     at.text_area(key="holdings_text").set_value("200 AAPL at 150, MSFT 100 @ 300, 40 SPY").run()
     # the form button is the second form on the page; drive the chat path the form uses
     at = _chat(at, "My holdings: 200 AAPL at 150, MSFT 100 @ 300, 40 SPY")
-    portfolio_tab = next(t for t in at.tabs if t.label == "Portfolio & Risk")
+    portfolio_tab = next(t for t in at.tabs if t.label == "Portfolio & Goals")
     metrics = {m.label: m.value for m in portfolio_tab.metric}
     assert "Holdings value" in metrics and metrics["Diversification"].endswith("/ 100")
     assert any(b.startswith("Compliance ✓") for b in _badges(at))
@@ -335,8 +334,8 @@ def test_each_knowledge_level_shapes_the_tables_the_path_and_the_strip(
     # Learn: the stage for this level is the open one
     assert any(f"Reading level: **{level}** (your profile)" in c.value for c in at.caption)
     assert _stage_open(at) == stages
-    # the market overview strip, on both tabs that carry it, with the data age
-    for name in ("Quality Screen", "Candidates"):
+    # the market overview strip, once on the tab that carries it (R1), with the data age
+    for name in ("Candidates",):
         tab = next(t for t in at.tabs if t.label == name)
         metrics = {m.label: m for m in tab.metric}
         assert {"SPY", "QQQ", "VIX", "13-week T-bill", "Data"} <= set(metrics), name
@@ -374,7 +373,7 @@ def test_chat_states_a_level_and_the_review_form_can_change_it() -> None:
 
 
 # ------------------------------------------------------------------- bottlenecks (11.6)
-BOARDS = ["Consumer trends", "Bottlenecks", "News desk"]
+BOARDS = ["News desk", "Bottlenecks"]  # R1: consumer trends hidden by default
 BOARD_ONLY = ("GEV", "VST", "ETN", "MU")  # suppliers on the board that are not good-to-own
 
 
@@ -577,3 +576,29 @@ def test_bottleneck_charts_draw_the_series_and_the_markers() -> None:
         "no price data" in a.text
         for a in charts.bottleneck_price_series(bare, {}, 90).layout.annotations
     )
+
+
+# ------------------------------------------------------------------------- trade check (R1)
+def test_check_a_trade_reads_confirms_and_shows_the_checked_figures() -> None:
+    at = _app(120)
+    assert at.tabs[0].label == "Check a trade"
+    at.text_area(key="tc_text").set_value("sell 1 NKE 60 put, 30 days, $1.20")
+    at.button(key="tc_read").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    # paused at the review: the trade as read, editable
+    assert at.text_input(key="tc_ticker").value == "NKE"
+    assert at.number_input(key="tc_strike").value == 60
+    assert at.number_input(key="tc_premium").value == 1.2
+    at.number_input(key="tc_account").set_value(25_000.0)
+    at.selectbox(key="tc_risk").set_value("conservative")
+    at.button(key="FormSubmitter:tc_review-Check this trade").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    tab = at.tabs[0]
+    metrics = {m.label: m.value for m in tab.metric}
+    assert metrics["Maximum loss"] == "$5,880" and metrics["Breakeven"] == "$58.80"
+    assert metrics["Loss if the stock is 30% lower"] == "$1,400"
+    text = " ".join(m.value for m in tab.markdown)
+    assert "Trade as read" in text and "above the limit" in text
+    assert any(b.startswith("Compliance ✓") for b in _badges(at))
+    status = next(d.value for d in tab.dataframe if "Status" in d.value.columns)
+    assert list(status["Status"]) == ["above", "within"]

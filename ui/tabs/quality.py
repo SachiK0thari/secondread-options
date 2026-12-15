@@ -21,7 +21,7 @@ def render(view: session.View) -> None:
     )
     report = view.report
     if report is None:
-        st.info("Run a screen on the Scout or Setup tab to see which stocks passed the gate.")
+        st.info("Run a screen on the Scout tab (chat or form) to see which stocks passed the gate.")
         return
     market_strip.render(view)
     kept = [q for q in report.quality if q.passed]

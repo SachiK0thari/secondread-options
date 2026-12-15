@@ -22,6 +22,7 @@ from options_scout.agent.nodes import (
     holdings_reply,
     news_brief,
     tax_answer,
+    trade_explainer,
 )
 from options_scout.agent.nodes.compliance import evaluate, text_kind
 from options_scout.agent.state import AgentState
@@ -51,6 +52,7 @@ _WRITERS: dict[str, Callable[[Deps], Callable[[AgentState], dict[str, Any]]]] = 
     "holdings": holdings_reply.make,
     "news": news_brief.make,
     "tax": tax_answer.make,
+    "trade_check": trade_explainer.make,
 }
 _REWRITTEN = ("answer", "citations", "explain_payload")
 

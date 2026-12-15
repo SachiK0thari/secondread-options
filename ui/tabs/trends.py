@@ -24,6 +24,14 @@ from ui.session import CFG
 
 BOARDS = ("Consumer trends", "Bottlenecks", "News desk")
 
+
+def boards() -> tuple[str, ...]:
+    """The boards shown (R1): News desk first; the consumer-trend board only when
+    ``ui.show_consumer_trends`` is on (it defaults off)."""
+    shown = ("News desk", "Bottlenecks")
+    return (*shown, "Consumer trends") if CFG.settings.ui.show_consumer_trends else shown
+
+
 # the engine's flags in plain language (section 4A.8, 4A.9)
 BOARD_FLAG_TEXT = {
     "bottleneck_support": "strong constraint (score ≥ %d)",
@@ -313,8 +321,8 @@ def _bottleneck_board(view: session.View) -> None:
 
 
 def render(view: session.View) -> None:
-    st.subheader("Trends & News")
-    board = st.radio("Board", list(BOARDS), horizontal=True, key="trends_board")
+    st.subheader("News & signals")
+    board = st.radio("Board", list(boards()), horizontal=True, key="trends_board")
     if board == "News desk":
         _news_board(view)
         return

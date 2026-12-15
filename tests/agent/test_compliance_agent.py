@@ -38,6 +38,7 @@ CHECKS = [
     "goal_narrative",  # Phase 12 check 9 (trivially passing on a report)
     "news_grounding",  # Phase 12 check 10 (trivially passing without headlines)
     "tax_reply",  # Phase 12 check 11 (trivially passing without a tax reply)
+    "trade_reply",  # W3 check 12 (trivially passing without a trade reply)
 ]
 
 

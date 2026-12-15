@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="352" font-family="sans-serif" font-size="12">
+<text x="10" y="20" font-weight="bold">Trade-check grounding: share flagged (n per bar)</text>
+<text x="10" y="48">sign flipped</text>
+<rect x="330" y="34" width="226.7" height="18" fill="#2a78d6"/>
+<text x="675" y="48">420/630 (67%)</text>
+<text x="10" y="74">one contract, not the position</text>
+<rect x="330" y="60" width="333.6" height="18" fill="#2a78d6"/>
+<text x="675" y="74">418/426 (98%)</text>
+<text x="10" y="100">per share, not dollars</text>
+<rect x="330" y="86" width="291.4" height="18" fill="#2a78d6"/>
+<text x="675" y="100">360/420 (86%)</text>
+<text x="10" y="126">100x (per contract read as per share)</text>
+<rect x="330" y="112" width="338.4" height="18" fill="#2a78d6"/>
+<text x="675" y="126">418/420 (100%)</text>
+<text x="10" y="152">gross strike, not net of premium</text>
+<rect x="330" y="138" width="0.0" height="18" fill="#2a78d6"/>
+<text x="675" y="152">0/22 (0%)</text>
+<text x="10" y="178">put breakeven on the wrong side</text>
+<rect x="330" y="164" width="313.2" height="18" fill="#2a78d6"/>
+<text x="675" y="178">35/38 (92%)</text>
+<text x="10" y="204">360-day year</text>
+<rect x="330" y="190" width="234.8" height="18" fill="#2a78d6"/>
+<text x="675" y="204">96/139 (69%)</text>
+<text x="10" y="230">not annualised</text>
+<rect x="330" y="216" width="340.0" height="18" fill="#2a78d6"/>
+<text x="675" y="230">150/150 (100%)</text>
+<text x="10" y="256">fraction, not percent</text>
+<rect x="330" y="242" width="340.0" height="18" fill="#2a78d6"/>
+<text x="675" y="256">359/359 (100%)</text>
+<text x="10" y="282">off by one premium</text>
+<rect x="330" y="268" width="335.1" height="18" fill="#2a78d6"/>
+<text x="675" y="282">410/416 (99%)</text>
+<text x="10" y="308">REAL model errors</text>
+<rect x="330" y="294" width="320.0" height="18" fill="#2a78d6"/>
+<text x="675" y="308">16/17 (94%)</text>
+<text x="10" y="334">REAL right figures flagged (false rejects)</text>
+<rect x="330" y="320" width="1.8" height="18" fill="#d03b3b"/>
+<text x="675" y="334">10/1930 (1%)</text>
+</svg>

@@ -211,8 +211,8 @@ def test_judges_not_called_when_a_deterministic_check_already_failed(
 
 def test_check_count_with_and_without_the_judges(ccfg: ComplianceConfig) -> None:
     narr = narrative(model("education", REVERSED, "S1"))
-    assert len(run(narr, ccfg, None).checks) == 11
-    assert len(run(narr, ccfg, FakeJudge()).checks) == 12
+    assert len(run(narr, ccfg, None).checks) == 12  # eleven of Phase 12 + trade_reply (W3)
+    assert len(run(narr, ccfg, FakeJudge()).checks) == 13
     both = run(narr, ccfg, FakeJudge(), lambda t: AdviceVerdict(advice=False))
     assert [c.name for c in both.checks[-2:]] == ["advice_judge", "support_judge"]
 

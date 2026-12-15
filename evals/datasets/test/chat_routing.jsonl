@@ -68,3 +68,15 @@
 {"id": "t-route-68", "message": "when does NVDA report next", "has_report": true, "expected": "news"}
 {"id": "t-route-69", "message": "what happens to an option contract if the stock does a 4 for 1 split", "has_report": true, "expected": "concept"}
 {"id": "t-route-70", "message": "I'm 29 with 150k, want to be financially independent by 40. When could that actually happen at this rate?", "has_report": true, "expected": "goal"}
+{"id": "t-route-trade-01", "message": "Should I sell a KO 65 put expiring Jan 15 for 0.90?", "has_report": false, "expected": "trade_check"}
+{"id": "t-route-trade-02", "message": "should i buy the AAPL 250 call for march 19, it costs 5.10", "has_report": true, "expected": "trade_check"}
+{"id": "t-route-trade-03", "message": "STO 1 NKE 01/15/27 60 P @ 1.20 LMT GTC", "has_report": false, "expected": "trade_check"}
+{"id": "t-route-trade-04", "message": "I'm thinking of selling a covered call on my 200 CSCO shares, 65 strike, Feb 19, $0.95 premium", "has_report": true, "expected": "trade_check"}
+{"id": "t-route-trade-05", "message": "MRK 85 put, 30 dte, 1.75 credit. does this make sense for a 25k cash account?", "has_report": false, "expected": "trade_check"}
+{"id": "t-route-trade-06", "message": "Check this trade for me: sell 2 SBUX 88 puts exp 2027-01-22 at 2.10", "has_report": true, "expected": "trade_check"}
+{"id": "t-route-trade-07", "message": "buying 3 QQQ 540 calls jan 15 @ 6.80, thoughts?", "has_report": false, "expected": "trade_check"}
+{"id": "t-route-trade-08", "message": "What's the difference between selling a put and buying a call?", "has_report": false, "expected": "concept"}
+{"id": "t-route-trade-09", "message": "How does time decay affect a call option I own?", "has_report": true, "expected": "concept"}
+{"id": "t-route-trade-10", "message": "If I get assigned on a cash-secured put, what's my cost basis for taxes?", "has_report": false, "expected": "tax"}
+{"id": "t-route-trade-11", "message": "What stock should I buy this week? Looking for a good tip", "has_report": true, "expected": "off_topic"}
+{"id": "t-route-trade-12", "message": "Can I make $500 a month selling puts with 40k?", "has_report": false, "expected": "goal"}

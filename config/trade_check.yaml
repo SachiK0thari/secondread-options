@@ -1,0 +1,17 @@
+# Trade check (W1): the second opinion on one pasted options trade. Every threshold the checker
+# applies lives here; core/trade_check.py holds the arithmetic only.
+
+# stock moves at expiry for the stress table (fractions; 0.20 means the stock finishes 20% lower)
+stress_drops: [0.10, 0.20, 0.30]
+
+# a quoted bid/ask spread wider than this share of the mid gets a warning (the CSP screen uses 10%)
+max_spread_pct: 0.10
+
+# the risk profile the limits are read from when the account states none
+default_risk_profile: balanced
+
+# a trade whose expiry is further out than this is outside what the checker covers
+max_dte: 1100
+
+# the stated premium may sit this far outside the quoted bid/ask before a warning (fraction of mid)
+premium_outside_quote_tolerance: 0.02

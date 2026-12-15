@@ -242,7 +242,7 @@ def test_screen_seeded_with_a_goal_runs_goal_planning_between_risk_and_education
     rep: ScreeningReport = final["report"]
     assert rep.goal_plan is not None and rep.goal_plan.goal.target_monthly_income == 500
     visited = [k for u in updates for k in u if k in AGENT_ORDER]
-    chat_only = {"tax_agent"}  # Tax & Accounts never runs inside a screen
+    chat_only = {"tax_agent", "trade_check_agent"}  # never run inside a screen
     assert visited == [a for a in AGENT_ORDER if a not in chat_only]  # Goal Planning included
     assert "## Goal plan" in final["report_markdown"]
     assert final["explain_payload"]["goal_plan"]["status_text"] in (
