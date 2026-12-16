@@ -7,24 +7,25 @@
    "narrative_source": "mixed",
    "failed_attempts": [
     [
-     "check_citations: paragraph 3: education paragraph without a citation; paragraph 5: education paragraph without a citation; paragraph 7: education paragraph without a citation"
+     "check_numbers: 33 numbers checked, not grounded: paragraph 7: 'Two' is typed, not a slot, in \"\u2026Two positions were sized. CS\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)",
+     "check_citations: paragraph 5: S5 does not support 'The trend board is a secondary signal only: it re-orders the quality-gated stock' (10% of its words occur in the source, need 50%)"
     ],
     [
-     "check_numbers: 29 numbers checked, not grounded: paragraph 6: {{positions[1].bottleneck_flags[0]|list}}: the list filter joins a list of text items, not records or numbers (for names use a list of names such as quality_screen.passed_tickers; for a number name one item's field); paragraph 9: slot in an education paragraph (run figures belong in screen_result)",
-     "check_citations: paragraph 1: S1/S6 does not support 'Screening begins with how buying power is divided between the strategies and wha' (20% of its words occur in the source, need 50%); paragraph 3: S3/S5 does not support 'The good-to-own quality screen restricts the universe to underlyings that are co' (40% of its words occur in the source, need 50%); paragraph 5: S2/S4 does not support 'The trend board is a secondary signal only; it never adds a name to the quality-' (7% of its words occur in the source, need 50%); paragraph 9: education paragraph without a citation",
-     "check_education_only: paragraph 9: candidate id in education paragraph (LEAPS-KO-2029-01-19-47.5C); paragraph 9: run ticker KO in education paragraph; paragraph 9: run number $68,800 in education paragraph"
+     "check_citations: paragraph 5: S3 does not support 'The quality gate checks whether the underlying is a good-to-own stock: the passe' (17% of its words occur in the source, need 50%); paragraph 7: S3 does not support 'The trend and bottleneck boards are secondary signals only: they re-order qualit' (12% of its words occur in the source, need 50%)"
     ],
     [
-     "check_numbers: 32 numbers checked, not grounded: paragraph 8: 30 (slot risk.realistic_loss_drop_pct) is a percent, not the realistic loss (fields: *realistic_loss, *realistic_loss_per_contract)"
+     "check_numbers: 29 numbers checked, not grounded: paragraph 8: '-10%' is typed, not a slot, in \"\u2026of {{risk.checks[5].limit|percent}}. A -10% move with a +50% IV shoc\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter); paragraph 8: '+50%' is typed, not a slot, in \"\u2026[5].limit|percent}}. A -10% move with a +50% IV shock gives a P&L of\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter); paragraph 8: '-20%' is typed, not a slot, in \"\u2026P&L of {{risk.stress[0].pnl|money}}, a -20% move gives {{risk.stress\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter); paragraph 8: '-30%' is typed, not a slot, in \"\u2026ves {{risk.stress[1].pnl|money}}, and a -30% move gives {{risk.stress\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)",
+     "check_citations: paragraph 9: screen_result sentence names nothing from this run (no slot, candidate id, run ticker or figure), so it is a general claim and needs a citation: 'The sizer left behind some limitations.'"
     ]
    ],
    "narrative_patches": [
-    "paragraph 7: realistic loss added (1 option(s))",
     "paragraph 8 of the model's text dropped (failed compliance)",
-    "paragraph 9 of the deterministic text added (risk)"
+    "paragraph 9 of the model's text dropped (failed compliance)",
+    "paragraph 9 of the deterministic text added (risk)",
+    "paragraph 10 of the deterministic text added"
    ],
    "model_errors": [
-    "report: LLM narrative failed compliance after 3 attempt(s); 1 paragraph(s) dropped and 1 deterministic paragraph(s) added (passed=True)"
+    "report: LLM narrative failed compliance after 3 attempt(s); 2 paragraph(s) dropped and 2 deterministic paragraph(s) added (passed=True)"
    ]
   },
   {
@@ -33,21 +34,22 @@
    "narrative_source": "mixed",
    "failed_attempts": [
     [
-     "check_numbers: 37 numbers checked, not grounded: paragraph 8: 'Three' is typed, not a slot, in \"\u2026Three positions were sized. CS\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter); paragraph 10: 'two' is typed, not a slot, in \"\u2026The sizer left candidates behind: the two highest-ranked underlyin\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)",
-     "check_citations: paragraph 5: quotation not found in the cited source: 're-orders quality-gated stocks, never adds one'; paragraph 5: S3 does not support 'The trend and bottleneck boards are secondary signals only: the bottleneck board' (18% of its words occur in the source, need 50%); paragraph 10: screen_result sentence names nothing from this run (no slot, candidate id, run ticker or figure), so it is a general claim and needs a citation: 'Only part of the strategy budget was deployed, with the rest staying in cash.'"
+     "check_numbers: 35 numbers checked, not grounded: paragraph 2: 'Nine' is typed, not a slot, in \"\u2026d at {{regime.risk_free_rate_pct|pct}}. Nine underlyings passed the q\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)"
     ],
     [
-     "check_numbers: 37 numbers checked, not grounded: paragraph 2: {{allocation.tilt|list}}: the list filter joins a list of text items, not records or numbers (for names use a list of names such as quality_screen.passed_tickers; for a number name one item's field)"
+     "check_numbers: 38 numbers checked, not grounded: paragraph 9: {{risk.checks[margin_used].value|percent}}: risk.checks has no item 'margin_used'"
     ],
     [
-     "check_citations: paragraph 5: S4 does not support 'The bottleneck board is described by the payload as a secondary signal that re-o' (17% of its words occur in the source, need 50%)"
+     "check_numbers: 36 numbers checked, not grounded: paragraph 8: 'Three' is typed, not a slot, in \"\u2026Three positions were sized: CS\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter); paragraph 11: '$672,325' is typed, not a slot, in \"\u2026size (QQQ's smallest fitting account is $672,325), and every sized positi\u2026\" (name the payload field in double braces; counts too, e.g. passed_count or a list with the count filter)"
     ]
    ],
    "narrative_patches": [
-    "paragraph 5 of the model's text dropped (failed compliance)"
+    "paragraph 8: realistic loss added (1 option(s))",
+    "paragraph 8 of the model's text dropped (failed compliance)",
+    "paragraph 11 of the model's text dropped (failed compliance)"
    ],
    "model_errors": [
-    "report: LLM narrative failed compliance after 3 attempt(s); 1 paragraph(s) dropped and 0 deterministic paragraph(s) added (passed=True)"
+    "report: LLM narrative failed compliance after 3 attempt(s); 2 paragraph(s) dropped and 0 deterministic paragraph(s) added (passed=True)"
    ]
   }
  ],
