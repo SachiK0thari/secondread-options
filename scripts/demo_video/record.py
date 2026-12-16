@@ -675,7 +675,9 @@ def warm_up(browser: Any, port: int, scenes: list[dict[str, Any]]) -> None:
     ctx = browser.new_context(viewport={"width": VIEW_W, "height": VIEW_H})
     page = ctx.new_page()
     page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
-    page.get_by_role("tab", name="Scout").wait_for(timeout=180_000)
+    scout = page.get_by_role("tab", name="Scout")
+    scout.wait_for(timeout=180_000)
+    scout.click()  # "Check a trade" is the first tab (R1); the chat input lives on Scout
     box = page.locator('textarea[data-testid="stChatInputTextArea"]').filter(visible=True).first
     box.fill(text)
     box.press("Enter")
@@ -710,6 +712,21 @@ def test_count() -> str:
     return f"{int(m.group(1)):,}"
 
 
+def trade_figures() -> dict[str, str]:
+    """The proof slide's figures, from the committed trade eval (``make trade-eval``)."""
+    r = json.loads((ROOT / "evals" / "reports" / "trade_eval.json").read_text())
+    real = r["real"]
+    ds = real["by_model"]["deepseek/deepseek-v4.1-flash"]
+    op = real["by_model"]["anthropic/claude-opus-5.5"]
+    return {
+        "{{TRADES}}": str(r["trades"]),
+        "{{DS_WRONG}}": f"{ds['replies_wrong']} / {ds['replies']}",
+        "{{OPUS_WRONG}}": f"{op['replies_wrong']} of {op['replies']}",
+        "{{CAUGHT}}": f"{real['wrong_caught']} / {real['wrong']}",
+        "{{RIGHT_FLAGGED}}": f"{real['right_flagged']} / {real['right']:,}",
+    }
+
+
 def load_slides(presenter: str, repo: str) -> dict[str, str]:
     data = subprocess.run(
         [str(APP_PY), str(HERE / "compliance_demo.py")],
@@ -729,6 +746,8 @@ def load_slides(presenter: str, repo: str) -> dict[str, str]:
         html = path.read_text().replace("{{BASE_CSS}}", base)
         html = html.replace("{{PRESENTER}}", presenter).replace("{{REPO}}", repo)
         html = html.replace("{{TESTS}}", test_count())
+        for key, value in trade_figures().items():
+            html = html.replace(key, value)
         html = html.replace("{{DATA_JSON}}", json.dumps(result))
         slides[path.stem] = html
     return slides

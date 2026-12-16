@@ -7,13 +7,13 @@
 </style></head>
 <body>
   <div class="kicker">Measured, not promised</div>
-  <h2>Every claim below is a row in the eval report</h2>
-  <div class="row reveal" id="r1"><div class="big">5 / 6</div>
-    <div class="what">live-model runs whose draft failed verification, none of it released<small>DeepSeek V4.1 Flash on synthetic data · failed checks, all attempts: 7 citations, 5 wrong numbers, 2 other · the failing text was replaced by checked text</small></div></div>
-  <div class="row reveal" id="r2"><div class="big">14 / 14</div>
-    <div class="what">planted wrong figures caught by compliance<small>slot mode, the report explainer · none of the 5 correct figures rejected</small></div></div>
-  <div class="row reveal" id="r3"><div class="big">18 / 20</div>
-    <div class="what">caught when the model writes free text<small>the two misses are listed in the eval report · none of the 6 correct figures rejected</small></div></div>
-  <div class="foot reveal" id="r4"><span>over 1,500 automated tests</span><span>evals/reports/latest.md</span></div>
+  <h2>Every figure below is in the trade eval report</h2>
+  <div class="row reveal" id="r1"><div class="big">{{DS_WRONG}}</div>
+    <div class="what">replies from an unguarded model with at least one wrong figure<small>DeepSeek V4.1 Flash, the same {{TRADES}} synthetic trades as plain text, no tools, no checks · Claude Opus 5.5: {{OPUS_WRONG}}</small></div></div>
+  <div class="row reveal" id="r2"><div class="big">{{CAUGHT}}</div>
+    <div class="what">of those wrong figures flagged by SecondRead's checker<small>the app's own number grounding, run on the models' replies</small></div></div>
+  <div class="row reveal" id="r3"><div class="big">{{RIGHT_FLAGGED}}</div>
+    <div class="what">right figures flagged: no false rejects<small>a check that cries wolf gets ignored</small></div></div>
+  <div class="foot reveal" id="r4"><span>{{TESTS}} automated tests</span><span>evals/reports/trade_eval.md</span></div>
 <script>window.step = n => { for (let i = 1; i <= n; i++) { const e = document.getElementById('r' + i); if (e) e.classList.add('on'); } };</script>
 </body></html>
