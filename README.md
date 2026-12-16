@@ -1,8 +1,6 @@
 # SecondRead-Options
 
-[![CI](https://github.com/SachiK0thari/secondread-options/actions/workflows/ci.yml/badge.svg)](https://github.com/SachiK0thari/secondread-options/actions/workflows/ci.yml)
-<!-- n:badge.coverage -->[![coverage](https://img.shields.io/badge/coverage-96.1%25_on_core%2C_rag%2C_agent%2C_bottleneck-brightgreen)](evals/reports/latest.md)<!-- /n -->
-[![licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![CI](https://github.com/SachiK0thari/secondread-options/actions/workflows/ci.yml/badge.svg)](https://github.com/SachiK0thari/secondread-options/actions/workflows/ci.yml) <!-- n:badge.coverage -->[![coverage](https://img.shields.io/badge/coverage-96.1%25_on_core%2C_rag%2C_agent%2C_bottleneck-brightgreen)](evals/reports/latest.md)<!-- /n --> [![licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 **A second opinion on the options trade you're about to place.** Paste a trade in plain English (*sell 1 NKE 60 put, ~30 days, $1.20*) and get its maximum loss, breakeven, collateral and losses if the stock falls 10, 20 or 30%, measured against your account's risk limits. Every figure is computed in tested Python and checked before you see it. The reply states the figures and gives no verdict.
 
