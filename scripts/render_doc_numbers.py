@@ -3,7 +3,7 @@
 Usage: .venv/bin/python scripts/render_doc_numbers.py [--check]
 
 A measured number is typed in one place only: ``evals/reports/latest.json`` (with
-``latest.meta.json``) and ``evals/reports/bench.json``. Counts that come from the tree (documents
+``latest.meta.json``), ``evals/reports/bench.json`` and ``evals/reports/trade_eval.json``. Counts that come from the tree (documents
 per collection, chunks, prompt files, config files, dataset sizes) are computed here. The docs
 carry two kinds of marker, invisible when rendered:
 
@@ -22,7 +22,7 @@ import json
 import re
 import sys
 from collections.abc import Callable
-from functools import cache
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +53,35 @@ def metrics() -> list[dict[str, Any]]:
 def meta() -> dict[str, Any]:
     path = REPORTS / "latest.meta.json"
     return dict(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else {}
+
+
+@cache
+def trade() -> dict[str, Any]:
+    """The R3 trade-check eval (``make trade-eval``), the README's headline numbers."""
+    path = REPORTS / "trade_eval.json"
+    return dict(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else {}
+
+
+TRADE_MODELS = {
+    "deepseek": "deepseek/deepseek-v4.1-flash",
+    "opus": "anthropic/claude-opus-5.5",
+}
+
+
+def _trade_model(key: str) -> str:
+    m = trade()["real"]["by_model"][TRADE_MODELS[key]]
+    return f"{m['replies_wrong']} of {m['replies']}"
+
+
+def _trade_injected() -> str:
+    pairs = trade()["injected"]["by_mistake"].values()
+    caught, total = sum(p[0] for p in pairs), sum(p[1] for p in pairs)
+    return f"{_thousands(caught)}/{_thousands(total)} = {round(100 * caught / total)}%"
+
+
+def _trade_parse(key: str) -> str:
+    p = trade()[key]
+    return f"{p['exact']}/{p['messages']}"
 
 
 @cache
@@ -215,6 +244,22 @@ def _values() -> dict[str, Callable[[], str]]:
     ):
         split, name = rel.split("/")
         v[f"n.{split}.{name.split('.')[0]}"] = lambda r=rel: str(_rows(r))
+    if trade():
+        real = trade()["real"]
+        v["trade.trades"] = lambda: str(trade()["trades"])
+        v["trade.real.caught"] = lambda: f"{real['wrong_caught']} of those {real['wrong']}"
+        v["trade.real.caught.frac"] = lambda: f"{real['wrong_caught']}/{real['wrong']}"
+        v["trade.real.right_flagged"] = lambda: (
+            f"{real['right_flagged']} of the {_thousands(real['right'])}"
+        )
+        v["trade.real.right_flagged.frac"] = lambda: (
+            f"{real['right_flagged']}/{_thousands(real['right'])}"
+        )
+        v["trade.injected"] = _trade_injected
+        v["trade.parse.llm"] = lambda: _trade_parse("llm_parse")
+        v["trade.parse.rule"] = lambda: _trade_parse("rule_parse")
+        for key in TRADE_MODELS:
+            v[f"trade.model.{key}"] = partial(_trade_model, key)
     b = bench()
     if b:
         v["bench.date"] = lambda: str(b.get("generated", "?"))[:10]
