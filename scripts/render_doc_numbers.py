@@ -3,7 +3,8 @@
 Usage: .venv/bin/python scripts/render_doc_numbers.py [--check]
 
 A measured number is typed in one place only: ``evals/reports/latest.json`` (with
-``latest.meta.json``), ``evals/reports/bench.json`` and ``evals/reports/trade_eval.json``. Counts that come from the tree (documents
+``latest.meta.json``), ``evals/reports/bench.json``, ``evals/reports/trade_eval.json`` and
+``evals/reports/human_labels.json``. Counts that come from the tree (documents
 per collection, chunks, prompt files, config files, dataset sizes) are computed here. The docs
 carry two kinds of marker, invisible when rendered:
 
@@ -27,6 +28,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # evals.human_labels when run as a script
+
+from evals.human_labels import held_out_note  # noqa: E402
+
 REPORTS = ROOT / "evals" / "reports"
 DATASETS = ROOT / "evals" / "datasets"
 FILES = (
@@ -244,6 +249,7 @@ def _values() -> dict[str, Callable[[], str]]:
     ):
         split, name = rel.split("/")
         v[f"n.{split}.{name.split('.')[0]}"] = lambda r=rel: str(_rows(r))
+    v["held_out.note"] = lambda: held_out_note("evals/reports/human_labels.md")
     if trade():
         real = trade()["real"]
         v["trade.trades"] = lambda: str(trade()["trades"])
@@ -274,7 +280,7 @@ def eval_table() -> str:
     lines = [
         f"Measured by `make eval` on {VALUES['report.date']()} (LLM: {VALUES['report.llm']()}). "
         "**Held-out** is `evals/datasets/test/`, written by isolated subagents that never saw the rules or "
-        "prompts; not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it "
+        f"prompts; {held_out_note('evals/reports/human_labels.md')}. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it "
         "overstates accuracy on new text. A held-out miss is **BELOW TARGET** (reported, never "
         "tuned against); a dev miss is **FAIL**. **ACCEPTED** is a known miss accepted and "
         "documented by decision (reason and date in the row's detail); it holds only within stated "

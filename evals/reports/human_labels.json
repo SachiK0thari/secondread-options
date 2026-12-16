@@ -1,0 +1,8 @@
+{
+  "dataset": "evals/datasets/test/advice_blind.jsonl",
+  "sheet": "evals/datasets/test/human_labels/advice_blind_sample.csv",
+  "set_size": 55,
+  "total": 30,
+  "agree": 30,
+  "disagreements": []
+}

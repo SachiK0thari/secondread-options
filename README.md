@@ -48,7 +48,7 @@ make bottlenecks      # the bottleneck board and thesis monitor alone, on the fi
 make demo-core        # screeners + sizing + risk for every risk profile × account type
 make ui               # six-tab Streamlit app on :8501: Check a trade, chat and setup on Scout, Candidates, Portfolio & Goals, Learn, Under the hood
 make api              # FastAPI on :8000  (POST /v1/recommend → GET /v1/runs/{id}/stream → /report; POST /v1/chat)
-make mcp              # MCP server over stdio: the ten tools + knowledge:// resources for Claude Desktop
+make mcp              # MCP server over stdio: the eleven tools + knowledge:// resources for Claude Desktop
 make demo-video       # records the narrated demo (full ~7 min + recruiter ~1.5 min) into build/demo_video/: Playwright drives the app offline, ElevenLabs voices scripts/demo_video/scenes.yaml
 make test lint eval   # offline tests, ruff + mypy --strict, evaluation suite → evals/reports/latest.md
 make test-cov         # the tests with coverage; fails below 85% on core/, rag/, agent/, bottleneck/
@@ -213,7 +213,7 @@ Two of the documented examples: *"CSP-COST-2026-12-18-850P met the criteria; its
 ## Evaluation results
 
 <!-- numbers:start eval-table -->
-Measured by `make eval` on 2026-12-15 (LLM: openrouter (deepseek/deepseek-v4.1-flash / deepseek/deepseek-v4.1-flash)). **Held-out** is `evals/datasets/test/`, written by isolated subagents that never saw the rules or prompts; not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it overstates accuracy on new text. A held-out miss is **BELOW TARGET** (reported, never tuned against); a dev miss is **FAIL**. **ACCEPTED** is a known miss accepted and documented by decision (reason and date in the row's detail); it holds only within stated bounds and does not fail the build. Rows marked NOT RUN need a key and are not estimated; rows labelled *template writer* measured the deterministic writer, not a model. Details per row: [`evals/reports/latest.md`](evals/reports/latest.md).
+Measured by `make eval` on 2026-12-15 (LLM: openrouter (deepseek/deepseek-v4.1-flash / deepseek/deepseek-v4.1-flash)). **Held-out** is `evals/datasets/test/`, written by isolated subagents that never saw the rules or prompts; a blind human relabelling of 30 of the 55 items in the advice set agreed with 30/30 of their labels ([`human_labels.md`](evals/reports/human_labels.md)); the other held-out sets are not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it overstates accuracy on new text. A held-out miss is **BELOW TARGET** (reported, never tuned against); a dev miss is **FAIL**. **ACCEPTED** is a known miss accepted and documented by decision (reason and date in the row's detail); it holds only within stated bounds and does not fail the build. Rows marked NOT RUN need a key and are not estimated; rows labelled *template writer* measured the deterministic writer, not a model. Details per row: [`evals/reports/latest.md`](evals/reports/latest.md).
 
 | Section | Eval | Held-out | Dev | Target | Status |
 |---|---|---|---|---|---|
@@ -462,7 +462,7 @@ Restart Claude Desktop, then ask it, for example, *"Use options-scout to screen 
 
 ![Claude Desktop calling screen_options](docs/screenshots/claude-desktop-screen-options.png)
 
-`tests/agent/test_mcp.py` drives the server through the SDK's in-process client (the ten tools, `price_option` against the pricing goldens, `explain_term` carrying a passing `ComplianceReport`, a fixture `screen_options` run, the four specialist tools alone and on that screen's thread, the three resource collections) and once more over real stdio as a subprocess.
+`tests/agent/test_mcp.py` drives the server through the SDK's in-process client (the eleven tools, `price_option` against the pricing goldens, `explain_term` carrying a passing `ComplianceReport`, a fixture `screen_options` run, the four specialist tools alone and on that screen's thread, the three resource collections) and once more over real stdio as a subprocess.
 
 ## Deploy
 
@@ -502,6 +502,31 @@ The brief's stretch items and what each would need here, in rough order of value
 - **Semantic embeddings by default** once the `fastembed` download is acceptable in CI, with the refusal eval re-run (the hash embedder's <!-- n:refusal -->12/15<!-- /n --> is the known gap).
 - **Voice and mobile** (the brief's future directions): the API already serves the graph over server-sent events, so either is a client, not an agent change; a voice interface would also need the disclaimer and the Compliance badge spoken, not shown.
 - **Brokerage integration** is deliberately out of scope: this is an educational screener, and the Compliance agent's rules assume no order is ever placed.
+
+## Data licensing
+
+No market data in this repository was recorded from a vendor.
+
+- **Prices and option chains are synthetic.** [`scripts/make_synthetic_market.py`](scripts/make_synthetic_market.py) builds them from a fixed seed: a 90-day price path per ticker, then chains priced with the app's own Black-Scholes-Merton code. The ten tickers' price levels, volatilities, skew and term slope are round, hand-set numbers, never calibrated to real chains. Every screen that shows a price says *Simulated data, not real quotes*.
+- **Why synthetic:** MarketData.app's terms allow personal use only and forbid redistribution, so recorded quotes can't be published in a public repo, a screenshot or a video. The same goes for anything derived from them, such as model replies written about real quotes or eval reports computed on them.
+- **The evals use the same data.** The 210 trades in the trade-check eval have hand-set prices, with premiums from Black-Scholes at hand-set volatilities. The figures in this README describe how the method behaves, not any real market.
+- **Live data is local only and needs your own key.** Paste a MarketData.app token or a Tradier key into the Scout tab for one run (it's never stored), or set it in your own `.env`. Live quotes are never used in a hosted demo, the video, the screenshots or any committed file.
+- **Other sources:**
+  - The social, news and bottleneck corpora under `tests/fixtures/` are generated.
+  - The `filings` collection quotes 10-K risk factors from SEC EDGAR, which are public.
+  - The written knowledge documents are original and cite OCC, FINRA, Cboe, SEC and IRS pages by URL.
+  - How each live source is read, stored and deleted is in [PRIVACY.md](PRIVACY.md).
+
+## What I cut and why
+
+- **A prediction-market odds board** (Kalshi and Polymarket event odds beside each candidate). It was display-only and changed no figure, and its test fixtures held real third-party data whose redistribution terms I couldn't confirm, so it was removed rather than shipped with data I might not be allowed to publish.
+- **The consumer-trend board is hidden by default.** The app went from nine tabs to six so the trade check comes first. The trend engine still runs and keeps its 10% ranking weight; set `ui.show_consumer_trends: true` in [`config/settings.yaml`](config/settings.yaml) to show the board on the Candidates tab.
+- **The trade check covers three trades.** It handles a cash-secured put sold, a covered call sold against shares held, and a call bought. A bought put or a call sold without the shares is turned away by name rather than half-answered, because the math, the gold set and Compliance check 12 were built and tested for those three. Spreads and multi-leg trades aren't checked.
+- **No verdict.** The trade check states the figures and the limits they breach, and never says buy, sell or don't. That's deliberate: this is an education tool, and its controls are modelled on FINRA's published expectations for educational content.
+- **Claude Opus 5.5 answered 80 of the 210 baseline trades**, not all of them. It costs several times more per token than DeepSeek V4.1 Flash, and it made no errors on the 80.
+- **Model replies recorded on the old data were deleted,** because they were written about real quotes. Offline, the report narrative now comes from the deterministic writer rather than replayed model text. Live mode calls the model as before.
+- **The code still uses the old name.** Only the README and the app title were renamed to SecondRead. The Python package (`options_scout`), the `OPTIONS_SCOUT_` environment variables and the MCP server name (`options-scout`) keep the old name, because renaming them late in the week would have touched every import and every Claude Desktop config for no change in behaviour.
+- **No hosted demo.** A public deployment would have to run on synthetic data anyway, and `make install && make ui` gives the same app locally in a few minutes.
 
 ## Known limitations
 

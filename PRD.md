@@ -40,7 +40,7 @@
 10. **Commit style:** small commits, conventional messages (`feat:`, `fix:`, `test:`, `docs:`).
 11. **Never** add trade execution, brokerage logins, or language like "you should buy". Use "candidate", "screened", "meets criteria".
 12. **Honest README.** Never claim returns or accuracy the evals didn't measure.
-13. **Held-out sets stay unread (W34).** Every labelled eval set has a `dev` split (`evals/datasets/dev/`, the one rules and prompts are built against) and a `test` split (`evals/datasets/test/`, written by isolated subagents that had not read the rules or prompts; not yet validated against human labels). Test files are never opened while editing a rule or a prompt, a test-split miss is never used to tune one, and the eval prints test-split misses by id only. Quote the test column. No prompt example may be an eval row from either split (`tests/unit/test_prompt_examples.py`).
+13. **Held-out sets stay unread (W34).** Every labelled eval set has a `dev` split (`evals/datasets/dev/`, the one rules and prompts are built against) and a `test` split (`evals/datasets/test/`, written by isolated subagents that had not read the rules or prompts; <!-- n:held_out.note -->a blind human relabelling of 30 of the 55 items in the advice set agreed with 30/30 of their labels ([`human_labels.md`](evals/reports/human_labels.md)); the other held-out sets are not yet validated against human labels<!-- /n -->). Test files are never opened while editing a rule or a prompt, a test-split miss is never used to tune one, and the eval prints test-split misses by id only. Quote the test column. No prompt example may be an eval row from either split (`tests/unit/test_prompt_examples.py`).
 
 ---
 

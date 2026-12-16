@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))  # evals.parallel when run as a script
 os.environ.setdefault("OPTIONS_SCOUT_LOG_LEVEL", "WARNING")  # the graph runs below are chatty
 
+from evals.human_labels import held_out_note  # noqa: E402
 from evals.parallel import (  # noqa: E402
     DEFAULT_WORKERS,
     BudgetExceededError,
@@ -2288,7 +2289,7 @@ def write_report(res: Results, cfg: Any, llm_label: str) -> Path:
         "LLM key (or the optional `fastembed` extra) and are reported as such rather than estimated.",
         "",
         "**Held-out** is `evals/datasets/test/`: written by isolated subagents that never saw the rules or prompts "
-        "and never opened while a rule or prompt is edited; not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets "
+        f"and never opened while a rule or prompt is edited; {held_out_note('human_labels.md')}. **Dev** is `evals/datasets/dev/`, the sets "
         "the rules and prompts were built against, so it overstates accuracy on new text. Status grades "
         "both: a dev figure below target is **FAIL** (a regression); a held-out figure below target is "
         "**BELOW TARGET** (reported, never tuned against, and it does not fail the build). **ACCEPTED** "
