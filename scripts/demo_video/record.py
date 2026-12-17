@@ -1,6 +1,6 @@
 """Record the SecondRead-Options demo video end to end: narration, screen capture, captions, mix.
 
-    make demo-video                      # full cut (~7 min) and short cut (~1.5 min)
+    make demo-video                      # full cut (~8 min) and short cut (~1 min)
     .venv-video/bin/python scripts/demo_video/record.py --cut short --no-tts   # silent dry run
 
 What it does:

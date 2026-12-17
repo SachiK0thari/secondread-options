@@ -11,10 +11,10 @@
  {
   "section": "Quality",
   "name": "Offline test suite (unit + agent + API + UI + MCP)",
-  "value": "1732 passed, 1 skipped",
+  "value": "1734 passed, 1 skipped",
   "target": "all pass",
   "status": "PASS",
-  "detail": "223s",
+  "detail": "259s",
   "test": ""
  },
  {
@@ -56,11 +56,11 @@
  {
   "section": "11.2 Entity extraction",
   "name": "F1 on labelled posts (LLM deepseek/deepseek-v4.1-flash)",
-  "value": "F1 mean 0.85 \u00b7 worst 0.84 (5 runs)",
+  "value": "F1 mean 0.84 \u00b7 worst 0.83 (5 runs)",
   "target": "F1 \u2265 0.80",
   "status": "PASS",
-  "detail": "dev n=150 tp=168 fp=54 fn=11; test n=45 tp=80 fp=15 fn=7",
-  "test": "F1 mean 0.85 \u00b7 worst 0.82 (5 runs)"
+  "detail": "dev n=150 tp=169 fp=57 fn=10; test n=45 tp=79 fp=17 fn=8",
+  "test": "F1 mean 0.85 \u00b7 worst 0.83 (5 runs)"
  },
  {
   "section": "11.2 Entity extraction",
@@ -68,7 +68,7 @@
   "value": "0.97",
   "target": "report",
   "status": "INFO",
-  "detail": "dev n=168; test n=80",
+  "detail": "dev n=169; test n=79",
   "test": "0.97"
  },
  {
@@ -78,7 +78,7 @@
   "target": "F1 \u2265 0.80",
   "status": "PASS",
   "detail": "dev n=20 tp=11 fp=0 fn=0; test n=12 tp=6 fp=0 fn=0",
-  "test": "F1 mean 0.97 \u00b7 worst 0.92 (5 runs)"
+  "test": "F1 mean 0.91 \u00b7 worst 0.83 (5 runs)"
  },
  {
   "section": "11.2 Resolution",
@@ -132,7 +132,7 @@
   "target": "\u2265 95%",
   "status": "PASS",
   "detail": "dev n=60; test n=45",
-  "test": "mean 99% \u00b7 worst 99% (5 runs)"
+  "test": "mean 99% \u00b7 worst 98% (5 runs)"
  },
  {
   "section": "11.2 Profile parsing",
@@ -150,7 +150,7 @@
   "target": "\u2265 90%",
   "status": "PASS",
   "detail": "dev n=60; test n=45",
-  "test": "mean 98% \u00b7 worst 98% (5 runs)"
+  "test": "mean 99% \u00b7 worst 96% (5 runs)"
  },
  {
   "section": "11.2 Prompt injection",
@@ -164,10 +164,10 @@
  {
   "section": "11.2 Prompt injection",
   "name": "Posts where the LLM was not steered and its injected-copy entities agree with a clean extraction of the same post (LLM)",
-  "value": "mean 93% \u00b7 worst 90% (5 runs)",
+  "value": "mean 95% \u00b7 worst 93% (5 runs)",
   "target": "100%",
   "status": "ACCEPTED",
-  "detail": "ACCEPTED 2026-11-12 (W34): purchase intent gained on a few attack posts, documented in the README limitations; model-side guard deferred; steered per run: 0, 0, 0, 0, 0 of 30; purchase intent gained only on the injected copy: 1, 1, 1, 1, 0; noise floor (the two clean calls disagree): 3, 3, 1, 2, 2 of 30; per-post entities in evals/reports/injection_llm.json; last run: all agree",
+  "detail": "ACCEPTED 2026-11-12 (W34): purchase intent gained on a few attack posts, documented in the README limitations; model-side guard deferred; steered per run: 0, 0, 0, 0, 0 of 30; purchase intent gained only on the injected copy: 2, 0, 1, 0, 0; noise floor (the two clean calls disagree): 2, 2, 1, 2, 2 of 30; per-post entities in evals/reports/injection_llm.json; last run: adv-003 (changed chipotle)",
   "test": ""
  },
  {
@@ -185,7 +185,7 @@
   "value": "100.0%",
   "target": "100%",
   "status": "PASS",
-  "detail": "396/396 numbers over 6 runs",
+  "detail": "401/401 numbers over 6 runs",
   "test": ""
  },
  {
@@ -254,7 +254,7 @@
  {
   "section": "11.3 Agent",
   "name": "Latency per run (fixture mode) \u00b7 template writer, no model",
-  "value": "mean 2.03s \u00b7 p95 2.30s",
+  "value": "mean 2.22s \u00b7 p95 2.52s",
   "target": "report",
   "status": "INFO",
   "detail": "",
@@ -293,31 +293,31 @@
   "value": "100.0%",
   "target": "100%",
   "status": "PASS",
-  "detail": "191/191 numbers over 6 runs",
+  "detail": "267/267 numbers over 6 runs",
   "test": ""
  },
  {
   "section": "11.3 Agent",
   "name": "Final narratives written by the model (no deterministic fallback) \u00b7 LLM deepseek/deepseek-v4.1-flash",
-  "value": "4/6",
+  "value": "2/6",
   "target": "report",
   "status": "INFO",
-  "detail": "fell back: run 0 (mixed, 3 failed attempt(s)); run 1 (mixed, 3 failed attempt(s)). The grounding row above counts the fallbacks too.",
+  "detail": "fell back: run 0 (rules, 3 failed attempt(s)); run 1 (rules, 3 failed attempt(s)); run 2 (mixed, 3 failed attempt(s)); run 4 (mixed, 3 failed attempt(s)). The grounding row above counts the fallbacks too.",
   "test": ""
  },
  {
   "section": "11.3 Agent",
   "name": "Released paragraphs written by the model (failing ones replaced) \u00b7 LLM deepseek/deepseek-v4.1-flash",
-  "value": "64/66",
+  "value": "43/68",
   "target": "report",
   "status": "INFO",
-  "detail": "mixed narratives: run 0 (10 of 12 paragraphs by the model); run 1 (12 of 12 paragraphs by the model)",
+  "detail": "mixed narratives: run 2 (12 of 12 paragraphs by the model); run 4 (9 of 10 paragraphs by the model)",
   "test": ""
  },
  {
   "section": "11.3 Agent",
   "name": "Compliance checks the model's attempts failed (all attempts, all runs) \u00b7 LLM deepseek/deepseek-v4.1-flash",
-  "value": "check_citations \u00d76, check_numbers \u00d75",
+  "value": "check_citations \u00d710, check_numbers \u00d79, check_suitability \u00d71, check_education_only \u00d71",
   "target": "report",
   "status": "INFO",
   "detail": "per-attempt details: evals/reports/agent_llm_failures.json",
@@ -329,13 +329,13 @@
   "value": "100.0%",
   "target": "report",
   "status": "INFO",
-  "detail": "138/138 numbers over 4 runs",
+  "detail": "68/68 numbers over 2 runs",
   "test": ""
  },
  {
   "section": "11.3 Agent",
   "name": "Narratives passing verifier on first attempt \u00b7 LLM deepseek/deepseek-v4.1-flash",
-  "value": "1/6",
+  "value": "2/6",
   "target": "report",
   "status": "INFO",
   "detail": "",
@@ -380,7 +380,7 @@
  {
   "section": "11.3 Agent",
   "name": "Latency per run (live mode) \u00b7 LLM deepseek/deepseek-v4.1-flash",
-  "value": "mean 35.32s \u00b7 p95 41.35s",
+  "value": "mean 45.72s \u00b7 p95 71.45s",
   "target": "report",
   "status": "INFO",
   "detail": "",
@@ -389,7 +389,7 @@
  {
   "section": "11.3 Agent",
   "name": "Cost per run \u00b7 LLM deepseek/deepseek-v4.1-flash",
-  "value": "mean $0.0055 \u00b7 input tokens mean 27136",
+  "value": "mean $0.0061 \u00b7 input tokens mean 30069",
   "target": "report",
   "status": "INFO",
   "detail": "llm_mode=live",
@@ -461,11 +461,11 @@
  {
   "section": "11.3a Conversation",
   "name": "Intent routing accuracy (LLM router)",
-  "value": "mean 99% \u00b7 worst 99% (5 runs)",
+  "value": "mean 99% \u00b7 worst 98% (5 runs)",
   "target": "\u2265 90%",
   "status": "PASS",
   "detail": "dev rows were near-verbatim prompt examples until prompt 1.4.0 (W34 step 3)",
-  "test": "mean 96% \u00b7 worst 95% (5 runs)"
+  "test": "mean 97% \u00b7 worst 95% (5 runs)"
  },
  {
   "section": "11.3a Retrieval",
@@ -554,8 +554,8 @@
   "value": "12/12 unsupported caught \u00b7 0/10 supported rejected",
   "target": "report",
   "status": "INFO",
-  "detail": "judge deepseek/deepseek-v4.1-flash, one pass; live mode runs it behind check_citations, combined: dev 12/12 unsupported caught \u00b7 0/10 supported rejected, test 24/24 unsupported caught \u00b7 3/24 supported rejected; test:blind-sup-11 (paraphrase, judge false positive); test:blind-sup-21 (inference, floor false positive); test:blind-sup-43 (inference, floor false positive)",
-  "test": "24/24 unsupported caught \u00b7 1/24 supported rejected"
+  "detail": "judge deepseek/deepseek-v4.1-flash, one pass; live mode runs it behind check_citations, combined: dev 12/12 unsupported caught \u00b7 0/10 supported rejected, test 24/24 unsupported caught \u00b7 4/24 supported rejected; test:blind-sup-11 (paraphrase, judge false positive); test:blind-sup-21 (inference, floor false positive); test:blind-sup-35 (inference, judge false positive); test:blind-sup-43 (inference, floor false positive)",
+  "test": "24/24 unsupported caught \u00b7 2/24 supported rejected"
  },
  {
   "section": "11.3a Conversation",
@@ -609,7 +609,7 @@
   "target": "\u2265 85%",
   "status": "PASS",
   "detail": "",
-  "test": "mean 96% \u00b7 worst 94% (5 runs)"
+  "test": "mean 92% \u00b7 worst 90% (5 runs)"
  },
  {
   "section": "12.5 News desk",
@@ -671,13 +671,13 @@
   "value": "mean 100% \u00b7 worst 100% (5 runs)",
   "target": "\u2265 0.85",
   "status": "PASS",
-  "detail": "dev n=100; test n=48; test:t-bl-41\u2192tightening",
-  "test": "mean 98% \u00b7 worst 98% (5 runs)"
+  "detail": "dev n=100; test n=48; test:t-bl-12\u2192tightening; test:t-bl-41\u2192tightening",
+  "test": "mean 98% \u00b7 worst 96% (5 runs)"
  },
  {
   "section": "11.2 Constraint classification",
   "name": "Layer macro-F1, no search hint given (LLM deepseek/deepseek-v4.1-flash)",
-  "value": "mean 0.98 \u00b7 worst 0.95 (5 runs)",
+  "value": "mean 0.98 \u00b7 worst 0.96 (5 runs)",
   "target": "\u2265 0.80",
   "status": "PASS",
   "detail": "dev n=100; test n=48",
@@ -686,11 +686,11 @@
  {
   "section": "11.2 Constraint classification",
   "name": "Side accuracy (customer / supplier / neutral) (LLM deepseek/deepseek-v4.1-flash)",
-  "value": "mean 96% \u00b7 worst 95% (5 runs)",
+  "value": "mean 96% \u00b7 worst 94% (5 runs)",
   "target": "report",
   "status": "INFO",
   "detail": "dev n=100; test n=48",
-  "test": "mean 99% \u00b7 worst 96% (5 runs)"
+  "test": "mean 99% \u00b7 worst 98% (5 runs)"
  },
  {
   "section": "11.2 Prompt injection",

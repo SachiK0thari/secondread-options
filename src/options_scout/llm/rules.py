@@ -629,7 +629,7 @@ def rule_explain(user_prompt: str) -> Narrative:
         names = ", ".join(
             f"{{{{quality_screen.passed[{k}].ticker}}}} (quality "
             f"{{{{quality_screen.passed[{k}].quality_score}}}})"
-            for k in (_item_key(kept, i) for i in range(min(8, len(kept))))
+            for k in (_item_key(kept, i) for i in range(len(kept)))  # every one counted
         )
         dropped = qs.get("excluded", [])
         drop_parts = []

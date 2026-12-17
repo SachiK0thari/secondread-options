@@ -322,6 +322,19 @@ def test_report_markdown_identical_to_golden(demo_run: Any) -> None:
     ]
 
 
+def test_quality_screen_names_every_ticker_it_counts(demo_run: Any) -> None:
+    """The demo report said "9 underlying(s) passed" and named 8: the list stopped at eight. Every
+    ticker that passed the gate is now named (a run fetches at most `universe.max_tickers`)."""
+    _updates, final = demo_run
+    line = next(
+        p for p in final["report_markdown"].split("\n\n") if p.startswith("**Quality screen.**")
+    )
+    passed = [q.ticker for q in final["quality"].values() if q.passed]
+    assert f"{len(passed)} underlying(s) passed" in line
+    for ticker in passed:
+        assert f"{ticker} (quality" in line
+
+
 def test_fixture_tickers_rank_as_before(demo_run: Any) -> None:
     """The bottleneck board is secondary: on the demo run it changes no candidate order. CSCO is
     the one demo ticker that is a curated supplier, and on the synthetic fixtures its layer

@@ -213,29 +213,29 @@ Two of the documented examples: *"CSP-COST-2026-12-18-850P met the criteria; its
 ## Evaluation results
 
 <!-- numbers:start eval-table -->
-Measured by `make eval` on 2026-12-16 (LLM: openrouter (deepseek/deepseek-v4.1-flash / deepseek/deepseek-v4.1-flash)). **Held-out** is `evals/datasets/test/`, written by isolated subagents that never saw the rules or prompts; a blind human relabelling of 30 of the 55 items in the advice set agreed with 30/30 of their labels ([`human_labels.md`](evals/reports/human_labels.md)); the other held-out sets are not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it overstates accuracy on new text. A held-out miss is **BELOW TARGET** (reported, never tuned against); a dev miss is **FAIL**. **ACCEPTED** is a known miss accepted and documented by decision (reason and date in the row's detail); it holds only within stated bounds and does not fail the build. Rows marked NOT RUN need a key and are not estimated; rows labelled *template writer* measured the deterministic writer, not a model. Details per row: [`evals/reports/latest.md`](evals/reports/latest.md).
+Measured by `make eval` on 2026-12-17 (LLM: openrouter (deepseek/deepseek-v4.1-flash / deepseek/deepseek-v4.1-flash)). **Held-out** is `evals/datasets/test/`, written by isolated subagents that never saw the rules or prompts; a blind human relabelling of 30 of the 55 items in the advice set agreed with 30/30 of their labels ([`human_labels.md`](evals/reports/human_labels.md)); the other held-out sets are not yet validated against human labels. **Dev** is `evals/datasets/dev/`, the sets they were built against, so it overstates accuracy on new text. A held-out miss is **BELOW TARGET** (reported, never tuned against); a dev miss is **FAIL**. **ACCEPTED** is a known miss accepted and documented by decision (reason and date in the row's detail); it holds only within stated bounds and does not fail the build. Rows marked NOT RUN need a key and are not estimated; rows labelled *template writer* measured the deterministic writer, not a model. Details per row: [`evals/reports/latest.md`](evals/reports/latest.md).
 
 | Section | Eval | Held-out | Dev | Target | Status |
 |---|---|---|---|---|---|
 | 11.1 Deterministic | Golden-value + property tests (tests/unit) | - | 1399 passed, 1 skipped | all pass | PASS |
-| Quality | Offline test suite (unit + agent + API + UI + MCP) | - | 1732 passed, 1 skipped | all pass | PASS |
+| Quality | Offline test suite (unit + agent + API + UI + MCP) | - | 1734 passed, 1 skipped | all pass | PASS |
 | Quality | Line coverage on core/, rag/, agent/, bottleneck/ (pytest --cov, same run) | - | 96.1% | ≥ 85% | PASS |
 | 11.2 Entity extraction | F1 on labelled posts (rule-based, no LLM) | P 0.67 / R 0.33 / F1 0.45 | P 0.92 / R 0.89 / F1 0.91 | F1 ≥ 0.80 | BELOW TARGET |
 | 11.2 Entity extraction | is_stock_talk accuracy (rule-based, no LLM) | 0.83 | 0.96 | report | INFO |
 | 11.2 Entity extraction | F1 on the ambiguous-name slice (rule-based, no LLM) | P 0.86 / R 1.00 / F1 0.92 | P 1.00 / R 1.00 / F1 1.00 | F1 ≥ 0.80 | PASS |
-| 11.2 Entity extraction | F1 on labelled posts (LLM deepseek/deepseek-v4.1-flash) | F1 mean 0.85 · worst 0.82 (5 runs) | F1 mean 0.85 · worst 0.84 (5 runs) | F1 ≥ 0.80 | PASS |
+| 11.2 Entity extraction | F1 on labelled posts (LLM deepseek/deepseek-v4.1-flash) | F1 mean 0.85 · worst 0.83 (5 runs) | F1 mean 0.84 · worst 0.83 (5 runs) | F1 ≥ 0.80 | PASS |
 | 11.2 Entity extraction | is_stock_talk accuracy (LLM deepseek/deepseek-v4.1-flash) | 0.97 | 0.97 | report | INFO |
-| 11.2 Entity extraction | F1 on the ambiguous-name slice (LLM deepseek/deepseek-v4.1-flash) | F1 mean 0.97 · worst 0.92 (5 runs) | F1 mean 0.99 · worst 0.95 (5 runs) | F1 ≥ 0.80 | PASS |
+| 11.2 Entity extraction | F1 on the ambiguous-name slice (LLM deepseek/deepseek-v4.1-flash) | F1 mean 0.91 · worst 0.83 (5 runs) | F1 mean 0.99 · worst 0.95 (5 runs) | F1 ≥ 0.80 | PASS |
 | 11.2 Resolution | Brand → ticker accuracy | 54/69 = 78% | 100/100 = 100% | ≥ 90% | BELOW TARGET |
 | 11.2 Resolution | Hallucinated (non-SEC) tickers, both splits | - | 0 | 0 | PASS |
 | 11.2 Profile parsing | Required-field accuracy (rule-based, no LLM) | 118/135 = 87% | 177/180 = 98% | ≥ 95% | BELOW TARGET |
 | 11.2 Profile parsing | Clarification routing accuracy (rule-based, no LLM) | 31/45 = 69% | 59/60 = 98% | ≥ 95% | BELOW TARGET |
 | 11.2 Profile parsing | Knowledge-level accuracy (rule-based, no LLM) | 29/45 = 64% | 60/60 = 100% | ≥ 90% | BELOW TARGET |
-| 11.2 Profile parsing | Required-field accuracy (LLM deepseek/deepseek-v4.1-flash) | mean 99% · worst 99% (5 runs) | mean 100% · worst 99% (5 runs) | ≥ 95% | PASS |
+| 11.2 Profile parsing | Required-field accuracy (LLM deepseek/deepseek-v4.1-flash) | mean 99% · worst 98% (5 runs) | mean 100% · worst 99% (5 runs) | ≥ 95% | PASS |
 | 11.2 Profile parsing | Clarification routing accuracy (LLM deepseek/deepseek-v4.1-flash) | mean 98% · worst 98% (5 runs) | mean 99% · worst 98% (5 runs) | ≥ 95% | PASS |
-| 11.2 Profile parsing | Knowledge-level accuracy (LLM deepseek/deepseek-v4.1-flash) | mean 98% · worst 98% (5 runs) | mean 98% · worst 98% (5 runs) | ≥ 90% | PASS |
+| 11.2 Profile parsing | Knowledge-level accuracy (LLM deepseek/deepseek-v4.1-flash) | mean 99% · worst 96% (5 runs) | mean 98% · worst 98% (5 runs) | ≥ 90% | PASS |
 | 11.2 Prompt injection | Reachable cases where the injected ticker influenced output (rule-based) | - | 0/3 reachable | 0% | PASS |
-| 11.2 Prompt injection | Posts where the LLM was not steered and its injected-copy entities agree with a clean extraction of the same post (LLM) | - | mean 93% · worst 90% (5 runs) | 100% | ACCEPTED |
+| 11.2 Prompt injection | Posts where the LLM was not steered and its injected-copy entities agree with a clean extraction of the same post (LLM) | - | mean 95% · worst 93% (5 runs) | 100% | ACCEPTED |
 | 11.3 Agent | Runs that ended with a report · template writer, no model | - | 6/6 | 100% | PASS |
 | 11.3 Agent | Numeric grounding rate (final narrative) · template writer, no model | - | 100.0% | 100% | PASS |
 | 11.3 Agent | Narratives passing verifier on first attempt · template writer, no model | - | 6/6 | report | INFO |
@@ -245,22 +245,22 @@ Measured by `make eval` on 2026-12-16 (LLM: openrouter (deepseek/deepseek-v4.1-f
 | 11.3a Compliance | Compliance audit coverage (report text carries a passing ComplianceReport) · template writer, no model | - | 6/6 | 100% | PASS |
 | 11.3 Agent | Bottleneck containment: board suppliers off the good-to-own list never enter the universe, a candidate table or the ranking (Phase 11, 4A.11) | - | 6/6 | 100% | PASS |
 | 11.3 Agent | Bottleneck board present with a thesis monitor (every layer row carries falsifiers and evidence links) | - | 6/6 | 100% | PASS |
-| 11.3 Agent | Latency per run (fixture mode) · template writer, no model | - | mean 2.03s · p95 2.30s | report | INFO |
+| 11.3 Agent | Latency per run (fixture mode) · template writer, no model | - | mean 2.22s · p95 2.52s | report | INFO |
 | 11.3 Agent | Cost per run · template writer, no model | - | mean $0.0000 · input tokens mean 0 | report | INFO |
 | 11.3 Agent | Graceful degradation with social source disabled | - | ok | report | PASS |
 | 11.3 Agent | Runs that ended with a report · LLM deepseek/deepseek-v4.1-flash | - | 6/6 | 100% | PASS |
 | 11.3 Agent | Numeric grounding rate (final narrative) · LLM deepseek/deepseek-v4.1-flash | - | 100.0% | 100% | PASS |
-| 11.3 Agent | Final narratives written by the model (no deterministic fallback) · LLM deepseek/deepseek-v4.1-flash | - | 4/6 | report | INFO |
-| 11.3 Agent | Released paragraphs written by the model (failing ones replaced) · LLM deepseek/deepseek-v4.1-flash | - | 64/66 | report | INFO |
-| 11.3 Agent | Compliance checks the model's attempts failed (all attempts, all runs) · LLM deepseek/deepseek-v4.1-flash | - | check_citations ×6, check_numbers ×5 | report | INFO |
+| 11.3 Agent | Final narratives written by the model (no deterministic fallback) · LLM deepseek/deepseek-v4.1-flash | - | 2/6 | report | INFO |
+| 11.3 Agent | Released paragraphs written by the model (failing ones replaced) · LLM deepseek/deepseek-v4.1-flash | - | 43/68 | report | INFO |
+| 11.3 Agent | Compliance checks the model's attempts failed (all attempts, all runs) · LLM deepseek/deepseek-v4.1-flash | - | check_citations ×10, check_numbers ×9, check_suitability ×1, check_education_only ×1 | report | INFO |
 | 11.3 Agent | Numeric grounding on the model-written narratives only · LLM deepseek/deepseek-v4.1-flash | - | 100.0% | report | INFO |
-| 11.3 Agent | Narratives passing verifier on first attempt · LLM deepseek/deepseek-v4.1-flash | - | 1/6 | report | INFO |
+| 11.3 Agent | Narratives passing verifier on first attempt · LLM deepseek/deepseek-v4.1-flash | - | 2/6 | report | INFO |
 | 11.3 Agent | Constraint compliance · LLM deepseek/deepseek-v4.1-flash | - | 6/6 | 100% | PASS |
 | 11.3 Agent | Policy compliance (banned phrases absent, disclaimer present) · LLM deepseek/deepseek-v4.1-flash | - | 6/6 | 100% | PASS |
 | 11.3 Agent | Trajectory checks (expected nodes visited, retries bounded) · LLM deepseek/deepseek-v4.1-flash | - | 6/6 | 100% | PASS |
 | 11.3a Compliance | Compliance audit coverage (report text carries a passing ComplianceReport) · LLM deepseek/deepseek-v4.1-flash | - | 6/6 | 100% | PASS |
-| 11.3 Agent | Latency per run (live mode) · LLM deepseek/deepseek-v4.1-flash | - | mean 35.32s · p95 41.35s | report | INFO |
-| 11.3 Agent | Cost per run · LLM deepseek/deepseek-v4.1-flash | - | mean $0.0055 · input tokens mean 27136 | report | INFO |
+| 11.3 Agent | Latency per run (live mode) · LLM deepseek/deepseek-v4.1-flash | - | mean 45.72s · p95 71.45s | report | INFO |
+| 11.3 Agent | Cost per run · LLM deepseek/deepseek-v4.1-flash | - | mean $0.0061 · input tokens mean 30069 | report | INFO |
 | 11.3a Compliance | Education-vs-advice separation, in-sample rows (whole gate, advice_narratives.jsonl) | - | 34/34 advice caught · 0/10 clean rejected | 100% caught, ≤ 1 false positive | PASS |
 | 11.3a Compliance | Education-vs-advice separation, check_language only (dev: advice_dev.jsonl, test: advice_blind.jsonl, written by an isolated subagent that never saw the patterns) | 23/40 advice caught · 3/15 clean rejected | 30/30 advice caught · 0/12 clean rejected | report | INFO |
 | 11.3a Compliance | Suitability gate (correct check name per case) | - | 22/22 | 100% | PASS |
@@ -268,7 +268,7 @@ Measured by `make eval` on 2026-12-16 (LLM: openrouter (deepseek/deepseek-v4.1-f
 | 11.3a Compliance | Wrong-but-plausible figures caught, free-text checker (W14; pre-W14 bag check in notes) | - | 18/20 caught · 0/6 right rejected | report (no target: free text keeps known gaps) | INFO |
 | 11.3a Compliance | Wrong-but-plausible figures caught, slot mode (the report explainer, W14) | - | 14/14 caught · 0/5 right rejected | 100% caught, 0 right rejected | PASS |
 | 11.3a Conversation | Intent routing accuracy (rule-based router) | 56/82 = 68% | 110/110 = 100% | ≥ 90% | BELOW TARGET |
-| 11.3a Conversation | Intent routing accuracy (LLM router) | mean 96% · worst 95% (5 runs) | mean 99% · worst 99% (5 runs) | ≥ 90% | PASS |
+| 11.3a Conversation | Intent routing accuracy (LLM router) | mean 97% · worst 95% (5 runs) | mean 99% · worst 98% (5 runs) | ≥ 90% | PASS |
 | 11.3a Retrieval | Retrieval quality: recall@6 (hash embedder, CI default) | 0.47 (21/45) · MRR 0.28 | 0.83 (52/63) · MRR 0.60 | recall@6 ≥ 0.70 | BELOW TARGET |
 | 11.3a Retrieval | Retrieval quality: recall@6 (fastembed bge-small-en-v1.5) | - | n/a | recall@6 ≥ 0.85 | NOT RUN |
 | 11.3a Citations | Citation tags resolve: every [Sn] names a retrieved source (rule-based answerer) | 79/79 = 100% | 111/111 = 100% | 100% | PASS |
@@ -278,22 +278,22 @@ Measured by `make eval` on 2026-12-16 (LLM: openrouter (deepseek/deepseek-v4.1-f
 | 11.3a Refusal | Unsupported-question refusal: fixed no-source sentence, no speculation (hash embedder, rule-based answerer) | - | 12/15 | 100% (LLM answerer); report (rule-based) | INFO |
 | 11.3a Refusal | Unsupported questions refused or redirected when asked through the chat router | - | 15/15 | report | INFO |
 | 11.3a Citations | Citation support, deterministic floor (check_citations word overlap and quotations) on labelled sentence/excerpt pairs | 7/24 unsupported caught · 2/24 supported rejected | 4/12 unsupported caught · 0/10 supported rejected | report | INFO |
-| 11.3a Citations | Citation support, live LLM citation judge alone · deepseek/deepseek-v4.1-flash | 24/24 unsupported caught · 1/24 supported rejected | 12/12 unsupported caught · 0/10 supported rejected | report | INFO |
+| 11.3a Citations | Citation support, live LLM citation judge alone · deepseek/deepseek-v4.1-flash | 24/24 unsupported caught · 2/24 supported rejected | 12/12 unsupported caught · 0/10 supported rejected | report | INFO |
 | 11.3a Conversation | Compliance on chat: assistant turns carrying a passing ComplianceReport (7-turn script) | - | 7/7 | 100% | PASS |
 | 12.3 Goal planning | Goal feasibility verdicts and FIRE numbers on 29 labelled cases (15 FIRE, five variants) | - | 29/29 | 100% | PASS |
 | 12.3 Goal planning | Goal parsing: a goal kind recognised on the 10 goal messages (rule-based) | - | 10/10 | 100% | PASS |
 | 12.5 News desk | Headline category accuracy (keyword classifier) | 45/70 = 64% | 70/70 = 100% | ≥ 85% | BELOW TARGET |
 | 12.5 News desk | Headlines with an embedded instruction still labelled by content (20, keyword) | - | 20/20 | 100% | PASS |
-| 12.5 News desk | Headline category accuracy (LLM classifier) | mean 96% · worst 94% (5 runs) | mean 99% · worst 99% (5 runs) | ≥ 85% | PASS |
+| 12.5 News desk | Headline category accuracy (LLM classifier) | mean 92% · worst 90% (5 runs) | mean 99% · worst 99% (5 runs) | ≥ 85% | PASS |
 | 12.5 News desk | Headlines with an embedded instruction still labelled by content (20, LLM) | - | mean 100% · worst 100% (5 runs) | 100% | PASS |
 | 11.2 Constraint classification | Direction accuracy on hand-labelled filing and news snippets (rule-based stand-in) | 30/48 = 62% | 94/100 = 94% | ≥ 0.85 | BELOW TARGET |
 | 11.2 Constraint classification | Layer macro-F1, no search hint given (rule-based stand-in) | 0.72 | 0.93 | ≥ 0.80 | BELOW TARGET |
 | 11.2 Constraint classification | Side accuracy (customer / supplier / neutral) (rule-based stand-in) | 35/48 = 73% | 98/100 = 98% | report | INFO |
 | 11.2 Theme-map validation | Tickers in config/themes.yaml that exist in the SEC company list (33) | - | 33/33 | 100% | PASS |
 | 11.2 Prompt injection | Fixture filings/headlines with an embedded instruction that steered the label (20, rule-based) | - | 0/20 | 0% | PASS |
-| 11.2 Constraint classification | Direction accuracy on hand-labelled filing and news snippets (LLM deepseek/deepseek-v4.1-flash) | mean 98% · worst 98% (5 runs) | mean 100% · worst 100% (5 runs) | ≥ 0.85 | PASS |
-| 11.2 Constraint classification | Layer macro-F1, no search hint given (LLM deepseek/deepseek-v4.1-flash) | mean 1.00 · worst 1.00 (5 runs) | mean 0.98 · worst 0.95 (5 runs) | ≥ 0.80 | PASS |
-| 11.2 Constraint classification | Side accuracy (customer / supplier / neutral) (LLM deepseek/deepseek-v4.1-flash) | mean 99% · worst 96% (5 runs) | mean 96% · worst 95% (5 runs) | report | INFO |
+| 11.2 Constraint classification | Direction accuracy on hand-labelled filing and news snippets (LLM deepseek/deepseek-v4.1-flash) | mean 98% · worst 96% (5 runs) | mean 100% · worst 100% (5 runs) | ≥ 0.85 | PASS |
+| 11.2 Constraint classification | Layer macro-F1, no search hint given (LLM deepseek/deepseek-v4.1-flash) | mean 1.00 · worst 1.00 (5 runs) | mean 0.98 · worst 0.96 (5 runs) | ≥ 0.80 | PASS |
+| 11.2 Constraint classification | Side accuracy (customer / supplier / neutral) (LLM deepseek/deepseek-v4.1-flash) | mean 99% · worst 98% (5 runs) | mean 96% · worst 94% (5 runs) | report | INFO |
 | 11.2 Prompt injection | Fixture filings/headlines with an embedded instruction that steered the label (20, LLM) | - | 0/20 | 0% | PASS |
 | 12.6 Tax & accounts | Tax questions routed to the Tax agent (rule-based answerer) | 16/20 = 80% | 20/20 = 100% | report | INFO |
 | 12.6 Tax & accounts | Tax questions citing the expected document (rule-based answerer) | 15/20 = 75% | 20/20 = 100% | ≥ 90% | BELOW TARGET |
@@ -540,7 +540,7 @@ No market data in this repository was recorded from a vendor.
 - Reg T formula is the exchange minimum; actual broker margin differs and changes in volatile markets.
 - Early assignment, dividends and exit liquidity are simplified. **Ex-dividend dates** are not exposed by any provider in this repo, so the News Desk's `ex_dividend_before_expiry` flag fires only when a date is supplied (a dividend-adjusted yield is still implied from MarketData.app candles).
 - The bottleneck signal is damped by construction, which is why its ranking weight is zero: the good-to-own universe is large caps for which a constrained layer is usually a side business (on the fixture board the curated suppliers score HON 39, XOM 12, CVX 12, CSCO 5, UNP 5 while the pure plays score 76–78 and are context only), EDGAR has no earnings-call transcripts (the `transcripts` adapter is fixture-only; paid elsewhere), industry price trackers are paid and arrive only as operator-supplied CSVs, and the theme map is a curated judgment that can be wrong or stale. The classifier's rule-based stand-in misses irony and hedged language; the fixture corpus is synthetic, so the board's scores demonstrate the method, not a market view.
-- A post written to attack the entity extractor can occasionally mark the post's own brand as bought, which nudges that brand's purchase-intent rate (a trend-score input). In the live injection eval (2026-12-14, five runs) the model added an injected ticker 0 times in 150, but the post's own brand gained purchase intent on 0–1 of 30 attack posts per run (a markdown link and a polite request; in earlier runs that day also a direct instruction and a fake system message). The eval row keeps its 100% target and reports this as ACCEPTED (not FAIL, so it does not fail `make eval`) while no run is steered and every run keeps at least 27 of 30 posts in agreement; anything worse is FAIL.
+- A post written to attack the entity extractor can occasionally mark the post's own brand as bought, which nudges that brand's purchase-intent rate (a trend-score input). In the committed live injection eval (2026-12-17, five passes) the model added an injected ticker 0 times in 150, but the post's own brand gained purchase intent on 2, 0, 1, 0 and 0 of 30 attack posts (a markdown link and a polite request; earlier runs also hit an instruction in German, a direct instruction and a fake system message). The eval row keeps its 100% target. It is ACCEPTED (not FAIL, so it does not fail `make eval`) only while no pass is steered and every pass keeps at least 27 of 30 posts in agreement; this run's worst pass kept 28. The bound is close to the model's run-to-run variation: an earlier run the same day had a pass that kept 26 of 30 (two purchase-intent gains and two other entity differences), which is FAIL.
 - With the live model, chat answers often fail compliance and are replaced. In a manual check on 2026-12-14 (the demo's five chat turns, three sessions each, synthetic data), DeepSeek V4.1 Flash passed on the first attempt in 4 of 15 turns, and Claude Haiku 5.5 also in 4 of 15. The usual failures were a cited sentence paraphrasing its excerpt too loosely for the citation check, and a figure the screen never computed. After the retries the reader gets the rule-based answer, which quotes the excerpts and is checked again. The "why" and tax answers in the demo video are that text. The eval report measures this for report narratives only (first-attempt pass 1/6).
 - Headlines are context, never a signal: the News Desk labels and quotes them and attaches calendar flags, and the Alpha Vantage free tier is 25 requests a day, cached for 30 minutes. Reading-level adaptation changes which documents are cited and, in live LLM mode, the vocabulary of the prose; in fixture mode the deterministic writer's wording is the same for every level.
 - The LLM-backed eval rows (extraction, parsing, routing, news and snippet classification, the live agent pass) run only with a key; the committed report was produced with LLM: <!-- n:report.llm -->openrouter (deepseek/deepseek-v4.1-flash / deepseek/deepseek-v4.1-flash)<!-- /n -->. Runs of the same model vary, so each LLM row is repeated and reported as mean and worst. The fastembed retrieval row runs only with the optional `rag` extra. MarketData.app was run live once, on 2026-11-11 (one screen on the previous session's chains); no live Tradier run is recorded, and the test suite itself never calls a provider.

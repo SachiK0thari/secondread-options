@@ -74,7 +74,7 @@ The prompt receives the sources as a numbered block (`<source id="S1" title=… 
 
 ## Evaluation
 
-`make eval` measures retrieval and its use (PRD section 11.3a) and writes [`evals/reports/latest.md`](../evals/reports/latest.md). The committed report (<!-- n:report.date -->2026-12-16<!-- /n -->). Each set has a dev split (the questions the retriever and answerer were tuned on, many reusing a document's title words) and a held-out test split (questions a beginner would ask in their own words, written by an isolated subagent that had not seen the retriever; not yet validated against human labels):
+`make eval` measures retrieval and its use (PRD section 11.3a) and writes [`evals/reports/latest.md`](../evals/reports/latest.md). The committed report (<!-- n:report.date -->2026-12-17<!-- /n -->). Each set has a dev split (the questions the retriever and answerer were tuned on, many reusing a document's title words) and a held-out test split (questions a beginner would ask in their own words, written by an isolated subagent that had not seen the retriever; not yet validated against human labels):
 
 | Eval | Dataset | Metric | Result |
 |---|---|---|---|

@@ -274,7 +274,7 @@ IV/HV: no IV rank yet (fewer than 30 stored IV snapshots); showing implied over 
 ## Explanation
 **Allocation.** With $60,000 of buying power in a cash account and a balanced profile, the plan sets aside $27,000 for cash-secured put collateral, $15,000 for LEAPS/PMCC and keeps $18,000 in reserve. The VIX reading of 16.57 sits at the 53 percentile of its past year, so the regime is normal and the tilt applied was "none".
 
-**Quality screen.** 9 underlying(s) passed the good-to-own gate (curated list plus limits on realised and implied volatility, price, liquidity and distance below the 90-day high): QQQ (quality 81), KO (quality 78), AAPL (quality 74), SBUX (quality 73), NKE (quality 70), MRK (quality 68), COST (quality 67), SPY (quality 65). Only these were screened for options.
+**Quality screen.** 9 underlying(s) passed the good-to-own gate (curated list plus limits on realised and implied volatility, price, liquidity and distance below the 90-day high): QQQ (quality 81), KO (quality 78), AAPL (quality 74), SBUX (quality 73), NKE (quality 70), MRK (quality 68), COST (quality 67), SPY (quality 65), CSCO (quality 63). Only these were screened for options.
 
 **Trend board.** The consumer-trend scan surfaced CAVA (score 90, CAVA), On Cloud (score 89, ONON), HOKA (score 89, DECK), Owala (score 87, not investable), Crocs (score 86, CROX). Scores combine mention velocity, purchase intent, cross-source confirmation and the gap between social and news attention; stock-forum hype is penalised rather than rewarded.
 
@@ -307,7 +307,7 @@ Educational screening tool. Not investment, tax or legal advice. Options involve
 ## Compliance
 PASS · audit `<audit_id>` · report · attempt 1
 
-- ✓ `check_numbers`: 61 numbers checked, all grounded
+- ✓ `check_numbers`: 62 numbers checked, all grounded
 - ✓ `check_citations`: 3 tag(s) resolve to retrieved sources
 - ✓ `check_education_only`: education paragraphs carry no run data; short options show their loss
 - ✓ `check_suitability`: suits the profile
@@ -321,7 +321,7 @@ PASS · audit `<audit_id>` · report · attempt 1
 - ✓ `trade_reply`: no trade reply to check
 
 ## Verification
-PASS: 61 numbers checked, 0 ungrounded, banned phrases: none, disclaimer present, citations 3 checked / 0 unknown, attempts 1.
+PASS: 62 numbers checked, 0 ungrounded, banned phrases: none, disclaimer present, citations 3 checked / 0 unknown, attempts 1.
 
 ## Run metadata
 - Models: {"extraction": "deepseek/deepseek-v4.1-flash", "explanation": "deepseek/deepseek-v4.1-flash", "provider": "fixture"}

@@ -2,13 +2,13 @@
 #
 # record.py reads this file, speaks every `say:` line with ElevenLabs and drives the app with
 # Playwright. Two cuts are recorded from the same scenes:
-#   full  (~7 min): the capstone grader and hiring managers. Problem first (a person, a trade,
+#   full  (~8 min): the capstone grader and hiring managers. Problem first (a person, a trade,
 #                   the FINRA Foundation statistic), then the trade check written by the live
-#                   model, the measured baseline, the architecture, then the brief's four required
-#                   shows (multi-turn conversation across agents, portfolio analysis, goal
-#                   planning, market data), the compliance proof, the boards, Under the hood, the
-#                   limits and the close.
-#   short (~1.5 min): recruiters; the problem, the trade check, the baseline and the close.
+#                   model, the trade eval's figures, the architecture, then a multi-turn
+#                   conversation across agents (screen, candidates, why, holdings, goal, tax,
+#                   what-if), Under the hood and the close.
+#   short (~1 min): recruiters; the problem, the trade check, the trade eval's figures and the
+#                   close.
 #
 # Step types (one key per step, run in order):
 #   say: "..."          start a narration line; waits for the previous line to finish first, then
