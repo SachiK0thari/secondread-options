@@ -247,6 +247,29 @@ def test_the_chat_reply_illustrates_the_named_put(deps: Deps) -> None:
     assert "NKE" in r.turn.text
 
 
+def test_the_illustration_states_each_amount_in_dollars_and_cents(deps: Deps) -> None:
+    """The rule-based illustration once printed "6.54 per share" and "49,846.5 in total": every
+    amount is now "$" with two decimals, and the reply still passes Compliance."""
+    session = ChatSession(deps)
+    t = "t-tax-money"
+    session.send(
+        t,
+        "Show me cash-secured puts. I have 60,000 in a cash account, balanced, and I'm a beginner.",
+    )
+    r = session.send(t, "What happens to my taxes if that Nike put is assigned?")
+    assert r.turn.compliance is not None and r.turn.compliance.passed
+    f = session.graph.get_state(thread_config(t)).values["tax_facts"]
+    amounts = (
+        f.premium,
+        f.assigned_basis_per_share,
+        f.assigned_total_basis,
+        f.cash_paid_at_assignment,
+        f.premium_if_expired,
+    )
+    for amount in amounts:
+        assert amount is not None and f"${amount:,.2f}" in r.turn.text
+
+
 def test_a_tax_answer_the_model_cannot_pass_falls_back_to_the_deterministic_answer(
     deps: Deps, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -1422,11 +1422,11 @@ def rule_answer_tax(user_prompt: str) -> Narrative:
                 mode="screen_result",
                 text=(
                     f"Illustration with the screened {f['ticker']} {f['strike']:g} put: the premium "
-                    f"of {f['premium']} per share is not taxed when received; if the put is assigned "
-                    f"the shares' basis would be {f['assigned_basis_per_share']} per share "
-                    f"({f['assigned_total_basis']:,} in total for the cash paid of "
-                    f"{f['cash_paid_at_assignment']:,}); if it expires the whole "
-                    f"{f['premium_if_expired']:,} would be a short-term gain."
+                    f"of ${f['premium']:,.2f} per share is not taxed when received; if the put is "
+                    f"assigned the shares' basis would be ${f['assigned_basis_per_share']:,.2f} per "
+                    f"share (${f['assigned_total_basis']:,.2f} in total for the cash paid of "
+                    f"${f['cash_paid_at_assignment']:,.2f}); if it expires the whole "
+                    f"${f['premium_if_expired']:,.2f} would be a short-term gain."
                 ),
             )
         )
