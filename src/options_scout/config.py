@@ -69,6 +69,7 @@ class Paths(_Strict):
     prompts_dir: Path
     brand_map: Path
     llm_cache_dir: Path
+    spend_db: Path = Path("data/spend.sqlite")  # D6: the hosted demo's LLM spend ledger
 
     def resolved(self, root: Path) -> Paths:
         return Paths(**{k: (root / v) for k, v in self.model_dump().items()})
@@ -104,11 +105,19 @@ class LLMProviderSettings(_Strict):
     reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] | None = None
 
 
+class SpendGuardSettings(_Strict):
+    """D6: dollars of live-model spend per UTC day, on a hosted demo only (``llm/spend.py``)."""
+
+    daily_usd: float = Field(default=1.0, ge=0)
+    per_session_usd: float = Field(default=0.5, ge=0)
+
+
 class LLMSettings(_Strict):
     provider: LLMProviderName  # live provider used when llm_mode is "live" (and for model labels)
     extraction_batch_size: int = Field(gt=0)
     max_output_tokens: int = Field(gt=0)
     providers: dict[LLMProviderName, LLMProviderSettings]
+    spend_guard: SpendGuardSettings = SpendGuardSettings()
 
     @model_validator(mode="after")
     def _provider_configured(self) -> LLMSettings:
@@ -1468,17 +1477,24 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     return data
 
 
-_STORE_PATH_KEYS = ("checkpoint_db", "trends_db", "bottleneck_db", "cache_db", "iv_snapshot_db")
+_STORE_PATH_KEYS = (
+    "checkpoint_db",
+    "trends_db",
+    "bottleneck_db",
+    "cache_db",
+    "iv_snapshot_db",
+    "spend_db",
+)
 
 
 def _apply_env_overrides(raw: dict[str, Any]) -> dict[str, Any]:
     """Allow OPTIONS_SCOUT_<KEY> to override top-level scalar settings keys.
 
     ``OPTIONS_SCOUT_<STORE>`` overrides ``paths.<store>`` for each SQLite store (checkpoint, trends,
-    bottleneck, cache, IV snapshot), relative to the repository root unless absolute. The test
-    suite points all five at temporary files, so no test writes a conversation thread, mention
-    counts or a bottleneck snapshot into the developer's ``data/`` stores, and no test reads
-    another run's rows as its history.
+    bottleneck, cache, IV snapshot, LLM spend), relative to the repository root unless absolute.
+    The test suite points all six at temporary files, so no test writes a conversation thread,
+    mention counts, a bottleneck snapshot or spend into the developer's ``data/`` stores, and no
+    test reads another run's rows as its history.
     """
     out = dict(raw)
     for key in ("data_mode", "llm_mode"):

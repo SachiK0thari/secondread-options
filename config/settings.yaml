@@ -10,6 +10,7 @@ paths:
   iv_snapshot_db: data/iv_snapshots.sqlite # OPTIONS_SCOUT_IV_SNAPSHOT_DB overrides (tests use a temp file)
   trends_db: data/trends.sqlite             # OPTIONS_SCOUT_TRENDS_DB overrides (tests use a temp file)
   bottleneck_db: data/bottleneck_snapshots.sqlite  # OPTIONS_SCOUT_BOTTLENECK_DB overrides (tests use a temp file)
+  spend_db: data/spend.sqlite               # OPTIONS_SCOUT_SPEND_DB overrides (tests use a temp file)
   prompts_dir: prompts
   brand_map: data/brand_map.yaml
   llm_cache_dir: tests/fixtures/llm
@@ -29,6 +30,14 @@ llm:
   provider: openrouter        # live provider: anthropic | openrouter (OPTIONS_SCOUT_LLM_MODE=live)
   extraction_batch_size: 20
   max_output_tokens: 8192     # reasoning tokens count against this too (OpenRouter)
+  # D6: live-model spend a hosted demo allows per UTC day (hosted_demo: true with a live model
+  # only; local and eval runs are not capped). Past a limit the rule-based stand-in answers.
+  # ~$0.01 per action (a screen measured $0.0061 on DeepSeek V4.1 Flash), so $0.50 is about 50
+  # actions for one browser session and $1.00 about 100 for everyone. Also set a credit limit on
+  # the OpenRouter key itself (e.g. $10): the hard backstop.
+  spend_guard:
+    daily_usd: 1.00
+    per_session_usd: 0.50
   providers:
     openrouter:
       base_url: https://openrouter.ai/api/v1

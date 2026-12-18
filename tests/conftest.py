@@ -33,6 +33,7 @@ def _temp_checkpoint_db(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Pa
     mp.setenv("OPTIONS_SCOUT_BOTTLENECK_DB", str(store_dir / "bottleneck_snapshots.sqlite"))
     mp.setenv("OPTIONS_SCOUT_CACHE_DB", str(store_dir / "cache.sqlite"))
     mp.setenv("OPTIONS_SCOUT_IV_SNAPSHOT_DB", str(store_dir / "iv_snapshots.sqlite"))
+    mp.setenv("OPTIONS_SCOUT_SPEND_DB", str(store_dir / "spend.sqlite"))
     get_config.cache_clear()
     yield path
     mp.undo()

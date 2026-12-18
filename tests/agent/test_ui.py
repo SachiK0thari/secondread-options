@@ -621,3 +621,12 @@ def test_check_a_trade_reads_confirms_and_shows_the_checked_figures() -> None:
     assert any(b.startswith("Compliance ✓") for b in _badges(at))
     status = next(d.value for d in tab.dataframe if "Status" in d.value.columns)
     assert list(status["Status"]) == ["above", "within"]
+
+
+# ------------------------------------------------------------------------------- spend guard (D6)
+def test_each_browser_session_gets_its_own_spend_scope_and_no_notice_offline() -> None:
+    """The scope is set on every run; outside a hosted demo with a live model nothing is shown."""
+    first, second = _app(120), _app(120)
+    scope = first.session_state["spend_scope"]
+    assert len(scope) == 32 and scope != second.session_state["spend_scope"]
+    assert not any("model budget" in i.value for i in first.info)

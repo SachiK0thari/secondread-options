@@ -85,8 +85,10 @@ except KnowledgeBaseEmptyError as exc:
     st.error(str(exc))
     st.stop()
 
+session.start_spend_scope()
 session.banner()
 st.title("SecondRead-Options")
+session.spend_notice()
 view = session.current()
 for tab, render in zip(st.tabs(list(session.TABS)), RENDERERS, strict=True):
     with tab:

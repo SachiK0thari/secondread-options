@@ -447,6 +447,17 @@ class LLMClient:
             provider = FixtureProvider(cfg.paths.llm_cache_dir, rule_provider)
         else:
             provider = rule_provider
+        if mode == "live" and cfg.settings.hosted_demo:
+            # D6: visitors' calls are the operator's spend; past the day's budget, the stand-in
+            from options_scout.llm.spend import BudgetedProvider, SpendLedger
+
+            guard = llm_cfg.spend_guard
+            ledger = SpendLedger(
+                cfg.paths.spend_db,
+                daily_usd=guard.daily_usd,
+                per_session_usd=guard.per_session_usd,
+            )
+            provider = BudgetedProvider(provider, rule_provider, ledger)
         return cls(cfg, provider, mode, models)
 
     def _prompt(self, name: str) -> Prompt:

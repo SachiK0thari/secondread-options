@@ -178,7 +178,10 @@ No hosted demo is run from this repository. A deployment that other people can o
 and refuses a live market-data source even when the operator's token is set. Such a deployment runs in
 fixture data mode (`OPTIONS_SCOUT_DATA_MODE=fixture`, the default; the app refuses to start with
 `OPTIONS_SCOUT_HOSTED_DEMO=1` and live data mode), so the social and bottleneck boards use the bundled
-synthetic corpus and nothing contacts Reddit, X, Google, the SEC or FRED.
+synthetic corpus and nothing contacts Reddit, X, Google, the SEC or FRED. With a live model, the
+deployment caps the operator's model spend per day: `data/spend.sqlite` holds, for each UTC day, a random
+id for each browser session and the dollars its model calls cost. It holds no text, no account and no
+address; rows older than seven days are deleted.
 
 ## 8. Contact
 Questions or removal requests: open an issue at https://github.com/SachiK0thari/secondread-options/issues.

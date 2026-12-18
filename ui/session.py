@@ -30,6 +30,7 @@ from options_scout.config import AppConfig, get_config, load_env
 from options_scout.core.models import ChatTurn, ScreeningReport
 from options_scout.core.report import SIMULATED_DATA_LABEL
 from options_scout.data.market import FixtureSource, MarketData
+from options_scout.llm.spend import BudgetedProvider, current_scope, set_scope
 from options_scout.rag.corpus import load_corpus
 from options_scout.rag.models import Document
 
@@ -318,6 +319,28 @@ def current() -> View:
 # ------------------------------------------------------------------------------ formatting
 def banner() -> None:
     st.warning(f"⚠️ {DISCLAIMER}  {data_label(CFG.settings.data_mode)}")
+
+
+# ------------------------------------------------------------------------------ spend guard (D6)
+def start_spend_scope() -> None:
+    """Charge this script run's model calls to this browser session's budget (hosted demo).
+
+    Called once at the top of every run; LangGraph carries the id into its worker threads. The
+    id is random and per browser session, kept only in ``st.session_state`` and the spend ledger.
+    """
+    if "spend_scope" not in st.session_state:
+        st.session_state["spend_scope"] = uuid.uuid4().hex
+    set_scope(st.session_state["spend_scope"])
+
+
+def spend_notice() -> None:
+    """Say so when this session's answers come from the rule-based writer because the budget is
+    spent; nothing otherwise, and nothing outside a hosted demo."""
+    provider = DEPS.llm.provider
+    if isinstance(provider, BudgetedProvider):
+        message = provider.notice(current_scope())
+        if message:
+            st.info(message)
 
 
 def education_label() -> None:
