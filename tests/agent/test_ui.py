@@ -124,6 +124,25 @@ def test_leaps_only_run() -> None:
     assert not any("Cash-secured put candidates" in h for h in headers)
 
 
+def test_setup_form_folds_away_once_a_screen_has_run() -> None:
+    """The form starts a separate screen on a new thread, so once the conversation has a result
+    it is folded behind a toggle: its defaults must not read as the current run's profile."""
+    at = _app(120)
+    assert not [t for t in at.toggle if t.key == "setup_form_open"]  # no screen yet: form open
+    at = _run_form(at, strategy="Cash-secured puts", buying_power=60_000.0)
+    toggle = at.toggle(key="setup_form_open")
+    assert toggle.value is False
+    assert toggle.label.startswith("Run a separate screen")
+    assert not [n for n in at.number_input if n.key == "bp"]
+    assert not [b for b in at.button if b.key == "run"]
+    # the run's own profile is still stated, from the report
+    assert any("$60,000 cash account" in c.value for c in at.caption)
+    toggle.set_value(True).run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.number_input(key="bp").label.startswith("Buying power")
+    assert at.button(key="run").label == "Find candidates"
+
+
 def test_both_strategies_fill_every_tab() -> None:
     at = _run_form(
         _app(),
