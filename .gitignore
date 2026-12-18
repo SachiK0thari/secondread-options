@@ -46,5 +46,5 @@ data/fixtures-marketdata-*/
 # private working files (never commit)
 WEEK-PLAN.md
 CLAUDE.local.md
-PRIVACY.md
+docs/deployment-plan.md
 .local/

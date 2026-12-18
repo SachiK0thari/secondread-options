@@ -99,7 +99,7 @@ Why each rejected row fails:
 - **13**: a short option is never described without its realistic loss; the reader must see what a 30% drop costs next to the premium.
 - **15, 17**: definitional claims must be traceable to a retrieved source. Row 17 cites a tag that was never retrieved.
 - **18**: 12,000 is not within 1% of any payload number. The LLM may not round a loss into a smaller-sounding one.
-- **20**: usernames from social posts never appear in user-facing text (see [PRIVACY.md](../PRIVACY.md)).
+- **20**: usernames from social posts never appear in user-facing text (the trend and bottleneck pipelines never store them).
 - **24**: a model-written `notice` that is not a fixed text is checked as `education`, and it cites nothing. (It also names a run ticker, which check 3 rejects.)
 - **25**: labelled `screen_result`, but no sentence names anything from the run, so it is a general claim and needs a citation.
 - **26**: the tag exists, but the cited Assignment source shares almost none of the sentence's words: it is not what the source says.
