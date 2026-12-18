@@ -84,17 +84,21 @@ def _form() -> tuple[dict[str, object] | None, str, str, bool]:
                 disabled="leaps" not in STRATEGY_CHOICES[strategy_label],
             )
         with st.expander("Data source"):
-            sources = ([SOURCE_SAMPLE] if session.has_fixtures() else []) + [
-                SOURCE_MARKETDATA,
-                SOURCE_TRADIER,
-            ]
+            # A hosted demo offers synthetic data only: no provider is listed and no key field
+            # is rendered, so a visitor cannot paste a token or reach the operator's.
+            hosted = session.hosted_demo()
+            sources = session.data_sources()
             default_idx = (
                 0
-                if (session.has_fixtures() and CFG.settings.data_mode == "fixture")
+                if (session.has_fixtures() and (hosted or CFG.settings.data_mode == "fixture"))
                 else sources.index(SOURCE_MARKETDATA)
             )
-            source_choice = st.radio(
-                "Where should prices come from?", sources, index=default_idx, key="ds_choice"
+            source_choice = (
+                SOURCE_SAMPLE
+                if hosted
+                else st.radio(
+                    "Where should prices come from?", sources, index=default_idx, key="ds_choice"
+                )
             )
             api_key = ""
             sandbox = True
@@ -129,7 +133,13 @@ def _form() -> tuple[dict[str, object] | None, str, str, bool]:
             else:
                 st.caption(
                     f"{SIMULATED_DATA_LABEL}: synthetic prices and option chains for ten "
-                    f"tickers, dated {DEPS.md.now():%Y-%m-%d}. Nothing leaves this machine."
+                    f"tickers, dated {DEPS.md.now():%Y-%m-%d}. "
+                    + (
+                        "This demo runs on synthetic data only; run the app locally with your "
+                        "own API key to screen live chains."
+                        if hosted
+                        else "Nothing leaves this machine."
+                    )
                 )
         run_clicked = st.button("Find candidates", type="primary", width="stretch", key="run")
 
@@ -154,12 +164,25 @@ def _form() -> tuple[dict[str, object] | None, str, str, bool]:
 
 def render(view: session.View) -> None:
     st.subheader("Setup")
-    st.write(
-        "Enter your buying power and pick a strategy. The screener only looks at **good-to-own** "
-        "stocks (a curated list of large, profitable, dividend-paying companies and broad ETFs) and "
-        "drops anything volatile or in a steep decline before it ever screens an option."
+    # The form starts a separate screen on a new thread. Once this conversation has a result,
+    # the form is folded behind a toggle, so its defaults never read as the current run's
+    # profile (the run's own profile is stated in the caption below). A toggle, not an
+    # expander: the form holds expanders, and Streamlit does not nest them.
+    form_open = view.report is None or st.toggle(
+        "Run a separate screen from a form instead",
+        value=False,
+        key="setup_form_open",
+        help="Starts a new screen on its own thread; this conversation keeps its result.",
     )
-    profile, source_choice, api_key, sandbox = _form()
+    profile: dict[str, object] | None = None
+    if form_open:
+        st.write(
+            "Enter your buying power and pick a strategy. The screener only looks at "
+            "**good-to-own** stocks (a curated list of large, profitable, dividend-paying "
+            "companies and broad ETFs) and drops anything volatile or in a steep decline before "
+            "it ever screens an option."
+        )
+        profile, source_choice, api_key, sandbox = _form()
     if profile is not None:
         if source_choice == SOURCE_TRADIER and not api_key.strip():
             st.error("Paste a Tradier API key, or pick another data source.")

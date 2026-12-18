@@ -114,6 +114,13 @@ def select_market(md: MarketData) -> Any:
 
 def market_for(choice: str, api_key: str, sandbox: bool) -> MarketData:
     """Build the market-data facade the user asked for. Keys live only in this request."""
+    if hosted_demo() and choice != SOURCE_SAMPLE:
+        # Defence in depth: the hosted form offers only the sample source, so reaching this means
+        # a stale widget value or a tampered session. Never fall back to the operator's token.
+        raise ValueError(
+            "This demo runs on synthetic data only; live market data is disabled here. "
+            "Run the app locally with your own API key to use live chains."
+        )
     if choice == SOURCE_SAMPLE:
         if isinstance(DEPS.md.source, FixtureSource):
             return DEPS.md
@@ -143,6 +150,25 @@ def market_for(choice: str, api_key: str, sandbox: bool) -> MarketData:
 
 def has_fixtures() -> bool:
     return isinstance(DEPS.md.source, FixtureSource) or (CFG.paths.fixtures_dir / "market").exists()
+
+
+def hosted_demo() -> bool:
+    """True on a deployment other people can open (OPTIONS_SCOUT_HOSTED_DEMO=1)."""
+    return bool(CFG.settings.hosted_demo)
+
+
+def data_sources() -> list[str]:
+    """The market-data sources the UI may offer.
+
+    A hosted demo offers the synthetic fixtures and nothing else, so no visitor can paste a
+    token, spend the operator's credits, or be shown a provider's live chains (the licence
+    allows them to the licensee only). The single place that decides this; ``market_for``
+    enforces it again on the way in.
+    """
+    sample = [SOURCE_SAMPLE] if has_fixtures() else []
+    if hosted_demo():
+        return sample
+    return [*sample, SOURCE_MARKETDATA, SOURCE_TRADIER]
 
 
 # ------------------------------------------------------------------------------ threads

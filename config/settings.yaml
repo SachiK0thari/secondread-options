@@ -1,6 +1,7 @@
 # Global settings. Env vars prefixed OPTIONS_SCOUT_ override top-level keys (e.g. OPTIONS_SCOUT_DATA_MODE).
 data_mode: fixture          # fixture | live
 llm_mode: fixture           # fixture | live | anthropic | openrouter | none
+hosted_demo: false          # true on a deployment others can open: live market data is refused
 
 paths:
   fixtures_dir: tests/fixtures

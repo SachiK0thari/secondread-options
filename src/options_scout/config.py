@@ -259,6 +259,10 @@ class UISettings(_Strict):
 class Settings(_Strict):
     data_mode: DataMode
     llm_mode: LLMMode
+    # A deployment anyone else can open. Live market data is refused outright: the hosted demo
+    # shows only the synthetic fixtures, so no provider's chains reach a third party, and no
+    # visitor can spend the operator's market-data credits. Set OPTIONS_SCOUT_HOSTED_DEMO=1.
+    hosted_demo: bool = False
     paths: Paths
     cache_ttl_seconds: CacheTTL
     llm: LLMSettings
@@ -1469,6 +1473,9 @@ def _apply_env_overrides(raw: dict[str, Any]) -> dict[str, Any]:
         env_val = os.environ.get(f"OPTIONS_SCOUT_{key.upper()}", "").strip().lower()
         if env_val:  # W42: case and spaces are normalised ("LIVE" is "live")
             out[key] = env_val
+    hosted = os.environ.get("OPTIONS_SCOUT_HOSTED_DEMO", "").strip().lower()
+    if hosted:
+        out["hosted_demo"] = hosted in {"1", "true", "yes", "on"}
     for key in _STORE_PATH_KEYS:
         env_path = os.environ.get(f"OPTIONS_SCOUT_{key.upper()}")
         if env_path:
