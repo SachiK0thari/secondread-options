@@ -19,20 +19,18 @@ from options_scout.agent.graph import (
     AGENT_ORDER,
     NODE_ORDER,
     build_graph,
-    initial_state,
     pending_interrupt,
     sqlite_checkpointer,
-    stream_resume,
-    stream_run,
     thread_config,
 )
 from options_scout.config import AppConfig, get_config, load_env
-from options_scout.core.models import ChatTurn, ScreeningReport
+from options_scout.core.models import ChatTurn, ScreeningReport, UserProfile
 from options_scout.core.report import SIMULATED_DATA_LABEL
 from options_scout.data.market import FixtureSource, MarketData
 from options_scout.llm.spend import BudgetedProvider, current_scope, set_scope
 from options_scout.rag.corpus import load_corpus
 from options_scout.rag.models import Document
+from ui import flow
 
 load_env()
 CFG: AppConfig = get_config()
@@ -54,17 +52,12 @@ STRATEGY_CHOICES: dict[str, set[str]] = {
     "Both": {"csp", "leaps"},
 }
 
-# R1: six tabs, the trade check first. Scout holds the chat and the Setup form; Candidates holds
+# R1: six tabs, the trade check first. Ask holds the chat and the Setup form; Candidates holds
 # the quality screen and the News / Bottleneck boards (signals that re-order candidates);
 # Portfolio & Goals holds both. The consumer-trend board shows only with ui.show_consumer_trends.
-TABS: tuple[str, ...] = (
-    "Check a trade",
-    "Scout",
-    "Candidates",
-    "Portfolio & Goals",
-    "Learn",
-    "Under the hood",
-)
+TABS: tuple[str, ...] = flow.TAB_NAMES
+ACTIVE_TAB = "active_tab"  # st.tabs key: the selected tab lives in session state, so code can
+# switch it (next-step buttons, "Check this put") and a rerun never resets it
 
 
 @st.cache_resource(show_spinner=False)
@@ -192,11 +185,132 @@ def set_thread(tid: str, *, interrupted: bool) -> None:
         st.session_state.pop("interrupted", None)
 
 
-def learn_thread_id() -> str:
-    if "learn_thread" not in st.session_state:
-        st.session_state["learn_thread"] = f"learn{uuid.uuid4().hex}"
-    tid: str = st.session_state["learn_thread"]
-    return tid
+def _first_user_text(tid: str) -> str:
+    return next((t.text for t in chat().history(tid) if t.role == "user"), "")
+
+
+def conversations() -> list[dict[str, str]]:
+    """Earlier conversations of this browser session, newest first (never other sessions')."""
+    listed: list[dict[str, str]] = st.session_state.setdefault("conversations", [])
+    return listed
+
+
+def _shelve_current() -> None:
+    tid = thread_id()
+    if tid and chat().history(tid):
+        label = flow.conversation_label(_first_user_text(tid))
+        conversations().insert(0, {"thread_id": tid, "label": label})
+
+
+def new_conversation() -> None:
+    """Start afresh: the current conversation moves to *Earlier conversations*, the next chat
+    message or form run opens a new thread. The saved profile stays."""
+    _shelve_current()
+    for key in ("thread_id", "interrupted", "market_strip"):
+        st.session_state.pop(key, None)
+    flash("Started a new conversation. Describe your account, or use the form.")
+
+
+def reopen_conversation(index: int) -> None:
+    """Bring an earlier conversation back; the current one takes its place in the list."""
+    listed = conversations()
+    if not 0 <= index < len(listed):
+        return
+    entry = listed.pop(index)
+    _shelve_current()
+    tid = entry["thread_id"]
+    set_thread(tid, interrupted=pending_interrupt(chat().graph, tid) is not None)
+    st.session_state.pop("market_strip", None)
+    flash(f"Reopened: {entry['label']}")
+
+
+# ------------------------------------------------------------------------------ navigation
+def open_tab(tab: str, learn_page: str | None = None) -> None:
+    """Switch the selected tab (a button callback); optionally open a page of Learn."""
+    st.session_state[ACTIVE_TAB] = tab
+    if learn_page is not None:
+        st.session_state["learn_page"] = learn_page
+
+
+def queue_chat(message: str) -> None:
+    """Send ``message`` as if typed on Ask (a button callback): the Ask tab opens and its chat
+    handler runs it on this rerun, with the same progress, badge and reply as a typed one."""
+    st.session_state["queued_chat"] = message
+    open_tab(flow.SCREEN_TAB)
+
+
+def take_queued_chat() -> str | None:
+    message: str | None = st.session_state.pop("queued_chat", None)
+    return message
+
+
+def open_trade_check(text: str) -> None:
+    """Put a trade on Check a trade and read it back there (a button callback)."""
+    st.session_state["tc_text"] = text
+    st.session_state["tc_autoread"] = True
+    st.session_state.pop("trade_thread", None)
+    open_tab(flow.TAB_NAMES[0])
+
+
+def first_visit(view: View) -> bool:
+    """Nothing started yet: no saved profile, no conversation, no checked trade, no card used."""
+    return not (
+        st.session_state.get("landing_done")
+        or saved_profile() is not None
+        or view.thread_id is not None
+        or st.session_state.get("trade_thread")
+    )
+
+
+def start_journey(tab: str) -> None:
+    """A landing card's button (a callback): open its tab; the trade card fills the example in."""
+    st.session_state["landing_done"] = True
+    if tab == flow.TAB_NAMES[0] and not st.session_state.get("tc_text"):
+        st.session_state["tc_text"] = flow.TRADE_EXAMPLE
+    open_tab(tab)
+
+
+def landing(view: View) -> None:
+    """Two ways to start, side by side above the tabs, on a first visit only."""
+    if not first_visit(view):
+        return
+    st.markdown("**Two ways to start**")
+    for i, (col, card) in enumerate(zip(st.columns(2), flow.LANDING_CARDS, strict=True)):
+        with col, st.container(border=True, height="stretch"):
+            st.markdown(f"**{card.title}**")
+            st.write(card.body)
+            st.button(
+                card.button,
+                key=f"start-{i}",
+                icon=":material/arrow_forward:",
+                on_click=start_journey,
+                args=(card.tab,),
+            )
+
+
+# ------------------------------------------------------------------------------ the saved profile
+def saved_profile() -> UserProfile | None:
+    """The session's profile: the last confirmed screen's, never a what-if's. Every form starts
+    from it; a new conversation keeps it."""
+    profile: UserProfile | None = st.session_state.get("profile")
+    return profile
+
+
+def remember_profile(profile: UserProfile) -> None:
+    previous = saved_profile()
+    if profile.knowledge_level is None and previous is not None:
+        # experience does not change between screens: a request that does not state it keeps it
+        profile = profile.model_copy(update={"knowledge_level": previous.knowledge_level})
+    st.session_state["profile"] = profile
+
+
+def _remember_from(result: ChatResult) -> None:
+    """Save the profile of a confirmed new or refined screen (a what-if never replaces it)."""
+    if result.status != "completed" or result.turn.intent not in ("new_screen", "refine_profile"):
+        return
+    rep = chat().graph.get_state(thread_config(result.thread_id)).values.get("report")
+    if rep is not None:
+        remember_profile(rep.profile)
 
 
 # ------------------------------------------------------------------------------ running
@@ -220,27 +334,15 @@ def progress_value(agent: str) -> float:
     return (AGENT_ORDER.index(agent) + 1) / len(AGENT_ORDER)
 
 
-def run_screen(graph: Any, profile: dict[str, Any], tid: str, on_update: ProgressFn) -> None:
-    """Run the full graph from a form profile (the setup form on the Scout tab); consumes the stream synchronously."""
-    interrupted = False
-    for update in stream_run(graph, initial_state("", profile), tid):
-        for node, payload in update.items():
-            if node == "__interrupt__":
-                interrupted = True
-                continue
-            on_update(node, payload if isinstance(payload, dict) else {})
-    set_thread(tid, interrupted=interrupted)
-
-
-def resume_screen(graph: Any, tid: str, answer: dict[str, Any], on_update: ProgressFn) -> None:
-    interrupted = False
-    for update in stream_resume(graph, tid, answer):
-        for node, payload in update.items():
-            if node == "__interrupt__":
-                interrupted = True
-                continue
-            on_update(node, payload if isinstance(payload, dict) else {})
-    set_thread(tid, interrupted=interrupted)
+def run_form_screen(profile: dict[str, Any], on_update: ProgressFn) -> ChatResult:
+    """A screen from the Setup form, as a turn of the current conversation (a new one when the
+    chat is empty): the chat shows the form's summary as the user turn and the screen's reply."""
+    tid = thread_id() or new_thread_id()
+    model = UserProfile.model_validate(profile)
+    result = chat().send_profile(tid, flow.form_turn_text(model), profile, on_update=on_update)
+    set_thread(result.thread_id, interrupted=result.status == "interrupted")
+    _remember_from(result)
+    return result
 
 
 def send_message(text: str, on_update: ProgressFn | None = None) -> ChatResult:
@@ -248,6 +350,7 @@ def send_message(text: str, on_update: ProgressFn | None = None) -> ChatResult:
     tid = thread_id() or new_thread_id()
     result = chat().send(tid, text, on_update=on_update)
     set_thread(result.thread_id, interrupted=result.status == "interrupted")
+    _remember_from(result)
     return result
 
 
@@ -256,6 +359,7 @@ def resume_message(answer: dict[str, Any], on_update: ProgressFn | None = None) 
     assert tid is not None
     result = chat().resume(tid, answer, on_update=on_update)
     set_thread(result.thread_id, interrupted=result.status == "interrupted")
+    _remember_from(result)
     return result
 
 
@@ -321,6 +425,39 @@ def banner() -> None:
     st.warning(f"⚠️ {DISCLAIMER}  {data_label(CFG.settings.data_mode)}")
 
 
+def context_line(view: View) -> None:
+    """Above the tabs: which screen every tab is showing (or that one is waiting to run), and the
+    saved profile when the screen on view is a what-if that differs from it."""
+    saved = saved_profile()
+    if view.report is not None:
+        on_view = view.report.profile
+        note = ""
+        if saved is not None and not flow.same_profile(saved, on_view):
+            note = f" (a what-if; your profile is {flow.context_text(saved)})"
+        st.caption(
+            md(
+                f"**Screen on view:** {flow.context_text(on_view)}{note}. Every tab shows this "
+                "screen except **Check a trade**, which checks one trade."
+            )
+        )
+    elif view.interrupt is not None:
+        st.caption(f"**A screen is waiting** for you to confirm your profile on **{TABS[1]}**.")
+    elif saved is not None:
+        st.caption(md(f"**Your profile:** {flow.context_text(saved)}. No screen on view yet."))
+
+
+# ------------------------------------------------------------------------------ flash messages
+def flash(message: str) -> None:
+    """Queue a toast for the next script run: a toast raised just before ``st.rerun()`` is lost."""
+    st.session_state["flash"] = message
+
+
+def show_flash() -> None:
+    message = st.session_state.pop("flash", None)
+    if message:
+        st.toast(message)
+
+
 # ------------------------------------------------------------------------------ spend guard (D6)
 def start_spend_scope() -> None:
     """Charge this script run's model calls to this browser session's budget (hosted demo).
@@ -366,10 +503,15 @@ def pct(x: float | None, d: int = 1) -> str:
     return "n/a" if x is None else f"{x * 100:.{d}f}%"
 
 
-def compliance_badge(report: Any, key: str) -> None:
-    """The small Compliance ✓ badge with an expander listing the checks that ran (13.1)."""
+def compliance_badge(report: Any, key: str, trace: str = "") -> None:
+    """The small Compliance ✓ badge with an expander listing the checks that ran (13.1).
+
+    ``trace`` (the routed intent and thread, for a chat turn) is shown inside the expander, so
+    the reply itself carries no internal ids."""
     if report is None:
         st.caption("Compliance: no report attached")
+        if trace:
+            st.caption(trace)
         return
     mark = "✓" if report.passed else "✗"
     with st.expander(
@@ -383,6 +525,8 @@ def compliance_badge(report: Any, key: str) -> None:
             f"{v.numbers_checked} numbers checked, {len(v.ungrounded_numbers)} ungrounded · "
             f"{v.citations_checked} citation tag(s) checked · attempt {report.attempts}"
         )
+        if trace:
+            st.caption(trace)
 
 
 def citations_expander(citations: list[Any], key: str) -> None:

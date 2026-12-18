@@ -27,9 +27,9 @@ from options_scout.agent.nodes.audit import FALLBACK_SENTENCE
 from options_scout.core.models import TradeCheck
 from options_scout.core.payoff import breakevens, payoff_curve
 from options_scout.core.trade_check import legs_for
-from ui import charts, session
+from ui import charts, flow, session
 
-EXAMPLE = "sell 1 NKE 60 put, 30 days, $1.20. 25k conservative cash account"
+EXAMPLE = flow.TRADE_EXAMPLE
 STRATEGIES = {
     "short_put": "Sell a cash-secured put",
     "covered_call": "Sell a covered call",
@@ -71,13 +71,34 @@ def _num(v: Any, default: float = 0.0) -> float:
     return float(v) if isinstance(v, int | float) else default
 
 
+# what the trade may leave out and the saved profile fills, and how each is named
+PROFILE_GAPS = {
+    "account_size": "account_value",
+    "account_type": "account_type",
+    "risk_profile": "risk_profile",
+}
+GAP_NAMES = {
+    "account_size": "account size",
+    "account_type": "account type",
+    "risk_profile": "risk profile",
+}
+
+
 def _review_form(intr: dict[str, Any], today: date) -> None:
-    p = intr.get("parsed") or {}
+    p, filled = flow.fill_gaps(
+        dict(intr.get("parsed") or {}), session.saved_profile(), PROFILE_GAPS
+    )
     with st.form("tc_review", border=True):
         st.markdown("**Trade as read.** Correct anything that was misread, then check it.")
-        missing = intr.get("needs_clarification") or []
+        missing = [m for m in intr.get("needs_clarification") or [] if m not in filled]
         if missing:
             st.caption("Still needed: " + ", ".join(map(str, missing)))
+        if filled:
+            st.caption(
+                "Filled from your profile: "
+                + ", ".join(GAP_NAMES[f] for f in filled)
+                + ". Change them here if this trade is for another account."
+            )
         c1, c2, c3 = st.columns(3)
         ticker = c1.text_input("Ticker", p.get("ticker") or "", key="tc_ticker")
         keys = list(STRATEGIES)
@@ -216,8 +237,14 @@ def render(view: session.View) -> None:
         "you whether to place the trade."
     )
     session.education_label()
+    st.caption(
+        "This check stands apart from any screen. It reads the figures in your trade; anything "
+        "the trade leaves out (account size, account type, risk profile) comes from your "
+        "profile, and you can change it before checking."
+    )
     text = st.text_area("Your trade", placeholder=EXAMPLE, key="tc_text", height=80)
-    if st.button("Read the trade", key="tc_read", type="primary"):
+    autoread = st.session_state.pop("tc_autoread", False)  # a put sent from Candidates
+    if st.button("Read the trade", key="tc_read", type="primary") or autoread:
         if text.strip():
             _read(text.strip())
         else:
@@ -243,5 +270,25 @@ def render(view: session.View) -> None:
     check: TradeCheck | None = values.get("trade_check")
     if check is not None and released:
         _figures(check)
+        _screen_button(check)
         with st.expander("Under the hood: the payload the reply was written from"):
             st.json(values.get("explain_payload") or {})
+
+
+def _screen_button(check: TradeCheck) -> None:
+    """From one checked put to a screen of puts for the same account, in the Ask chat."""
+    s = check.spec
+    if s.strategy != "short_put":
+        return
+    if s.account_size is None:
+        st.caption("State an account size to screen other puts for this account.")
+        return
+    st.button(
+        "Screen puts for this account",
+        key="tc_screen",
+        icon=":material/manage_search:",
+        on_click=session.queue_chat,
+        args=(flow.screen_request_for(s.account_size, s.account_type, s.risk_profile),),
+        help="Asks for a screen of cash-secured puts with this account's size, type and risk "
+        f"profile, in the chat on the **{flow.SCREEN_TAB}** tab.",
+    )

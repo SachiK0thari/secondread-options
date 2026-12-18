@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KNOWLEDGE = ROOT / "knowledge"
 AUTHORED = ("basics", "concepts", "tax")  # rules are generated, filings are excerpts
 
-TABS = r"(?:Setup|Candidates|Portfolio & Risk|Goals|Learn|Trends & News|Under the hood)"
+TABS = r"(?:Check a trade|Ask|Setup|Candidates|Portfolio & Goals|Portfolio & Risk|Goals|Learn|Trends & News|Under the hood)"
 CLAIM_START = re.compile(
     rf"(?:This app|The app|The report|The (?:CSP|LEAPS|PMCC) screener|The {TABS} tab)\b"
 )

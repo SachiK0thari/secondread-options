@@ -184,7 +184,7 @@ def greeks_explained(c: OptionCandidate) -> list[tuple[str, str, str]]:
 
 
 def profile_from_interrupt(intr: dict[str, Any]) -> dict[str, Any]:
-    """Defaults for the editable profile the Scout tab shows while a run waits for review."""
+    """Defaults for the editable profile the Ask tab shows while a run waits for review."""
     parsed = dict(intr.get("parsed") or {})
     return {
         "buying_power": float(parsed.get("buying_power") or 50_000.0),

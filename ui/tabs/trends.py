@@ -343,7 +343,8 @@ def _news_board(view: session.View) -> None:
     flags = list(view.state.get("news_flags") or [])
     if not briefs:
         st.info(
-            "Run a screen, or ask Scout *any news on COST before expiry?*, to fill the news desk."
+            "Run a screen, or ask on the **Ask** tab *any news on COST before expiry?*, to fill the "
+            "news desk."
         )
         return
     if flags:
@@ -383,7 +384,7 @@ def _news_board(view: session.View) -> None:
                 )
     for turn in reversed(view.history):
         if turn.role == "assistant" and turn.intent == "news":
-            with st.expander("Scout's news reply", expanded=False):
+            with st.expander("News reply", expanded=False):
                 st.markdown(session.md(turn.text))
                 session.compliance_badge(turn.compliance, "news-badge")
                 session.citations_expander(turn.citations, "news-cites")

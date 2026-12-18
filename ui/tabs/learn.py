@@ -15,7 +15,7 @@ from options_scout.core import payoff as po
 from options_scout.core import tax as tax_core
 from options_scout.core.models import OptionCandidate
 from options_scout.rag.models import Document
-from ui import charts, compute, glossary, session, theme
+from ui import charts, compute, flow, glossary, session, theme
 from ui.session import CFG, education_label, md, money
 
 PAGES = (
@@ -122,7 +122,7 @@ def _learning_path(view: session.View) -> None:
     st.markdown("### Learning path")
     level, origin = reader_level(view)
     st.caption(
-        f"Reading level: **{level}** ({origin}). It sets which stage opens first, how Scout "
+        f"Reading level: **{level}** ({origin}). It sets which stage opens first, how SecondRead "
         "words its explanations and which documents a cited answer leads with. Tick a page when "
         "you have read it; progress is kept for this browser session."
     )
@@ -188,10 +188,13 @@ def _doc_page(view: session.View, doc_id: str, docs: list[Document] | None = Non
     st.caption(f"Citation: [{doc.source}]({doc.url}) · knowledge/{doc.kind}/{doc.id}")
     if st.button("Ask the Education agent (cited, compliance-checked)", key=f"ask-{doc_id}"):
         question = f"What is {_short_title(doc.title)}?"
+        # the question joins the conversation on Ask; the answer also shows here
         with st.status("Education → Compliance…", expanded=False) as status:
-            result = session.chat().send(session.learn_thread_id(), question)
+            result = session.send_message(question)
             status.update(label="Answered", state="complete")
         st.session_state["learn_answer"] = result.turn
+        session.flash(flow.SENT_TO_CHAT)
+        st.rerun()  # the Ask tab rendered first: show the new turn there too
     turn = st.session_state.get("learn_answer")
     if turn is not None:
         with st.chat_message("assistant"):
@@ -299,7 +302,7 @@ def _greeks(view: session.View) -> None:
     st.markdown("### What the Greeks say about one candidate")
     cands = _candidates(view)
     if not cands:
-        st.info("Run a screen first; this page reads the Greeks of a screened candidate.")
+        st.info(flow.needs_screen("The Greeks of a screened candidate"))
         return
     pick = st.selectbox("Candidate", [c.id for c in cands], key="greek_pick")
     c = next(x for x in cands if x.id == pick)
@@ -445,11 +448,13 @@ def _tax_accounts(view: session.View) -> None:
     question = st.text_input(
         "Ask the Tax agent", placeholder="What happens to my taxes if I get assigned?", key="tax_q"
     )
-    if st.button("Ask (cited, compliance check 11)", key="tax_ask") and question.strip():
+    if st.button("Ask", key="tax_ask") and question.strip():
         with st.status("Tax & Accounts → Compliance…", expanded=False) as status:
-            result = session.chat().send(session.learn_thread_id(), question.strip())
+            result = session.send_message(question.strip())
             status.update(label="Answered", state="complete")
         st.session_state["tax_answer"] = result.turn
+        session.flash(flow.SENT_TO_CHAT)
+        st.rerun()  # the Ask tab rendered first: show the new turn there too
     turn = st.session_state.get("tax_answer")
     if turn is not None:
         with st.chat_message("assistant"):

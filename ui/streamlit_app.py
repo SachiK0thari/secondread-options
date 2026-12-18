@@ -38,12 +38,12 @@ except EnvConfigError as exc:
 
 from ui import session  # noqa: E402
 from ui.tabs import (  # noqa: E402
+    ask,
     candidates,
     goals,
     learn,
     portfolio,
     quality,
-    scout,
     setup,
     trade_check,
     trends,
@@ -52,20 +52,21 @@ from ui.tabs import (  # noqa: E402
 
 
 def _stacked(*renders: Any) -> Any:
-    """One tab that renders several sections one after another, divided."""
+    """One tab that renders several sections one after another, divided. A section that returns
+    ``False`` drew nothing, so it gets no divider (no two dividers with a gap between them)."""
 
     def render(view: session.View) -> None:
         for i, r in enumerate(renders):
-            if i:
-                st.divider()
-            r(view)
+            gap = st.container() if i else None  # filled after the section, kept in place
+            if r(view) is not False and gap is not None:
+                gap.divider()
 
     return render
 
 
 RENDERERS = (
     trade_check.render,
-    _stacked(scout.render, setup.render),
+    _stacked(ask.render, setup.render),
     _stacked(quality.render, candidates.render, trends.render),
     _stacked(portfolio.render, goals.render),
     learn.render,
@@ -88,9 +89,20 @@ except KnowledgeBaseEmptyError as exc:
 session.start_spend_scope()
 session.banner()
 st.title("SecondRead-Options")
-session.spend_notice()
+# Every slot above the tabs is always created, filled or not: an element that appears or
+# vanishes above st.tabs moves the tab bar, and Streamlit then resets it to the first tab.
+with st.container():
+    session.spend_notice()
+session.show_flash()
 view = session.current()
-for tab, render in zip(st.tabs(list(session.TABS)), RENDERERS, strict=True):
+with st.container():
+    session.context_line(view)  # which screen every tab shows, so no tab has to say it
+with st.container():
+    session.landing(view)  # a first visit only: the two ways to start
+# The selected tab is session state (key + on_change="rerun"), so a button can open another tab
+# and no rerun resets it. Every tab still renders on every run: the tabs read one View.
+tabs = st.tabs(list(session.TABS), key=session.ACTIVE_TAB, on_change="rerun")
+for tab, render in zip(tabs, RENDERERS, strict=True):
     with tab:
         render(view)
         st.divider()

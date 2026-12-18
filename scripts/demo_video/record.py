@@ -747,9 +747,9 @@ def warm_up(browser: Any, port: int, scenes: list[dict[str, Any]]) -> None:
     ctx = browser.new_context(viewport={"width": VIEW_W, "height": VIEW_H})
     page = ctx.new_page()
     page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
-    scout = page.get_by_role("tab", name="Scout")
-    scout.wait_for(timeout=180_000)
-    scout.click()  # "Check a trade" is the first tab (R1); the chat input lives on Scout
+    ask = page.get_by_role("tab", name="Ask")
+    ask.wait_for(timeout=180_000)
+    ask.click()  # "Check a trade" is the first tab (R1); the chat input lives on Ask
     box = page.locator('textarea[data-testid="stChatInputTextArea"]').filter(visible=True).first
     box.fill(text)
     box.press("Enter")
@@ -949,7 +949,7 @@ def record(cut: str, args: argparse.Namespace, voice: Voice, slides: dict[str, s
             ctx.add_init_script(OVERLAY_JS)
             page = ctx.new_page()
             page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
-            page.get_by_role("tab", name="Scout").wait_for(timeout=180_000)
+            page.get_by_role("tab", name="Ask").wait_for(timeout=180_000)
             page.wait_for_function(
                 "() => !!window.__demo && !!document.getElementById('demo-cursor')"
             )

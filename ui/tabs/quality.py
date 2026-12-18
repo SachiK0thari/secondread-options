@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from ui import charts, session, theme
+from ui import charts, flow, session, theme
 from ui.components import market_strip
 from ui.session import CFG, pct
 
@@ -21,7 +21,7 @@ def render(view: session.View) -> None:
     )
     report = view.report
     if report is None:
-        st.info("Run a screen on the Scout tab (chat or form) to see which stocks passed the gate.")
+        st.info(flow.needs_screen("The stocks that pass this gate, and their option candidates,"))
         return
     market_strip.render(view)
     kept = [q for q in report.quality if q.passed]

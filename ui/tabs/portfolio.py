@@ -9,7 +9,7 @@ import streamlit as st
 from options_scout.agent.nodes.holdings_reply import DIVERSIFICATION_CAPTION
 from options_scout.core import report as report_md
 from options_scout.core.compliance import WITHHELD_NOTICE
-from ui import charts, compute, session, theme
+from ui import charts, compute, flow, session, theme
 from ui.session import CFG, md, money, pct
 
 HOLDINGS_EXAMPLE = "200 AAPL at 150, MSFT 100 @ 300, 40 SPY, 10 COST at 800"
@@ -42,6 +42,7 @@ def _holdings_section(view: session.View) -> None:
                 st.error(f"{type(exc).__name__}: {exc}")
             else:
                 status.update(label="Done", state="complete")
+                session.flash(flow.SENT_TO_CHAT)
                 st.rerun()
     analysis = view.state.get("holdings_analysis")
     if analysis is None or not analysis.positions:
@@ -132,7 +133,7 @@ def _holdings_section(view: session.View) -> None:
         st.caption(md(note))
     for turn in reversed(view.history):
         if turn.role == "assistant" and turn.intent == "holdings":
-            with st.expander("Scout's holdings reply", expanded=False):
+            with st.expander("Holdings reply", expanded=False):
                 st.markdown(session.md(turn.text))
                 session.compliance_badge(turn.compliance, "holdings-badge")
                 session.citations_expander(turn.citations, "holdings-cites")
@@ -145,7 +146,7 @@ def render(view: session.View) -> None:
     _holdings_section(view)
     st.divider()
     if report is None:
-        st.info("Run a screen to see how candidates fit your buying power and risk limits.")
+        st.info(flow.needs_screen("Sized positions and risk-limit checks"))
         return
     if report.withheld:
         st.error(

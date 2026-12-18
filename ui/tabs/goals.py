@@ -1,6 +1,6 @@
 """Goals section of the Portfolio & Goals tab (Phase 12, 12.3): the Goal Planning agent's surface.
 
-A small form composes the goal as a chat message, so the reply follows the same path as the Scout
+A small form composes the goal as a chat message, so the reply follows the same path as the Ask
 tab (Orchestrator → Goal Planning → Compliance). The charts below read the thread's computed
 ``GoalPlan``; nothing on this page is computed in the UI.
 """
@@ -12,7 +12,7 @@ from typing import Any
 import streamlit as st
 
 from options_scout.core.models import ChatTurn, GoalPlan
-from ui import charts, session, theme
+from ui import charts, flow, session, theme
 
 KINDS = ("Monthly income", "Grow to a balance", "FIRE")
 VARIANTS = ("regular", "lean", "fat", "coast", "barista")
@@ -20,7 +20,7 @@ STATUS_LABEL = {"fits": "fits", "stretch": "stretch", "does_not_fit": "does not 
 
 
 def _compose(kind: str, f: dict[str, Any]) -> str:
-    """The sentence the form sends to Scout; the agent parses it like any typed message."""
+    """The sentence the form sends to the chat on Ask; the agent parses it like any typed message."""
     parts: list[str] = []
     if f.get("start"):
         parts.append(f"I have ${f['start']:,.0f}")
@@ -42,11 +42,23 @@ def _compose(kind: str, f: dict[str, Any]) -> str:
     return " ".join(parts).replace(" .", ".").replace(" ,", ",")
 
 
-def _form() -> str | None:
+def _form(view: session.View) -> str | None:
+    profile = session.saved_profile() or (view.report.profile if view.report is not None else None)
     with st.form("goal_form", border=True):
         kind = st.radio("Goal", KINDS, horizontal=True, key="goal_kind")
         c1, c2, c3 = st.columns(3)
-        start = c1.number_input("Balance today ($)", 0.0, 50_000_000.0, 60_000.0, step=1_000.0)
+        start = c1.number_input(
+            "Balance today ($)",
+            0.0,
+            50_000_000.0,
+            flow.default_balance(profile),
+            step=1_000.0,
+            help=(
+                "Starts from your profile."
+                if profile is not None
+                else "Run a screen first and this starts from your profile."
+            ),
+        )
         contribution = c2.number_input("Added per month ($)", 0.0, 1_000_000.0, 0.0, step=100.0)
         fields: dict[str, Any] = {"start": start, "contribution": contribution}
         if kind == "Monthly income":
@@ -73,7 +85,7 @@ def _form() -> str | None:
             fields["part_time"] = w2.number_input(
                 "Part-time income, barista ($/year)", 0.0, 1_000_000.0, 0.0, step=1_000.0
             )
-        submitted = st.form_submit_button("Ask Scout", type="primary")
+        submitted = st.form_submit_button("Check this goal", type="primary")
     return _compose(kind, fields) if submitted else None
 
 
@@ -168,7 +180,7 @@ def render(view: session.View) -> None:
         "the options view. Every number is computed; the text passes Compliance check 9."
     )
     session.education_label()
-    message = _form()
+    message = _form(view)
     if message:
         with st.status("Planning…", expanded=False) as status:
             try:
@@ -178,12 +190,13 @@ def render(view: session.View) -> None:
                 st.error(f"{type(exc).__name__}: {exc}")
             else:
                 status.update(label="Done", state="complete")
+                session.flash(flow.SENT_TO_CHAT)
                 st.rerun()
     plan: GoalPlan | None = view.state.get("goal_plan")
     turn = _last_goal_turn(view)
     if plan is None:
         st.info(
-            "No goal yet. Fill in the form or ask Scout, for example: "
+            "No goal yet. Fill in the form, or ask on the **Ask** tab, for example: "
             "*Can I make $400 a month from this account?*"
         )
         return
@@ -202,7 +215,7 @@ def render(view: session.View) -> None:
         for a in plan.assumptions:
             st.markdown(f"- {session.md(a)}")
     if turn is not None:
-        st.markdown("**Scout's explanation**")
+        st.markdown("**The explanation**")
         st.markdown(session.md(turn.text))
         session.compliance_badge(turn.compliance, "goal-badge")
         session.citations_expander(turn.citations, "goal-cites")

@@ -143,6 +143,36 @@ class ChatSession:
         values = self._values(thread_id)
         return self._finish(thread_id, values.get("intent"), values)
 
+    def send_profile(
+        self,
+        thread_id: str,
+        text: str,
+        profile: dict[str, Any],
+        *,
+        on_update: OnUpdate | None = None,
+    ) -> ChatResult:
+        """A screen from a form: a turn of the same conversation whose profile is already
+        confirmed, so it runs without the review pause. ``text`` is the user turn the chat shows
+        for it. An empty thread runs the screen itself; a thread with turns hands it to the
+        next follow-on thread (``<thread>-2`` …), which carries the conversation, as a typed
+        request for a new screen does."""
+        history = self.history(thread_id)
+        busy = bool(history) or bool(self._values(thread_id))
+        run_on = self._new_thread_id(thread_id) if busy else thread_id
+        user = ChatTurn(role="user", text=text, thread_id=run_on)
+        self._pending.pop(thread_id, None)  # carried below with the stored turns
+        handoff: dict[str, Any] = {
+            "intent": "new_screen",
+            "request_text": "",
+            "profile": profile,
+            "review_requested": False,
+            "diff": [],
+            "holdings": list(self._values(thread_id).get("holdings") or []),
+        }
+        return self._run_new_thread(
+            run_on, handoff, [*history, user], on_update, prefix="", compliance=None
+        )
+
     def history(self, thread_id: str) -> list[ChatTurn]:
         stored = list(self._values(thread_id).get("chat_history") or [])
         return [*stored, *self._pending.get(thread_id, [])]
@@ -222,8 +252,9 @@ class ChatSession:
         diff = handoff.get("diff") or []
         if not prefix:
             what = "A refined screen" if handoff["intent"] == "refine_profile" else "A new screen"
-            prefix = f"**{what}** is running on thread `{new_id}`" + (
-                f" with these changes: {'; '.join(diff)}." if diff else "."
+            # the follow-on thread id stays out of the reply (it is in the turn's trace)
+            prefix = f"**{what}**" + (
+                f" with these changes: {'; '.join(diff)}." if diff else " for this request."
             )
         self._pending[new_id] = [*self.history(thread_id)[:-1], carried[-1]]
         if not run_handoffs:

@@ -1,7 +1,7 @@
 """Streamlit tests for the multi-tab app (PRD step 10.6): fixture mode, no network, ``AppTest``.
 
-Each test drives the real script: the Setup form or the Scout chat runs the LangGraph pipeline
-in-process on bundled fixtures, then the nine tabs render from the checkpointed state.
+Each test drives the real script: the Setup form or the Ask chat runs the LangGraph pipeline
+in-process on bundled fixtures, then the six tabs render from the checkpointed state.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[2] / "ui" / "streamlit_app.py"
 TABS = [  # R1: six tabs, the trade check first
     "Check a trade",
-    "Scout",
+    "Ask",
     "Candidates",
     "Portfolio & Goals",
     "Learn",
@@ -64,10 +64,14 @@ def test_six_tabs_render_with_no_report() -> None:
     at = _app(120)
     assert [t.label for t in at.tabs] == TABS
     assert len(at.chat_input) == 1
-    # every tab tells the user what to do; nothing crashes without a report
+    # every tab tells the user what to do, in one shared sentence; nothing crashes without a report
     infos = " ".join(i.value for i in at.info)
-    assert "Results will appear here" in infos
-    assert "Run a screen" in infos
+    assert "appear after a screen. Start one on the **Ask** tab" in infos
+    assert infos.count("appear after a screen") == 3  # Setup, Candidates, Portfolio: once each
+    # no screen yet, so no "Screen on view" line above the tabs
+    assert not any("Screen on view" in c.value for c in at.caption)
+    # the privacy note stays beside the form
+    assert any("saved on this machine for 7 days" in c.value for c in at.caption)
     assert at.number_input(key="bp").label.startswith("Buying power")
     assert at.radio(key="strategy").options == ["Cash-secured puts", "LEAPS calls", "Both"]
     assert "Simulated data, not real quotes (offline)" in at.radio(key="ds_choice").options
@@ -124,23 +128,108 @@ def test_leaps_only_run() -> None:
     assert not any("Cash-secured put candidates" in h for h in headers)
 
 
-def test_setup_form_folds_away_once_a_screen_has_run() -> None:
-    """The form starts a separate screen on a new thread, so once the conversation has a result
-    it is folded behind a toggle: its defaults must not read as the current run's profile."""
+def _user_turns(at: AppTest) -> list[str]:
+    return [m.markdown[0].value for m in at.chat_message if m.name == "user"]
+
+
+def test_a_form_screen_is_a_turn_of_the_conversation_and_folds_the_form() -> None:
+    """The Setup form is another way to type: its screen lands in the chat as a turn, with the
+    run summary inside the reply, and the form then folds behind "Prefer a form?"."""
     at = _app(120)
-    assert not [t for t in at.toggle if t.key == "setup_form_open"]  # no screen yet: form open
+    assert not [t for t in at.toggle if t.key == "setup_form_open"]  # nothing yet: form open
     at = _run_form(at, strategy="Cash-secured puts", buying_power=60_000.0)
+    assert _user_turns(at) == [
+        "Screen from the form: \\$60,000 cash account · conservative · intermediate · "
+        "cash-secured puts."
+    ]
+    reply = at.chat_message[-1]
+    assert reply.markdown[0].value.startswith("**Screen complete**")
+    assert {m.label for m in reply.metric} >= {"Stocks passing quality gate", "Positions sized"}
+    assert not any("Screen complete. The **Candidates**" in s.value for s in at.success)
     toggle = at.toggle(key="setup_form_open")
-    assert toggle.value is False
-    assert toggle.label.startswith("Run a separate screen")
+    assert toggle.value is False and toggle.label.startswith("Prefer a form?")
     assert not [n for n in at.number_input if n.key == "bp"]
-    assert not [b for b in at.button if b.key == "run"]
-    # the run's own profile is still stated, from the report
-    assert any("$60,000 cash account" in c.value for c in at.caption)
     toggle.set_value(True).run()
     assert not at.exception, [e.message for e in at.exception]
-    assert at.number_input(key="bp").label.startswith("Buying power")
+    assert at.number_input(key="bp").value == 60_000.0  # the form starts from the profile
     assert at.button(key="run").label == "Find candidates"
+
+
+def test_the_saved_profile_names_the_screen_and_fills_every_form() -> None:
+    at = _run_form(
+        _app(),
+        strategy="Cash-secured puts",
+        buying_power=80_000.0,
+        **{"selectbox:level": "beginner", "selectbox:risk": "balanced"},
+    )
+    line = [c.value for c in at.caption if "Screen on view" in c.value]
+    assert len(line) == 1
+    assert "80,000 cash account · balanced · beginner · cash-secured puts" in line[0]
+    # the Goals form starts from the profile, and says where its reply went
+    balance = next(n for n in at.number_input if n.label == "Balance today ($)")
+    assert balance.value == 80_000.0
+    at.button(key="FormSubmitter:goal_form-Check this goal").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert any("Sent to your conversation on the **Ask** tab" in t.value for t in at.toast)
+    # a new conversation keeps the profile: an unstated risk appetite comes from it
+    at.button(key="new_conversation").click().run()
+    at = _chat(at, "I have $40,000 in a cash account. Show me CSPs.")
+    assert at.session_state.get("interrupted") is True
+    assert at.selectbox(key="rv_risk").value == "balanced"
+    assert any("Filled from your profile: risk appetite" in c.value for c in at.caption)
+    # the trade check fills what the trade leaves out, and says so
+    at.text_area(key="tc_text").set_value("sell 1 NKE 60 put, 30 days, $1.20")
+    at.button(key="tc_read").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.number_input(key="tc_account").value == 80_000.0
+    assert at.selectbox(key="tc_risk").value == "balanced"
+    assert any(c.value.startswith("Filled from your profile:") for c in at.tabs[0].caption)
+
+
+def test_a_form_screen_keeps_the_conversation_and_old_ones_can_be_reopened() -> None:
+    at = _chat(_app(), "What is assignment?")
+    first = at.session_state["thread_id"]
+    at.toggle(key="setup_form_open").set_value(True).run()
+    at = _run_form(at, strategy="Cash-secured puts")
+    users = _user_turns(at)
+    assert users[0] == "What is assignment?" and users[-1].startswith("Screen from the form:")
+    assert at.session_state["thread_id"] == f"{first}-2"
+    # start afresh: the conversation is listed and comes back
+    at.button(key="new_conversation").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert "thread_id" not in at.session_state and len(at.chat_message) == 0
+    assert any("Started a new conversation" in t.value for t in at.toast)
+    listed = next(e for e in at.expander if e.label.startswith("Earlier conversations"))
+    assert listed.label == "Earlier conversations (1)"
+    at.button(key="reopen-0").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["thread_id"] == f"{first}-2"
+    assert _user_turns(at)[0] == "What is assignment?"
+
+
+def test_check_this_put_and_screen_puts_for_this_account() -> None:
+    at = _run_form(_app(), strategy="Cash-secured puts", buying_power=60_000.0)
+    pick = at.selectbox(key="check_put_pick")
+    put = pick.value
+    at.button(key="check_put").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["active_tab"] == "Check a trade"
+    ticker = put.split("-")[1]
+    assert at.text_input(key="tc_ticker").value == ticker  # read back, ready to check
+    assert at.number_input(key="tc_account").value == 60_000.0
+    at.button(key="FormSubmitter:tc_review-Check this trade").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    at.button(key="tc_screen").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["active_tab"] == "Ask"
+    assert _user_turns(at)[-1] == (
+        "I have \\$60,000 in a cash account, conservative. Show me cash-secured puts."
+    )
+    # that request did not state an experience level: the saved one carries over, and the
+    # screen is the same account, not a what-if
+    assert at.session_state["profile"].knowledge_level == "intermediate"
+    line = next(c.value for c in at.caption if "Screen on view" in c.value)
+    assert "60,000 cash account · conservative" in line and "what-if" not in line
 
 
 def test_both_strategies_fill_every_tab() -> None:
@@ -187,7 +276,14 @@ def test_chat_turn_renders_a_compliance_badge() -> None:
     answer = at.chat_message[-1].markdown[0].value
     assert "[S1]" in answer
     assert any(e.label.startswith("Sources (") for e in at.expander)
-    assert any("intent: `concept`" in c.value for c in at.caption)
+    # the reply ends with where to go next; the raw intent moved into the Compliance expander
+    badge = next(e for e in at.expander if e.label.startswith("Compliance"))
+    assert any("intent: `concept`" in c.value for c in badge.caption)
+    nxt = next(b for b in at.button if b.label == "More in Learn")
+    nxt.click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["active_tab"] == "Learn"
+    assert at.radio(key="learn_page").value == "Concepts"
 
 
 def test_chat_describe_confirm_what_if_and_off_topic() -> None:
@@ -213,6 +309,10 @@ def test_chat_describe_confirm_what_if_and_off_topic() -> None:
     assert at.session_state["thread_id"] == f"{thread}-2"
     reply = at.chat_message[-1].markdown[0].value
     assert reply.startswith("**What-if.**") and "100,000 → 30,000" in reply
+    # the line above the tabs says the screen on view is a what-if, and names the saved profile
+    line = next(c.value for c in at.caption if "Screen on view" in c.value)
+    assert "30,000 margin account" in line
+    assert "(a what-if; your profile is \\$100,000 margin account · balanced" in line
     assert "could not produce an explanation" not in reply
     chat = at.session_state["chat_session"]
     last = chat.history(f"{thread}-2")[-1]
@@ -601,6 +701,8 @@ def test_bottleneck_charts_draw_the_series_and_the_markers() -> None:
 def test_check_a_trade_reads_confirms_and_shows_the_checked_figures() -> None:
     at = _app(120)
     assert at.tabs[0].label == "Check a trade"
+    # the trade check says it stands apart from any screen
+    assert any("stands apart from any screen" in c.value for c in at.tabs[0].caption)
     at.text_area(key="tc_text").set_value("sell 1 NKE 60 put, 30 days, $1.20")
     at.button(key="tc_read").click().run()
     assert not at.exception, [e.message for e in at.exception]
@@ -630,3 +732,41 @@ def test_each_browser_session_gets_its_own_spend_scope_and_no_notice_offline() -
     scope = first.session_state["spend_scope"]
     assert len(scope) == 32 and scope != second.session_state["spend_scope"]
     assert not any("model budget" in i.value for i in first.info)
+
+
+def test_the_slots_above_the_tabs_are_always_there() -> None:
+    """An element that appears above st.tabs moves the tab bar and resets it to the first tab, so
+    the context line and the spend notice sit in containers created on every run."""
+    source = (Path(__file__).resolve().parents[2] / "ui" / "streamlit_app.py").read_text()
+    assert "with st.container():\n    session.spend_notice()" in source
+    assert "with st.container():\n    session.context_line(view)" in source
+    assert "with st.container():\n    session.landing(view)" in source
+    # and the selected tab is session state, so buttons can open a tab
+    assert 'key=session.ACTIVE_TAB, on_change="rerun"' in source
+
+
+# ---------------------------------------------------------------------------- landing cards
+def _landing(at: AppTest) -> list[str]:
+    return [b.label for b in at.button if b.key in ("start-0", "start-1")]
+
+
+def test_first_visit_shows_two_ways_to_start_and_the_trade_card_opens_the_trade_check() -> None:
+    at = _app(120)
+    assert _landing(at) == ["Check a trade", "Ask"]
+    at.button(key="start-0").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["active_tab"] == "Check a trade"
+    assert at.text_area(key="tc_text").value == (
+        "sell 1 NKE 60 put, 30 days, $1.20. 25k conservative cash account"
+    )
+    assert _landing(at) == []  # a choice was made: the cards are gone
+
+
+def test_the_ask_card_opens_the_chat_and_any_start_hides_the_cards() -> None:
+    at = _app(120)
+    at.button(key="start-1").click().run()
+    assert not at.exception, [e.message for e in at.exception]
+    assert at.session_state["active_tab"] == "Ask" and _landing(at) == []
+    # a visitor who skips the cards and just types never sees them again either
+    at = _chat(_app(120), "What is assignment?")
+    assert _landing(at) == []

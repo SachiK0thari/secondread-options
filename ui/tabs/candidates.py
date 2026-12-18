@@ -20,7 +20,7 @@ from options_scout.core.screeners import (
     FLAG_BOTTLENECK_SUPPORT,
     FLAG_CATALYST_INSIDE_DTE,
 )
-from ui import charts, glossary, session, theme
+from ui import charts, flow, glossary, session, theme
 from ui.session import CFG, pct
 
 # the three strategy-fit flags of PRD 4A.8 in plain language (Phase 11, step 11.6)
@@ -173,12 +173,34 @@ def _math(cands: list[OptionCandidate], key: str) -> None:
         st.json(next(c.model_dump(mode="json") for c in cands if c.id == pick))
 
 
-def render(view: session.View) -> None:
-    st.subheader("Candidates")
+def _check_this_put(report: ScreeningReport) -> None:
+    """Send one screened put to Check a trade, with this screen's account, and read it there."""
+    by_id = {c.id: c for c in report.csp_candidates}
+    c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+    pick = c1.selectbox(
+        "Check one put in detail: maximum loss, breakeven, stress and the payoff chart",
+        list(by_id),
+        format_func=lambda cid: flow.contract_label(
+            by_id[cid].ticker, by_id[cid].strike, by_id[cid].expiry, by_id[cid].mid
+        ),
+        key="check_put_pick",
+    )
+    c = by_id[pick]
+    c2.button(
+        "Check this put",
+        key="check_put",
+        icon=":material/fact_check:",
+        on_click=session.open_trade_check,
+        args=(flow.trade_text_for(c.ticker, c.strike, c.dte, c.mid, report.profile),),
+        help="Opens it on **Check a trade**, read back with this screen's account.",
+    )
+
+
+def render(view: session.View) -> bool | None:
     report = view.report
-    if report is None:
-        st.info("Run a screen to see option candidates on the stocks that passed the gate.")
-        return
+    if report is None:  # the Quality section above already says how to start a screen
+        return False  # drew nothing: no divider for this section
+    st.subheader("Candidates")
     # R1: the Quality section above, in the same tab, already shows the market strip
     level = reader_level(report)
     st.caption(LEVEL_CAPTIONS[level])
@@ -207,6 +229,7 @@ def render(view: session.View) -> None:
                 "csp_terms",
             )
             _math(report.csp_candidates, "csp_math")
+            _check_this_put(report)
             c1, c2 = st.columns(2)
             with c1:
                 theme.show(
@@ -290,3 +313,4 @@ def render(view: session.View) -> None:
             "method's reason not to sell puts once supply is arriving), or a catalyst inside the "
             "contract's window. They are notes, never filters."
         )
+    return None

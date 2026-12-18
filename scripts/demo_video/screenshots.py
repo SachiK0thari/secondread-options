@@ -110,7 +110,7 @@ def main() -> int:
             )
             page = ctx.new_page()
             page.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded")
-            page.get_by_role("tab", name="Scout").wait_for(timeout=180_000)
+            page.get_by_role("tab", name="Ask").wait_for(timeout=180_000)
             idle(page)
 
             tab(page, "Check a trade")
@@ -125,13 +125,16 @@ def main() -> int:
             page.wait_for_timeout(500)
             shot(page, "trade-check")
 
-            tab(page, "Scout")
+            tab(page, "Ask")
             chat(page, SCREEN)
             msgs = page.locator('[data-testid="stChatMessage"]').filter(visible=True)
             msgs.last.evaluate("el => el.scrollIntoView({block: 'start'})")
             page.wait_for_timeout(500)
-            shot(page, "scout")
-            section(page, "Setup")
+            shot(page, "ask")
+            # after a screen the form folds behind its toggle: open it for the picture
+            page.get_by_text("Prefer a form?").filter(visible=True).first.click()
+            idle(page)
+            section(page, "Setup form")
             shot(page, "setup")
 
             tab(page, "Candidates")
@@ -148,13 +151,13 @@ def main() -> int:
             section(page, "News & signals")
             shot(page, "bottlenecks")
 
-            tab(page, "Scout")
+            tab(page, "Ask")
             chat(page, HOLDINGS)
             tab(page, "Portfolio & Goals")
             section(page, "Portfolio & Risk")
             shot(page, "portfolio")
 
-            tab(page, "Scout")
+            tab(page, "Ask")
             chat(page, GOAL)
             tab(page, "Portfolio & Goals")
             scroll_to(page, "Verdict")

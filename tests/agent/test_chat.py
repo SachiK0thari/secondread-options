@@ -164,6 +164,7 @@ def test_new_screen_on_an_existing_thread_hands_off(session: ChatSession) -> Non
         "Start over"
     )
     _assert_reply(r.turn)
+    assert "t-newscreen-2" not in r.turn.text  # the thread id is in the trace, not the reply
     done = session.run_handoff(r)
     assert done.status == "completed" and done.thread_id == "t-newscreen-2"
     rep = session.graph.get_state({"configurable": {"thread_id": "t-newscreen-2"}}).values["report"]
@@ -193,7 +194,7 @@ def test_an_all_digit_run_id_in_the_summary_passes_compliance(
     session: ChatSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The summary quotes ``run `<id>```; an id of twelve digits was read as an ungrounded number
-    and the Scout tab showed the fallback sentence instead of the reply (about 1 run in 240)."""
+    and the Ask tab showed the fallback sentence instead of the reply (about 1 run in 240)."""
     import uuid
 
     from options_scout.agent import graph
@@ -441,3 +442,55 @@ def test_why_about_an_unsized_put_passes_compliance(session: ChatSession) -> Non
     assert "could not produce an explanation" not in r.turn.text
     skipped = [ln for ln in r.turn.text.split("\n") if "Skipped in sizing" in ln and "CSP-" in ln]
     assert all("realistic loss" in ln for ln in skipped)
+
+
+FORM_PROFILE = {
+    "buying_power": 60_000.0,
+    "account_value": 60_000.0,
+    "account_type": "cash",
+    "risk_profile": "balanced",
+    "strategies": ["csp"],
+    "watchlist": [],
+    "exclude": [],
+    "max_positions": 6,
+    "knowledge_level": "beginner",
+}
+
+
+def test_a_form_screen_runs_inside_the_conversation(session: ChatSession) -> None:
+    """The Setup form is another way to type: its screen is a turn of the same conversation, on
+    this thread when it is empty and on a follow-on thread that carries the history when not."""
+    t = "t-form"
+    first = session.send_profile(t, "Screen from the form: $60,000 cash account.", FORM_PROFILE)
+    assert first.status == "completed" and first.thread_id == t
+    assert first.turn.intent == "new_screen"
+    _assert_reply(first.turn)
+    history = session.history(t)
+    assert [h.role for h in history] == ["user", "assistant"]
+    assert history[0].text == "Screen from the form: $60,000 cash account."
+    assert history[1].text.startswith("**Screen complete**")
+    assert (
+        session.graph.get_state({"configurable": {"thread_id": t}})
+        .values["report"]
+        .profile.risk_profile
+        == "balanced"
+    )
+    # a question, then a second form screen: a follow-on thread that keeps the conversation
+    session.send(t, "What is theta?")
+    second = session.send_profile(
+        t,
+        "Screen from the form: $30,000.",
+        {**FORM_PROFILE, "buying_power": 30_000.0, "account_value": 30_000.0},
+    )
+    assert second.status == "completed" and second.thread_id == "t-form-2"
+    _assert_reply(second.turn)
+    carried = session.history("t-form-2")
+    assert [h.text for h in carried[:3]] == [
+        "Screen from the form: $60,000 cash account.",
+        history[1].text,
+        "What is theta?",
+    ]
+    assert carried[-2].role == "user" and carried[-2].text == "Screen from the form: $30,000."
+    assert carried[-1].role == "assistant" and carried[-1].text.startswith("**Screen complete**")
+    rep = session.graph.get_state({"configurable": {"thread_id": "t-form-2"}}).values["report"]
+    assert rep.profile.buying_power == 30_000

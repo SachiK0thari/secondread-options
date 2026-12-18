@@ -19,7 +19,7 @@
 #   slide_step: n       call the slide's step(n) (reveals the next line)
 #   hide_slide: true    fade the slide out, back to the app
 #   tab: Name           click an app tab (scrolls to the top)
-#   chat: "..."         type a message into Scout's chat and send it; waits for the reply
+#   chat: "..."         type a message into the Ask chat and send it; waits for the reply
 #   last_reply: true    scroll the newest assistant reply to the top of the screen
 #   expand: "label"     open the visible expander whose label contains this text
 #   scroll_to: "text"   smooth-scroll the first visible element with this text near the top
@@ -196,7 +196,7 @@ scenes:
     cuts: [full]
     steps:
       - hide_slide: true
-      - tab: Scout
+      - tab: Ask
       - say: The same engine runs a conversation. Here's a screen, asked in plain English.
       - chat: Show me cash-secured puts. I have 60,000 in a cash account, balanced, and I'm a beginner. I like ELF.
       - last_reply: true
@@ -246,7 +246,7 @@ scenes:
   - id: why
     cuts: [full]
     steps:
-      - tab: Scout
+      - tab: Ask
       - say: I asked about e.l.f. Beauty, the hyped name, but it never reached the candidates. So, why?
       - chat: Why was ELF excluded?
       - last_reply: true
@@ -269,7 +269,7 @@ scenes:
   - id: holdings
     cuts: [full]
     steps:
-      - tab: Scout
+      - tab: Ask
       - say: Next, portfolio analysis of what I already own.
       - chat: I already own 100 KO at 55, 50 CSCO at 50 and 10 SPY.
       - tab: Portfolio & Goals
@@ -288,7 +288,7 @@ scenes:
   - id: goal
     cuts: [full]
     steps:
-      - tab: Scout
+      - tab: Ask
       - say: Goal planning.
       - chat: Can I make 400 a month from this account?
       - tab: Portfolio & Goals
@@ -308,7 +308,7 @@ scenes:
   - id: tax
     cuts: [full]
     steps:
-      - tab: Scout
+      - tab: Ask
       - say: And tax.
       - chat: What happens to my taxes if a put from this screen is assigned?
       - last_reply: true
@@ -322,7 +322,7 @@ scenes:
   - id: what_if
     cuts: [full]
     steps:
-      - tab: Scout
+      - tab: Ask
       - say: What if I had less, and wanted less risk?
       - chat: What if I had 25k, conservative?
       - last_reply: true
