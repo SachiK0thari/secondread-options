@@ -22,7 +22,8 @@ h2 { font-size: 54px; margin: 0 0 34px; letter-spacing: -.01em; }
 .sub { font-size: 32px; color: var(--muted); max-width: 1150px; line-height: 1.35; }
 .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 44px; }
 .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 10px 20px; font-size: 20px; color: #d6def0; }
-.foot { position: fixed; left: 110px; right: 110px; bottom: 46px; color: var(--muted); font-size: 18px; display: flex; justify-content: space-between; }
+/* bottom: kept clear of the burned-in captions, which sit in the lowest ~100 px of the frame */
+.foot { position: fixed; left: 110px; right: 110px; bottom: 120px; color: var(--muted); font-size: 18px; display: flex; justify-content: space-between; }
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.on { opacity: 1; transform: none; }
 .dim { opacity: .28; transition: opacity .5s ease; }

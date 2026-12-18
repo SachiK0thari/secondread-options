@@ -1,6 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><style>{{BASE_CSS}}
-body { padding: 0 90px; }
+body { padding: 0 90px 100px; } /* bottom: clear of the captions */
+h2 { font-size: 44px; margin-bottom: 22px; } /* one line, so the diagram fits above the captions */
 .flow { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .line { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: nowrap; }
 .box { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px 20px; font-size: 22px; white-space: nowrap; transition: all .5s ease; }
@@ -40,7 +41,7 @@ body { padding: 0 90px; }
       </div></div>
     <div class="down">↓</div>
     <div class="line">
-      <div class="box" id="comp"><b>Compliance</b><span>12 deterministic checks · retries the writer</span></div>
+      <div class="box" id="comp"><b>Compliance</b><span>12 checks + 2 model judges · retries the writer</span></div>
       <div class="arrow">→</div>
       <div class="box"><b>What you see</b><span>reply or report</span></div>
     </div>

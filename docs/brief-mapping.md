@@ -31,7 +31,7 @@ Twelve compiled LangGraph subgraphs are composed by [`src/options_scout/agent/gr
 | 50–100 knowledge articles, vector indexing, category filtering, source attribution | <!-- n:docs -->124<!-- /n --> documents in five collections: <!-- n:docs.written -->79<!-- /n --> written articles (<!-- n:docs.concepts -->37<!-- /n --> `concepts`, <!-- n:docs.basics -->28<!-- /n --> `basics`, <!-- n:docs.tax -->14<!-- /n --> `tax`), <!-- n:docs.filings -->35<!-- /n --> `filings` excerpts (verbatim 10-K Item 1A risk factors from SEC EDGAR), and <!-- n:docs.rules -->10<!-- /n --> `rules` pages generated from the PRD and config. Hybrid dense + BM25 index in SQLite, `kind` and reading-`level` filters, `[Sn]` citations enforced by Compliance ([rag.md](rag.md)) |
 | Caching, rate limits, API failures, data freshness indicators | per-type TTL cache namespaced per provider, exponential backoff on transport errors and 5xx, an immediate error on 401 / 429 rather than a retry into a spent budget, fixture fallback, per-ticker error notes, the strip's data age |
 | MCP server for Claude Desktop (optional) | `src/options_scout/mcp/server.py`: eleven tools (including `explain_trade`) and three knowledge resource collections; README "Use it from Claude Desktop" |
-| Demo video, 5–10 minutes | [scenes.yaml](../scripts/demo_video/scenes.yaml), recorded by `make demo-video`; being re-recorded for this version |
+| Demo video, 5–10 minutes | full cut 6:31, short cut 1:04 (**TODO: video links**); scene by scene in [scenes.yaml](../scripts/demo_video/scenes.yaml), recorded by `make demo-video` |
 
 ## The prescribed layout and ours
 
@@ -73,7 +73,7 @@ The brief allows different technologies if the reasoning is documented. The reas
 | Docker configuration, environment setup files, sample data | `Dockerfile`, `docker-compose.yml`, `.env.example`, `tests/fixtures/` (synthetic market data from `scripts/make_synthetic_market.py`, synthetic social, news and bottleneck corpora, cached LLM outputs) |
 | Performance benchmarks | `make bench` → [`evals/reports/bench.md`](../evals/reports/bench.md); correctness and latency rows in [`evals/reports/latest.md`](../evals/reports/latest.md) from `make eval` |
 | Test suite with 80%+ coverage | <!-- n:tests -->1734<!-- /n --> offline tests; `make test-cov` fails below 85% on `core/`, `rag/`, `agent/`, `bottleneck/` (<!-- n:coverage -->96.1%<!-- /n --> measured); CI runs lint, tests, coverage and the eval suite on every push |
-| Demo video | [scenes.yaml](../scripts/demo_video/scenes.yaml), recorded by `make demo-video`; being re-recorded for this version |
+| Demo video | full cut 6:31, short cut 1:04 (**TODO: video links**); scene by scene in [scenes.yaml](../scripts/demo_video/scenes.yaml), recorded by `make demo-video` |
 
 ## Stated on purpose: what is not built
 

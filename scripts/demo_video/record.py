@@ -15,8 +15,10 @@ What it does:
    the live model writes the replies, on synthetic market data; spends LLM credits).
 4. Drives a headless Chromium through the scenes with Playwright and captures Chrome's own
    screencast frames at 1920x1080 straight into ffmpeg (no intermediate files).
-5. Places each narration clip at the moment it was spoken, writes an .srt file, burns the
-   captions in and writes build/demo_video/<cut>.mp4.
+5. Cuts any wait on the app that outlasts the narration by a few seconds (labelled "⏩ N s
+   later" on screen; --no-jump-cuts keeps them), places each narration clip at the moment it
+   was spoken, writes an .srt file, burns the captions in and writes
+   build/demo_video/<cut>.mp4.
 
 Runs in its own environment (.venv-video, see requirements.txt); the app runs in .venv.
 """
@@ -52,6 +54,7 @@ FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 VIEW_W, VIEW_H, SCALE = 1600, 900, 1.2  # CSS pixels x device scale = 1920 x 1080 frames
 FPS = 30
 GAP = 0.35  # seconds of silence between narration lines
+JUMP_AFTER = 3.0  # a wait on the app is cut once it has run this long past the narration
 TTS_MODEL = "eleven_multilingual_v2"
 VOICE_SETTINGS = {
     "stability": 0.5,
@@ -252,6 +255,9 @@ class FrameSink:
         self.received = 0  # frames Chrome sent, for the per-scene log
         self.max_drift = 0.0  # largest gap seen between Chrome's frame clock and arrival time
         self._clock_offset: float | None = None
+        # jump cuts: wall-clock spans left out of the video (the app working, nothing said)
+        self.paused_at: float | None = None
+        self.cuts: list[tuple[float, float]] = []  # (wall-clock start, seconds left out)
 
     def frame(self, jpeg: bytes, chrome_ts: float) -> None:
         # Frames are timed by arrival: the event loop is pumped continuously, so this is
@@ -264,17 +270,41 @@ class FrameSink:
         if self.t0 is None:
             self.t0, self.last = ts, jpeg
             return
-        self._fill(ts)
+        if self.paused_at is None:
+            self._fill(ts)
         self.last = jpeg
+
+    def pause(self) -> None:
+        """Stop the video clock: until resume(), the screen is not recorded."""
+        if self.paused_at is None and self.t0 is not None:
+            now = time.time()
+            self._fill(now)
+            self.paused_at = now
+
+    def resume(self) -> float:
+        """Restart the video clock on the newest screen; returns the seconds left out."""
+        if self.paused_at is None:
+            return 0.0
+        left_out = time.time() - self.paused_at
+        self.cuts.append((self.paused_at, left_out))
+        self.paused_at = None
+        return left_out
+
+    def video_time(self, wall: float) -> float:
+        """Where a wall-clock moment lands in the cut video."""
+        assert self.t0 is not None
+        skipped = sum(min(n, max(wall - s, 0.0)) for s, n in self.cuts)
+        return wall - self.t0 - skipped
 
     def _fill(self, ts: float) -> None:
         assert self.t0 is not None and self.last is not None and self.proc.stdin
-        target = int((ts - self.t0) * FPS)
+        target = int(self.video_time(ts) * FPS)
         while self.written < target:
             self.proc.stdin.write(self.last)
             self.written += 1
 
     def finish(self) -> float:
+        self.resume()
         self._fill(time.time())
         assert self.proc.stdin
         self.proc.stdin.close()
@@ -302,6 +332,10 @@ OVERLAY_JS = r"""
     #demo-slide { position: fixed; inset: 0; z-index: 2147482000; border: 0; width: 100vw; height: 100vh;
       opacity: 0; transition: opacity .5s ease; pointer-events: none; background: #0e1726; }
     #demo-slide.on { opacity: 1; }
+    #demo-jump { position: fixed; top: 18px; right: 22px; z-index: 2147483600; pointer-events: none;
+      background: rgba(14,23,38,.88); color: #fff; font: 600 17px/1 -apple-system, "Helvetica Neue", sans-serif;
+      padding: 10px 16px; border-radius: 999px; opacity: 0; transition: opacity .3s; }
+    #demo-jump.on { opacity: 1; }
   `;
   function install() {
     if (document.getElementById('demo-cursor')) return;
@@ -337,6 +371,13 @@ OVERLAY_JS = r"""
       f.classList.remove('on');
       return new Promise(res => setTimeout(() => { f.remove(); res(); }, 550));
     },
+    // shown after a jump cut, so the viewer knows time was left out and how much
+    jump(text) {
+      let j = document.getElementById('demo-jump');
+      if (!j) { j = document.createElement('div'); j.id = 'demo-jump'; document.body.appendChild(j); }
+      j.textContent = text; j.classList.add('on');
+      clearTimeout(j._t); j._t = setTimeout(() => j.classList.remove('on'), 2600);
+    },
     cursor(show) { const c = document.getElementById('demo-cursor'); if (c) c.style.opacity = show ? 1 : 0; },
     // headless Chrome only sends a screencast frame when something repaints; this invisible
     // 2-pixel heartbeat guarantees the latest screen (a slide that just faded in) is captured
@@ -369,12 +410,16 @@ OVERLAY_JS = r"""
 class Director:
     """Runs the scene steps against the page and keeps the narration timeline."""
 
-    def __init__(self, page: Page, voice: Voice, slides: dict[str, str]) -> None:
+    def __init__(
+        self, page: Page, voice: Voice, slides: dict[str, str], *, jump_cuts: bool = True
+    ) -> None:
         self.page = page
         self.voice = voice
         self.slides = slides
         self.busy_until = 0.0
         self.spoken: list[tuple[float, Clip]] = []  # (wall-clock start, clip)
+        self.sink: FrameSink | None = None  # set once capture starts
+        self.jump_cuts = jump_cuts
 
     # -- timing
     def pump(self, seconds: float) -> None:
@@ -400,21 +445,42 @@ class Director:
         self.busy_until = start + clip.duration
 
     # -- page
-    def idle(self, timeout: float = 240) -> None:
-        """Wait until Streamlit's script has stopped running for 0.8 s (a chat turn reruns twice)."""
+    def idle(self, timeout: float = 240, *, cut: bool = False) -> None:
+        """Wait until Streamlit's script has stopped running for 0.8 s (a chat turn reruns twice).
+
+        With ``cut``, a wait that outlasts the narration by JUMP_AFTER seconds is left out of the
+        video (a jump cut), and a label states how long the app actually took."""
         state = "() => document.querySelector('[data-testid=stApp]')?.getAttribute('data-test-script-state')"
-        deadline = time.time() + timeout
+        began = time.time()
+        deadline = began + timeout
         self.pump(0.5)
         quiet_since: float | None = None
+        cutting = cut and self.jump_cuts and self.sink is not None
         while time.time() < deadline:
+            now = time.time()
+            if (
+                cutting
+                and self.sink is not None
+                and self.sink.paused_at is None
+                and now - began >= JUMP_AFTER
+                and now >= self.busy_until + 0.3
+            ):
+                self.sink.pause()
             if self.page.evaluate(state) == "running":
                 quiet_since = None
             elif quiet_since is None:
                 quiet_since = time.time()
             elif time.time() - quiet_since >= 0.8:
                 self.pump(0.3)
+                if self.sink is not None and self.sink.resume() > 0:
+                    took = time.time() - began
+                    log(f"jump cut: {took:.0f} s of app time shown as ~{JUMP_AFTER:.0f} s")
+                    self.page.evaluate("t => window.__demo.jump(t)", f"⏩ {took:.0f} s later")
+                    self.pump(0.2)
                 return
             self.pump(0.15)
+        if self.sink is not None:
+            self.sink.resume()
         raise TimeoutError(f"the app was still running after {timeout:.0f} s")
 
     def visible(self, text: str, exact: bool = False) -> Locator:
@@ -452,7 +518,7 @@ class Director:
         box.press_sequentially(text, delay=32)
         self.pump(0.45)
         box.press("Enter")
-        self.idle()
+        self.idle(cut=True)
 
     def last_reply(self) -> None:
         msgs = self.page.locator('[data-testid="stChatMessage"]').filter(visible=True)
@@ -467,6 +533,12 @@ class Director:
     def target(self, spec: Any) -> Locator:
         if isinstance(spec, str):
             return self.visible(spec)
+        if "css" in spec:  # {css: ..., has_text: ..., nth: -1}: e.g. one expander by its label
+            loc = self.page.locator(spec["css"]).filter(visible=True)
+            if "has_text" in spec:
+                loc = loc.filter(has_text=spec["has_text"])
+            n = spec.get("nth", 0)
+            return loc.last if n == -1 else loc.nth(n)
         if "testid" in spec:
             loc = self.page.locator(f'[data-testid="{spec["testid"]}"]').filter(visible=True)
             if "near" in spec:  # the first such element after the heading text
@@ -522,7 +594,7 @@ class Director:
 
     def button(self, label: str) -> None:
         self.click(self.page.get_by_role("button", name=label).filter(visible=True).first)
-        self.idle()
+        self.idle(cut=True)
 
     def expand(self, label: str) -> None:
         self.click(self.page.locator("summary").filter(has_text=label).filter(visible=True).last)
@@ -770,14 +842,14 @@ def select(
 
 
 def mix(
-    cut: str, video: Path, spoken: list[tuple[float, Clip]], t0: float, *, captions: bool
+    cut: str, video: Path, spoken: list[tuple[float, Clip]], sink: FrameSink, *, captions: bool
 ) -> Path:
     cues: list[tuple[float, float, str]] = []
     inputs: list[str] = ["-i", str(video)]
     filters: list[str] = []
     labels: list[str] = []
     for i, (start, clip) in enumerate(spoken, 1):
-        offset = start - t0
+        offset = sink.video_time(start)
         cues += caption_chunks(clip, offset)
         if clip.path is not None:
             inputs += ["-i", str(clip.path)]
@@ -881,7 +953,7 @@ def record(cut: str, args: argparse.Namespace, voice: Voice, slides: dict[str, s
             page.wait_for_function(
                 "() => !!window.__demo && !!document.getElementById('demo-cursor')"
             )
-            director = Director(page, voice, slides)
+            director = Director(page, voice, slides, jump_cuts=not args.no_jump_cuts)
             director.idle()
             first = scenes[0]["steps"][0] if scenes else {}
             if "slide" in first:  # open on the first slide, before the first frame
@@ -890,6 +962,7 @@ def record(cut: str, args: argparse.Namespace, voice: Voice, slides: dict[str, s
                 scenes[0] = {**scenes[0], "steps": scenes[0]["steps"][1:]}
 
             sink = FrameSink(silent)
+            director.sink = sink
             cdp = ctx.new_cdp_session(page)
 
             def on_frame(params: dict[str, Any]) -> None:
@@ -934,12 +1007,16 @@ def record(cut: str, args: argparse.Namespace, voice: Voice, slides: dict[str, s
     if sink.t0 is None:
         raise RuntimeError("no frames were captured")
     log(f"{cut}: captured {length:.1f} s of video; mixing narration")
-    final = mix(name, silent, director.spoken, sink.t0, captions=not args.no_captions)
+    final = mix(name, silent, director.spoken, sink, captions=not args.no_captions)
     silent.unlink(missing_ok=True)
     (OUT / f"{name}.timeline.json").write_text(
         json.dumps(
             [
-                {"at": round(s - sink.t0, 2), "seconds": round(c.duration, 2), "text": c.text}
+                {
+                    "at": round(sink.video_time(s), 2),
+                    "seconds": round(c.duration, 2),
+                    "text": c.text,
+                }
                 for s, c in director.spoken
             ],
             indent=2,
@@ -978,6 +1055,11 @@ def main() -> int:
     ap.add_argument("--repo", default="", help="repository URL shown on the closing slide")
     ap.add_argument("--only", nargs="*", help="record only these scene ids (for testing)")
     ap.add_argument("--headed", action="store_true", help="show the browser while recording")
+    ap.add_argument(
+        "--no-jump-cuts",
+        action="store_true",
+        help="keep every second of the app's waits (by default a long wait is cut and labelled)",
+    )
     args = ap.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)

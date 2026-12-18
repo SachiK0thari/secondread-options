@@ -25,12 +25,17 @@
 #   scroll_to: "text"   smooth-scroll the first visible element with this text near the top
 #   scroll_by: 400      smooth-scroll the page by this many pixels
 #   highlight: "text"   draw a box around the first visible element with this text
-#                       (or {text: ..., testid: ..., nth: 0, up: 2} to box an ancestor)
+#                       (or {text: ..., testid: ..., nth: 0, up: 2} to box an ancestor, or
+#                       {css: ..., has_text: ..., nth: -1} to box e.g. one expander by its label)
 #   clear: true         remove highlight boxes
 #   board: "Name"       pick a board (News desk, Bottlenecks) on the Candidates tab
 #   radio: "label"      click a visible radio option by its label
 #   fill: {label: "...", text: "..."}   type into a visible text input by its label
 #   click: "label"      click a visible button by its label
+#
+# Waits: a `chat` or `click` the app takes longer than the narration to answer is jump-cut (the
+# recorder stops the video clock and labels the cut "⏩ N s later"), so the take has no dead air
+# and still says how long the app took.
 #
 # Narration rules: say what is on screen and why it matters; never "recommend", "should buy" or
 # "trade idea"; never claim the tool reduces losses; never "first" or "only" about the product;
@@ -70,7 +75,9 @@ scenes:
       - wait: 0.6
       - say: >-
           More than half of US investors who had traded options got a basic payoff question wrong.
-          SecondRead is a second opinion on the trade you're about to place.
+          SecondRead is a second opinion on the trade you're about to place: LLM agents in
+          LangGraph, with the math in tested Python and a compliance agent checking every
+          sentence.
       - hold: true
 
   # ---------------------------------------------------------------- the trade check
@@ -104,14 +111,15 @@ scenes:
           you.
       - hold: true
       - clear: true
-      - scroll_to: "Compliance"
-      - expand: "Compliance"
+      - expand: "checks · audit"
       - wait: 0.6
-      - highlight: {text: "Compliance", up: 3}
+      - scroll_to: "checks · audit"
+      - highlight: {css: '[data-testid="stExpander"]', has_text: "checks · audit", nth: -1}
       - say: >-
-          The live model wrote the sentences. Before release, compliance checked every number
-          against the computed results, and the text for advice language. The badge shows which
-          draft passed.
+          A language model drafted these sentences. Before release, compliance checked every number
+          against the computed results, and the text for advice language: twelve fixed checks, and
+          in live mode two model judges. If three drafts fail, a rule-based writer that quotes the
+          computed figures takes over.
       - hold: true
       - clear: true
 
@@ -129,7 +137,7 @@ scenes:
       - highlight: {testid: stDataFrame, nth: 1}
       - hold: true
       - say: >-
-          Tested Python computes what it can lose: five point six percent of this account if Nike
+          It computes what the trade can lose: five point six percent of this account if Nike
           falls thirty percent, against a two percent limit. It states that, and never tells you
           what to do.
       - hold: true
@@ -143,11 +151,11 @@ scenes:
       - wait: 0.5
       - slide_step: 1
       # trade_eval.md (R3): 210 synthetic trades; DeepSeek V4.1 Flash 4/210 replies with a wrong
-      # figure, Claude Opus 5.5 0/80; checker 16/17 real wrong figures, 0/1,930 right ones flagged.
+      # figure, Claude Opus 5.5 0/80 (a subset of the same trades); checker 16/17 real wrong figures, 0/1,930 right ones flagged.
       - say: >-
           Why check, if models are good at arithmetic? On two hundred and ten synthetic trades,
-          with no tools and no checks, DeepSeek got a figure wrong in four replies. Claude Opus,
-          in none of eighty.
+          with no tools and no checks, DeepSeek got a figure wrong in four replies. Claude Opus, run
+          on eighty of them, in none.
       - hold: true
       - slide_step: 2
       - say: >-
@@ -220,6 +228,21 @@ scenes:
       - hold: true
       - clear: true
 
+  - id: news
+    cuts: [full]
+    steps:
+      - scroll_to: "News & signals"
+      - wait: 0.4
+      - expand: "NKE · "
+      - wait: 0.5
+      - scroll_to: "NKE · "
+      - highlight: {css: '[data-testid="stExpander"]', has_text: "NKE · ", nth: 0}
+      - say: >-
+          The News Desk labels each headline by category and by relevance to someone short a put.
+          Headlines are context: they never change the ranking.
+      - hold: true
+      - clear: true
+
   - id: why
     cuts: [full]
     steps:
@@ -231,6 +254,15 @@ scenes:
       - say: >-
           Its volatility, forty-nine percent realised and fifty-five implied, is above the gate's
           limits. The answer cites the rule, and every number in it was checked against the run.
+      - hold: true
+      - clear: true
+      - expand: "Sources ("
+      - wait: 0.5
+      - scroll_to: "Sources ("
+      - highlight: {css: '[data-testid="stExpander"]', has_text: "Sources (", nth: -1}
+      - say: >-
+          Each tag opens to what it quotes: this run's record, the concept page, and the posts
+          behind the hype.
       - hold: true
       - clear: true
 
@@ -308,13 +340,6 @@ scenes:
           Nike trade ran into. The app says why, and doesn't loosen the rules to show a result.
       - hold: true
       - clear: true
-      - scroll_to: Risk limit checks
-      - wait: 0.4
-      - highlight: {testid: stDataFrame, near: "Risk limit checks"}
-      - say: >-
-          Every constraint is listed with its value, its limit and the result.
-      - hold: true
-      - clear: true
 
   - id: under_the_hood
     cuts: [full]
@@ -337,7 +362,7 @@ scenes:
           and one held-out set has been checked against human labels.
       - hold: true
       - say: >-
-          Ten specialist agents, news and supply-chain boards, a cited knowledge base, over sixteen
+          Ten specialist agents, news and supply-chain boards, a cited knowledge base, over seventeen
           hundred tests, and compliance between the model and the screen. It never places a trade,
           and never tells you what to do. Thanks for watching.
       - hold: true
