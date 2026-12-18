@@ -23,7 +23,7 @@ Twelve compiled LangGraph subgraphs are composed by [`src/options_scout/agent/gr
 
 | Brief | Where |
 |---|---|
-| Web interface for conversation | Scout tab (`ui/tabs/scout.py`): the profile-confirmation interrupt renders as an editable form inside the chat, progress streams per node, every assistant turn carries a Compliance ✓ badge; `POST /v1/chat` exposes the same session over server-sent events |
+| Web interface for conversation | Ask tab (`ui/tabs/ask.py`): the profile-confirmation interrupt renders as an editable form inside the chat, progress streams per node, every assistant turn carries a Compliance ✓ badge; `POST /v1/chat` exposes the same session over server-sent events |
 | Portfolio analysis of user input | *Your holdings* on the Portfolio & Goals tab, the `holdings` intent, `holdings` on `POST /v1/recommend` and `/v1/screen`, MCP `analyze_holdings` |
 | Real-time market data lookup | MarketData.app or Tradier (bring-your-own key, per run, local only) with cache, backoff and fixture fallback; the market overview strip states the provider and the data age. The bundled data is synthetic and labelled *Simulated data, not real quotes* (README "Data licensing") |
 | Plan financial goals keeping risk appetite in mind | the goals section of the Portfolio & Goals tab and the `goal` intent: the required return is compared with the expected yield the screened portfolio can produce under the profile's cap (`max_assumed_return` in `config/goals.yaml`: conservative 6%, balanced 9%, aggressive 12% a year), and the verdict names what has to change |

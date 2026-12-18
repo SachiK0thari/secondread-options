@@ -35,7 +35,7 @@ An approval level is a permission, not an assessment of any particular trade; a 
 
 ## Where this shows up in SecondRead-Options
 
-The setup form on the Scout tab asks whether the account is cash or margin, which changes how collateral is computed (full cash for a CSP, the Reg T requirement for a naked put on margin) and whether margin constraints apply in Portfolio & Risk. The app does not know or check the user's approval level and never connects to a brokerage; the Risk agent's suitability facts are general statements about each strategy's risk, and the Compliance agent ensures no sentence tells a user which tier to request.
+The setup form on the Ask tab asks whether the account is cash or margin, which changes how collateral is computed (full cash for a CSP, the Reg T requirement for a naked put on margin) and whether margin constraints apply in Portfolio & Risk. The app does not know or check the user's approval level and never connects to a brokerage; the Risk agent's suitability facts are general statements about each strategy's risk, and the Compliance agent ensures no sentence tells a user which tier to request.
 
 ## Sources
 

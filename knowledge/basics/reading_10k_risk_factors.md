@@ -32,7 +32,7 @@ Risk factors are written by lawyers to be comprehensive, so they list everything
 
 ## Where this shows up in SecondRead-Options
 
-The knowledge base includes a `knowledge/filings/` collection with one document per name in the quality universe, each a verbatim excerpt of up to 3,000 words from that company's latest 10-K Item 1A, built by a script that reads the filing from EDGAR, records the filing date and the accession URL in the front-matter, and labels the document `kind: filings`, `level: advanced`. When the Scout chat answers a question about a candidate's risks, the retrieval step can cite the company's own words with the EDGAR URL, and the Compliance agent checks that any risk the narrative names appears in a retrieved passage. The excerpts are not current-year guidance and are refreshed when the next 10-K is filed.
+The knowledge base includes a `knowledge/filings/` collection with one document per name in the quality universe, each a verbatim excerpt of up to 3,000 words from that company's latest 10-K Item 1A, built by a script that reads the filing from EDGAR, records the filing date and the accession URL in the front-matter, and labels the document `kind: filings`, `level: advanced`. When the Ask chat answers a question about a candidate's risks, the retrieval step can cite the company's own words with the EDGAR URL, and the Compliance agent checks that any risk the narrative names appears in a retrieved passage. The excerpts are not current-year guidance and are refreshed when the next 10-K is filed.
 
 ## Sources
 

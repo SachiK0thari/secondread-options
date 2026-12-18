@@ -243,7 +243,7 @@ Assembles the `ScreeningReport` (`core/report.py`): profile, regime, allocation,
 |---|---|---|
 | CLI | `cli.py` (`make demo`, `--ask`, `demo-core`) | one run or one question in fixture mode |
 | API | `api/main.py` | `POST /v1/recommend` or `/v1/screen` → `GET /v1/runs/{id}/stream` (SSE) → `/report`; `POST /v1/runs/{id}/resume`; `POST /v1/chat` (SSE) and `GET /v1/threads/{id}`; `GET /v1/quality-universe`, `/v1/trends`, `/healthz`; refuses to return text without a compliance audit entry. Endpoint reference with examples in the README |
-| UI | `ui/streamlit_app.py` + `ui/tabs/` | six tabs over one `View` snapshot of the thread; the Check a trade tab runs the Trade check agent with its review interrupt; the Scout tab drives `agent/chat.py::ChatSession`; the goals and portfolio sections and the Learn tab compose chat turns for their agents |
+| UI | `ui/streamlit_app.py` + `ui/tabs/` | six tabs over one `View` snapshot of the thread; the Check a trade tab runs the Trade check agent with its review interrupt; the Ask tab drives `agent/chat.py::ChatSession`; the goals and portfolio sections and the Learn tab compose chat turns for their agents |
 | MCP | `mcp/server.py` (`make mcp`) | eleven tools (`quality_check`, `screen_options`, `price_option`, `compute_margin`, `payoff_curve`, `explain_term`, the pinned specialist turns `plan_goal`, `analyze_holdings`, `news_brief`, `explain_tax_term`, and `explain_trade` for one pasted trade) and the `knowledge://concepts`, `knowledge://basics` and `knowledge://tax` resources for Claude Desktop; every tool that returns text runs the same graph and the same Compliance agent, and the four specialist tools can continue a screen's thread (`thread_id`) |
 
 ## Performance considerations

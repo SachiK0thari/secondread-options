@@ -34,7 +34,7 @@ The tax shelter does not change the market risk: an assigned put in an IRA loses
 
 ## Where this shows up in SecondRead-Options
 
-The setup form on the Scout tab offers cash, margin and portfolio margin accounts; it has no separate IRA type. An IRA should be entered as a **cash** account (a request that says "IRA" or "Roth" is read that way), which gives the IRA treatment: return on collateral rather than return on margin, no Reg T sizing, and the account's cash as the hard ceiling. The Portfolio & Goals tab does not know which account funds a goal, so it does not hold IRA balances back for goals that fall before age 59 1/2; that judgment is the reader's.
+The setup form on the Ask tab offers cash, margin and portfolio margin accounts; it has no separate IRA type. An IRA should be entered as a **cash** account (a request that says "IRA" or "Roth" is read that way), which gives the IRA treatment: return on collateral rather than return on margin, no Reg T sizing, and the account's cash as the hard ceiling. The Portfolio & Goals tab does not know which account funds a goal, so it does not hold IRA balances back for goals that fall before age 59 1/2; that judgment is the reader's.
 
 ## Sources
 

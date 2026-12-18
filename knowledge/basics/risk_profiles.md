@@ -10,7 +10,7 @@ as_of: 2026-11-13
 
 # Risk profiles in SecondRead-Options
 
-A **risk profile** is a named bundle of sizing rules. SecondRead-Options has three: **conservative**, **balanced** and **aggressive**, as named in `config/risk_profiles.yaml`. Chosen once in the setup form on the Scout tab, it governs how buying power is split between strategies, how tight the portfolio constraints are, and how large a return the Goal Planning agent will let a goal assume. A profile is a set of limits, not a forecast.
+A **risk profile** is a named bundle of sizing rules. SecondRead-Options has three: **conservative**, **balanced** and **aggressive**, as named in `config/risk_profiles.yaml`. Chosen once in the setup form on the Ask tab, it governs how buying power is split between strategies, how tight the portfolio constraints are, and how large a return the Goal Planning agent will let a goal assume. A profile is a set of limits, not a forecast.
 
 ## The allocation split
 
@@ -54,7 +54,7 @@ A profile limits the loss the engine will *size for*; it does not limit the loss
 
 ## Where this shows up in SecondRead-Options
 
-The setup form on the Scout tab selects the profile; the Portfolio & Goals tab shows the allocation and each constraint with its usage, and its goals section the feasibility card and lever table. The Compliance agent rejects any narrative that omits the profile name or states a return without the word "would" beside it. All thresholds are read from `config/risk_profiles.yaml` and reproduced in the generated *Rule 3.1* and *Rule 3.2* documents.
+The setup form on the Ask tab selects the profile; the Portfolio & Goals tab shows the allocation and each constraint with its usage, and its goals section the feasibility card and lever table. The Compliance agent rejects any narrative that omits the profile name or states a return without the word "would" beside it. All thresholds are read from `config/risk_profiles.yaml` and reproduced in the generated *Rule 3.1* and *Rule 3.2* documents.
 
 ## Sources
 

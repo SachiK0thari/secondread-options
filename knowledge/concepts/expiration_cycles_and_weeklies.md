@@ -34,7 +34,7 @@ A monthly that expires on a Thursday because of a holiday has one fewer day than
 
 ## Where this shows up in SecondRead-Options
 
-The Candidates tab shows the expiration date and DTE for every CSP and PMCC short leg, and marks fallback picks with `dte_outside_preferred` so the Scout chat can explain why a 24-day put appears. The windows live in `config/screener_rules.yaml` as `dte_min: 30`, `dte_max: 45`, `dte_fallback_min: 21` and `dte_fallback_max: 60`. LEAPS use a separate rule of at least 365 DTE with 540 preferred.
+The Candidates tab shows the expiration date and DTE for every CSP and PMCC short leg, and marks fallback picks with `dte_outside_preferred` so the Ask chat can explain why a 24-day put appears. The windows live in `config/screener_rules.yaml` as `dte_min: 30`, `dte_max: 45`, `dte_fallback_min: 21` and `dte_fallback_max: 60`. LEAPS use a separate rule of at least 365 DTE with 540 preferred.
 
 ## Sources
 

@@ -32,7 +32,7 @@ An index fund promises nothing except to roughly match its index, including in a
 
 ## Where this shows up in SecondRead-Options
 
-The quality screen on the Candidates tab displays every ticker from the curated universe and whether it passed the quality gate on the day of the run, with the two index ETFs at the top of the list. The ranking that follows blends option economics ({{ranking.option_quality_pct}}), a quality score ({{ranking.stock_quality_pct}}) and a consumer-trend signal ({{ranking.social_pct}}); the trend signal can re-order names but never adds one that is not on the list or that fails the gate. When the Scout chat is asked whether the universe is "like an index fund", it cites this document to explain that it is a filter, not an index.
+The quality screen on the Candidates tab displays every ticker from the curated universe and whether it passed the quality gate on the day of the run, with the two index ETFs at the top of the list. The ranking that follows blends option economics ({{ranking.option_quality_pct}}), a quality score ({{ranking.stock_quality_pct}}) and a consumer-trend signal ({{ranking.social_pct}}); the trend signal can re-order names but never adds one that is not on the list or that fails the gate. When the Ask chat is asked whether the universe is "like an index fund", it cites this document to explain that it is a filter, not an index.
 
 ## Sources
 

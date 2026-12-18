@@ -34,7 +34,7 @@ Brokers are required to report wash sales on Form 1099-B only for identical secu
 
 ## Where this shows up in SecondRead-Options
 
-The holdings section of the Portfolio & Goals tab records shares and cost basis but no acquisition dates, so it cannot tell whether a sale falls inside a wash-sale window; the Tax & Accounts page in Learn links to this document when a user asks the Scout chat about selling a stock they also write puts on. The app does not compute wash sale adjustments; it points to the broker's 1099-B and this rule.
+The holdings section of the Portfolio & Goals tab records shares and cost basis but no acquisition dates, so it cannot tell whether a sale falls inside a wash-sale window; the Tax & Accounts page in Learn links to this document when a user asks the Ask chat about selling a stock they also write puts on. The app does not compute wash sale adjustments; it points to the broker's 1099-B and this rule.
 
 ## Sources
 

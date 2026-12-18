@@ -40,7 +40,7 @@ Open interest can be concentrated in a few large positions, so a high number doe
 
 ## Where this shows up in SecondRead-Options
 
-The Candidates tab shows open interest for every CSP, PMCC short leg and LEAPS, and the rule in force, `min_open_interest: 500` for puts and 100 for LEAPS, lives in `config/screener_rules.yaml` and is quoted in the Learn tab's rules documents. The Scout chat explains an exclusion for low OI by citing the threshold rather than a judgment.
+The Candidates tab shows open interest for every CSP, PMCC short leg and LEAPS, and the rule in force, `min_open_interest: 500` for puts and 100 for LEAPS, lives in `config/screener_rules.yaml` and is quoted in the Learn tab's rules documents. The Ask chat explains an exclusion for low OI by citing the threshold rather than a judgment.
 
 ## Sources
 

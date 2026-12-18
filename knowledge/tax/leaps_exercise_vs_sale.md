@@ -34,7 +34,7 @@ The common errors are treating a roll as tax-neutral, assuming the LEAPS holding
 
 ## Where this shows up in SecondRead-Options
 
-The app does not track held LEAPS, so it shows no roll warning for a position you hold; the LEAPS rule page describes the 240-day guidance as education only. The Compliance agent requires any Scout chat answer that touches on exercising or selling to include the tax disclaimer and a pointer to this document rather than a recommendation.
+The app does not track held LEAPS, so it shows no roll warning for a position you hold; the LEAPS rule page describes the 240-day guidance as education only. The Compliance agent requires any Ask chat answer that touches on exercising or selling to include the tax disclaimer and a pointer to this document rather than a recommendation.
 
 ## Sources
 

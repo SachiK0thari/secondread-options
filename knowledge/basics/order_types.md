@@ -35,7 +35,7 @@ A limit order that is too aggressive never fills, and a position the investor me
 
 ## Where this shows up in SecondRead-Options
 
-This app **never places orders** and never connects to a brokerage; it has no order ticket of any kind. The Candidates tab shows bid, ask and mid for each contract so a user understands what a limit at the mid would mean, and the Scout chat cites this document when asked how a candidate would be traded. Every price on screen is delayed free-tier data from MarketData.app or Tradier, so a user who proceeds at their broker will see a different, live quote and must decide their own limit.
+This app **never places orders** and never connects to a brokerage; it has no order ticket of any kind. The Candidates tab shows bid, ask and mid for each contract so a user understands what a limit at the mid would mean, and the Ask chat cites this document when asked how a candidate would be traded. Every price on screen is delayed free-tier data from MarketData.app or Tradier, so a user who proceeds at their broker will see a different, live quote and must decide their own limit.
 
 ## Sources
 

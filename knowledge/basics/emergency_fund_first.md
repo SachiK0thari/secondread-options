@@ -26,7 +26,7 @@ Options positions are also the ones most likely to demand cash unexpectedly. Ass
 
 ## Where this shows up in SecondRead-Options
 
-The app does not ask about a user's emergency fund, because it cannot verify one, but a related idea is built into the setup form on the Scout tab and the Compliance agent. `config/compliance.yaml` sets **minimum buying power** before a strategy is even described: $2,500 for cash-secured puts, $1,000 for LEAPS calls and $2,500 for a poor man's covered call. Below those amounts the app explains the strategy's mechanics but does not present sized candidates, on the reasoning that an account too small to secure one put at a $25 strike should not be told how many to write. Every risk profile also keeps a cash reserve (20% to 35% of buying power) that the sizing engine never allocates to options. Neither rule replaces an emergency fund held outside the brokerage account; they are floors inside it.
+The app does not ask about a user's emergency fund, because it cannot verify one, but a related idea is built into the setup form on the Ask tab and the Compliance agent. `config/compliance.yaml` sets **minimum buying power** before a strategy is even described: $2,500 for cash-secured puts, $1,000 for LEAPS calls and $2,500 for a poor man's covered call. Below those amounts the app explains the strategy's mechanics but does not present sized candidates, on the reasoning that an account too small to secure one put at a $25 strike should not be told how many to write. Every risk profile also keeps a cash reserve (20% to 35% of buying power) that the sizing engine never allocates to options. Neither rule replaces an emergency fund held outside the brokerage account; they are floors inside it.
 
 ## Sources
 

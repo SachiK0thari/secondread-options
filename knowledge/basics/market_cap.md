@@ -41,7 +41,7 @@ Large-cap is not a synonym for safe. Several companies once among the largest in
 
 ## Where this shows up in SecondRead-Options
 
-The quality screen on the Candidates tab lists each universe ticker with its gate results; the `mega_cap` and `large_cap` tags from the universe file appear in the ticker details. The setup form on the Scout tab lets a user add their own ticker, which must still pass the same deterministic gate before the Candidates tab will show it. When the Scout chat is asked why a small company is missing from the screen, it cites this document and the gate thresholds.
+The quality screen on the Candidates tab lists each universe ticker with its gate results; the `mega_cap` and `large_cap` tags from the universe file appear in the ticker details. The setup form on the Ask tab lets a user add their own ticker, which must still pass the same deterministic gate before the Candidates tab will show it. When the Ask chat is asked why a small company is missing from the screen, it cites this document and the gate thresholds.
 
 ## Sources
 

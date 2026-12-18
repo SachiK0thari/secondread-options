@@ -36,7 +36,7 @@ The frequent error is assuming an ETF option "counts" as an index option, which 
 
 ## Where this shows up in SecondRead-Options
 
-The quality universe in `config/quality_universe.yaml` contains only individual stocks plus SPY and QQQ, so the Candidates tab never shows a Section 1256 contract. The Tax & Accounts page in Learn links here so a user who asks the Scout chat about "60/40 treatment" gets the reason it does not apply to the app's candidates rather than a rate.
+The quality universe in `config/quality_universe.yaml` contains only individual stocks plus SPY and QQQ, so the Candidates tab never shows a Section 1256 contract. The Tax & Accounts page in Learn links here so a user who asks the Ask chat about "60/40 treatment" gets the reason it does not apply to the app's candidates rather than a rate.
 
 ## Sources
 

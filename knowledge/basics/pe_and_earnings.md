@@ -38,7 +38,7 @@ Earnings dates can move, and a company can pre-announce bad results at any time.
 
 ## Where this shows up in SecondRead-Options
 
-In the Candidates tab, the CSP list only contains expiries with no earnings date before expiry; the Under the hood tab shows the rule, which lives in `config/screener_rules.yaml` alongside the 30-45 DTE window, the open-interest floor of 500 contracts and the spread cap of 10% of mid. The Candidates tab flags an earnings date that falls before a candidate's expiry. When a user asks the Scout chat why a particular expiry is missing, the answer cites this document and the rule in force.
+In the Candidates tab, the CSP list only contains expiries with no earnings date before expiry; the Under the hood tab shows the rule, which lives in `config/screener_rules.yaml` alongside the 30-45 DTE window, the open-interest floor of 500 contracts and the spread cap of 10% of mid. The Candidates tab flags an earnings date that falls before a candidate's expiry. When a user asks the Ask chat why a particular expiry is missing, the answer cites this document and the rule in force.
 
 ## Sources
 
