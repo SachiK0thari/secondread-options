@@ -175,9 +175,10 @@ counts are sent, never a profile, holdings or a report.
 ## 7. Hosted deployments
 No hosted demo is run from this repository. A deployment that other people can open must set
 `OPTIONS_SCOUT_HOSTED_DEMO=1`: the web form then offers only the synthetic market data, shows no key field,
-and refuses a live market-data source even when the operator's token is set. Keep such a deployment in
-fixture data mode (`OPTIONS_SCOUT_DATA_MODE=fixture`, the default), so the social and bottleneck boards use
-the bundled synthetic corpus and nothing contacts Reddit, X, Google, the SEC or FRED.
+and refuses a live market-data source even when the operator's token is set. Such a deployment runs in
+fixture data mode (`OPTIONS_SCOUT_DATA_MODE=fixture`, the default; the app refuses to start with
+`OPTIONS_SCOUT_HOSTED_DEMO=1` and live data mode), so the social and bottleneck boards use the bundled
+synthetic corpus and nothing contacts Reddit, X, Google, the SEC or FRED.
 
 ## 8. Contact
 Questions or removal requests: open an issue at https://github.com/SachiK0thari/secondread-options/issues.

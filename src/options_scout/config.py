@@ -274,6 +274,18 @@ class Settings(_Strict):
     disclaimer: str
     ui: UISettings = UISettings()
 
+    @model_validator(mode="after")
+    def _hosted_demo_is_synthetic(self) -> Settings:
+        # The default market facade is built from data_mode and the chat, trade check and News
+        # tabs use it directly, so the Setup form's guard alone would not keep live data out.
+        if self.hosted_demo and self.data_mode != "fixture":
+            raise ValueError(
+                "hosted_demo requires data_mode: fixture (a deployment others can open must "
+                "not serve live market data); unset OPTIONS_SCOUT_DATA_MODE or "
+                "OPTIONS_SCOUT_HOSTED_DEMO"
+            )
+        return self
+
 
 # ---------------------------------------------------------------------- risk_profiles.yaml
 class AllocationSplit(_Strict):

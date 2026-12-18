@@ -47,6 +47,23 @@ def test_env_var_tolerates_case_and_spaces(monkeypatch: pytest.MonkeyPatch) -> N
     assert load_config(ROOT).settings.hosted_demo is True
 
 
+def test_hosted_demo_refuses_to_start_on_live_market_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The app's default facade is built from data_mode, and the chat, trade check and News tabs
+    run on it without passing through the Setup form. A hosted demo in live data mode would serve
+    every visitor the operator's feed, so the combination is refused when the config loads."""
+    monkeypatch.setenv("OPTIONS_SCOUT_HOSTED_DEMO", "1")
+    monkeypatch.setenv("OPTIONS_SCOUT_DATA_MODE", "live")
+    with pytest.raises(ValueError, match="hosted_demo requires data_mode: fixture"):
+        load_config(ROOT)
+
+
+def test_hosted_demo_starts_on_fixture_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPTIONS_SCOUT_HOSTED_DEMO", "1")
+    monkeypatch.setenv("OPTIONS_SCOUT_DATA_MODE", "fixture")
+    settings = load_config(ROOT).settings
+    assert settings.hosted_demo is True and settings.data_mode == "fixture"
+
+
 # ------------------------------------------------------------------ the offered sources
 def test_hosted_demo_offers_only_the_synthetic_source(
     monkeypatch: pytest.MonkeyPatch, cfg: AppConfig
