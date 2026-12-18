@@ -1,0 +1,12 @@
+# The public site. SITE_ADDRESS comes from .env on the server (a domain, or <ip-with-dashes>.sslip.io);
+# Caddy obtains and renews its TLS certificate and proxies Streamlit's websocket to the UI.
+{$SITE_ADDRESS} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy ui:8501
+}

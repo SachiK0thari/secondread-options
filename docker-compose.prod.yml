@@ -1,0 +1,59 @@
+# Public server overlay: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# (deploy/deploy.sh runs exactly that). Needs Docker Compose 2.24+ for !reset.
+#
+# - Caddy is the only service that listens on the internet (80/443); it gets the TLS certificate
+#   for SITE_ADDRESS from .env and proxies to the UI. The UI and API publish no ports.
+# - The UI runs as a hosted demo: synthetic market data only, a live model under the spend guard
+#   (llm.spend_guard in config/settings.yaml). The app refuses to start with live market data.
+# - No market-data or data-source key reaches any container, even if the server's .env has one.
+# - The API is not started (the UI runs the graph in-process); `--profile api` starts it on the
+#   internal network only, for the operator over an SSH tunnel.
+# - The scheduler refreshes the boards from the synthetic corpus and never calls the model.
+
+x-no-market-keys: &no-market-keys
+  MARKETDATA_TOKEN: ""
+  TRADIER_API_KEY: ""
+  ALPHAVANTAGE_API_KEY: ""
+  FRED_API_KEY: ""
+
+services:
+  caddy:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env, e.g. 203-0-113-7.sslip.io}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [ui]
+
+  ui:
+    ports: !reset []
+    depends_on: !reset []
+    environment:
+      <<: *no-market-keys
+      OPTIONS_SCOUT_HOSTED_DEMO: "1"
+      OPTIONS_SCOUT_DATA_MODE: fixture
+      OPTIONS_SCOUT_LLM_MODE: live
+      ANTHROPIC_API_KEY: ""  # the live provider is OpenRouter (llm.provider); one bill, one cap
+
+  api:
+    profiles: ["api"]
+    ports: !reset []
+    environment:
+      <<: *no-market-keys
+      OPTIONS_SCOUT_HOSTED_DEMO: "1"
+      OPTIONS_SCOUT_DATA_MODE: fixture
+
+  scheduler:
+    environment:
+      <<: *no-market-keys
+      OPTIONS_SCOUT_HOSTED_DEMO: "1"
+      OPTIONS_SCOUT_DATA_MODE: fixture
+      OPTIONS_SCOUT_LLM_MODE: fixture
+
+volumes:
+  caddy-data:
+  caddy-config:

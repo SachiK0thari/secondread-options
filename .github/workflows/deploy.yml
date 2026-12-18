@@ -1,0 +1,62 @@
+name: Deploy
+# Ships main to the public server once CI has passed on a push. The server's CI key can run only
+# deploy/deploy.sh (a forced command in authorized_keys): it checks out the commit CI tested,
+# rebuilds, waits for the UI to be healthy and rolls back if it is not.
+# Does nothing until the DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS secrets are set
+# (deploy/README.md). SITE_URL, a repository variable, adds a check of the public site.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # CI passed, on a push (not a pull request), to this repository (not a fork)
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Skip without the server secrets
+        id: ready
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "deploy secrets not set; skipping"; echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy the commit CI tested
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 "deploy@$DEPLOY_HOST" "$SHA"
+      - name: The public site answers
+        if: steps.ready.outputs.run == 'true' && env.SITE_URL != ''
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors \
+            "$SITE_URL/_stcore/health"
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
